@@ -11,6 +11,7 @@ use App\Models\PesertaPelatihan;
 
 class PelatihanController extends Controller
 {
+    protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
         $this->view('pelatihan/index', [

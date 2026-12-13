@@ -8,6 +8,7 @@ use App\Core\Database;
 
 class LaporanController extends Controller
 {
+    protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
         $this->view('laporan/index', ['title' => 'Pelaporan', 'active' => 'laporan']);

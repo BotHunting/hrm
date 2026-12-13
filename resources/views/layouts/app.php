@@ -4,7 +4,8 @@
 $title = $title ?? 'SIM Saksana Antakara';
 $active = $active ?? '';
 $current_page = $active;
-$allowed_tabs = $allowed_tabs ?? nav_tabs();
+$logged_in = !empty($_SESSION['logged_in']) && $_SESSION['logged_in'] === true;
+$allowed_tabs = [];
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -33,19 +34,17 @@ $allowed_tabs = $allowed_tabs ?? nav_tabs();
             <h1 class="logo me-auto"><a href="<?= url('/') ?>">CV. Saksana Antakara</a></h1>
             <nav id="navbar" class="navbar">
                 <ul>
-                    <li><a href="<?= url('/') ?>">Home</a></li>
-                    <li><a href="<?= url('testimonials') ?>">Testimonials</a></li>
+                    <li><a href="<?= url('/') ?>">Beranda</a></li>
+                    <li><a href="<?= url('about') ?>">Tentang</a></li>
                     <li><a href="<?= url('portfolio') ?>">Galery</a></li>
                     <li><a href="<?= url('blog') ?>">Blog</a></li>
-                    <li class="dropdown"><a href="#"><span>Menu</span> <i class="bi bi-chevron-down"></i></a>
-                        <ul>
-                            <?php foreach (($allowed_tabs ?? []) as $tab): ?>
-                                <li><a href="<?= url($tab['route']) ?>"<?= $tab['route'] === $active ? ' class="active"' : '' ?>><?= e($tab['label']) ?></a></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </li>
-                    <li><a href="<?= url('contact') ?>">Contact</a></li>
-                    <li><a href="<?= url('logout') ?>" class="getstarted">Logout</a></li>
+                    <li><a href="<?= url('testimonials') ?>">Testimonials</a></li>
+                    <li><a href="<?= url('contact') ?>">Kontak</a></li>
+                    <?php if ($logged_in): ?>
+                        <li><a href="<?= url('dashboard') ?>" class="getstarted">Dashboard</a></li>
+                    <?php else: ?>
+                        <li><a href="<?= url('login') ?>" class="getstarted">Login</a></li>
+                    <?php endif; ?>
                 </ul>
                 <i class="bi bi-list mobile-nav-toggle" role="button" aria-label="Toggle navigasi"></i>
             </nav>
@@ -77,9 +76,16 @@ $allowed_tabs = $allowed_tabs ?? nav_tabs();
                     <div class="col-lg-2 col-md-6 footer-links">
                         <h4>Menu</h4>
                         <ul>
-                            <?php foreach (($allowed_tabs ?? []) as $tab): ?>
-                                <li><i class="bx bx-chevron-right"></i> <a href="<?= url($tab['route']) ?>"><?= e($tab['label']) ?></a></li>
-                            <?php endforeach; ?>
+                            <li><i class="bx bx-chevron-right"></i> <a href="<?= url('about') ?>">Tentang Perusahaan</a></li>
+                            <li><i class="bx bx-chevron-right"></i> <a href="<?= url('portfolio') ?>">Galery</a></li>
+                            <li><i class="bx bx-chevron-right"></i> <a href="<?= url('blog') ?>">Blog</a></li>
+                            <li><i class="bx bx-chevron-right"></i> <a href="<?= url('testimonials') ?>">Testimonials</a></li>
+                            <li><i class="bx bx-chevron-right"></i> <a href="<?= url('contact') ?>">Kontak</a></li>
+                            <?php if ($logged_in): ?>
+                                <li><i class="bx bx-chevron-right"></i> <a href="<?= url('dashboard') ?>">Dashboard</a></li>
+                            <?php else: ?>
+                                <li><i class="bx bx-chevron-right"></i> <a href="<?= url('login') ?>">Login Pegawai</a></li>
+                            <?php endif; ?>
                         </ul>
                     </div>
                     <div class="col-lg-3 col-md-6 footer-links">

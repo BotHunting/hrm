@@ -9,6 +9,7 @@ use App\Models\Karyawan;
 
 class AbsensiController extends Controller
 {
+    protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
         $karyawan = Karyawan::all();

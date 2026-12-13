@@ -9,6 +9,7 @@ use App\Models\Pengguna;
 
 class ProfilController extends Controller
 {
+    protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
         $username = (string) ($_SESSION['username'] ?? '');

@@ -17,6 +17,19 @@ $router->get('/login', [AuthController::class, 'showLogin']);
 $router->post('/login', [AuthController::class, 'login']);
 $router->get('/logout', [AuthController::class, 'logout']);
 
+// --- Halaman informasi umum perusahaan (publik) ---
+$router->get('/', [\App\Http\Controllers\PageController::class, 'home']);
+$router->get('/about', [\App\Http\Controllers\PageController::class, 'about']);
+$router->get('/tentang', [\App\Http\Controllers\PageController::class, 'about']);
+$router->get('/testimonials', [\App\Http\Controllers\PageController::class, 'testimonials']);
+$router->get('/portfolio', [\App\Http\Controllers\PageController::class, 'portfolio']);
+$router->get('/galery', [\App\Http\Controllers\PageController::class, 'portfolio']);
+$router->get('/portfolio/details', [\App\Http\Controllers\PageController::class, 'portfolioDetails']);
+$router->get('/blog', [\App\Http\Controllers\PageController::class, 'blog']);
+$router->get('/blog/{slug}', [\App\Http\Controllers\PageController::class, 'blogSingle']);
+$router->get('/contact', [ContactController::class, 'index']);
+$router->post('/contact', [ContactController::class, 'send']);
+
 // --- API JSON (wajib login) ---
 $router->get('/api/karyawan/{id}/nama', [KaryawanController::class, 'apiNama'], ['auth']);
 $router->get('/api/karyawan/{id}/gaji-harian', [GajiController::class, 'apiGajiHarian'], ['auth']);
@@ -25,8 +38,8 @@ $router->get('/api/kinerja', [KinerjaController::class, 'apiGet'], ['auth']);
 $router->get('/api/pelatihan-list', [PelatihanController::class, 'apiList'], ['auth']);
 $router->get('/api/peserta-list', [PelatihanController::class, 'apiPeserta'], ['auth']);
 
-// --- Dashboard ---
-$router->get('/', [DashboardController::class, 'index'], ['auth']);
+// --- Dashboard internal (wajib login) ---
+$router->get('/dashboard', [DashboardController::class, 'index'], ['auth']);
 
 // --- Profil (semua role) ---
 $router->get('/profil', [ProfilController::class, 'index'], ['auth']);
@@ -110,11 +123,13 @@ $router->get('/laporan/absensi/cetak', [LaporanController::class, 'cetakAbsensi'
 $router->get('/laporan/cetak/{jenis}', [LaporanController::class, 'cetak'], ['auth', 'role:admin,ceo']);
 $router->get('/kuantitas-sdm', [LaporanController::class, 'kuantitasSdm'], ['auth', 'role:admin,ceo']);
 
-// --- Halaman template (di belakang auth) ---
-$router->get('/blog', [\App\Http\Controllers\PageController::class, 'blog'], ['auth']);
-$router->get('/blog-single', [\App\Http\Controllers\PageController::class, 'blogSingle'], ['auth']);
-$router->get('/portfolio', [\App\Http\Controllers\PageController::class, 'portfolio'], ['auth']);
-$router->get('/portfolio/details', [\App\Http\Controllers\PageController::class, 'portfolioDetails'], ['auth']);
-$router->get('/testimonials', [\App\Http\Controllers\PageController::class, 'testimonials'], ['auth']);
-$router->get('/contact', [ContactController::class, 'index'], ['auth']);
-$router->post('/contact', [ContactController::class, 'send'], ['auth']);
+// --- Blog admin (admin, ceo) ---
+$router->get('/kelola-blog', [\App\Http\Controllers\BlogController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-blog/tambah', [\App\Http\Controllers\BlogController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-blog', [\App\Http\Controllers\BlogController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-blog/edit/{id}', [\App\Http\Controllers\BlogController::class, 'edit'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-blog/update/{id}', [\App\Http\Controllers\BlogController::class, 'update'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-blog/hapus/{id}', [\App\Http\Controllers\BlogController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-blog/hapus/{id}', [\App\Http\Controllers\BlogController::class, 'destroy'], ['auth', 'role:admin,ceo']);
+
+// --- Halaman template lama kini publik (lihat blok "Publik" di atas) ---

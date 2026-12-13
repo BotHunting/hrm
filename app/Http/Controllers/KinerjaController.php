@@ -9,6 +9,7 @@ use App\Models\Kinerja;
 
 class KinerjaController extends Controller
 {
+    protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
         $this->view('kinerja/index', [

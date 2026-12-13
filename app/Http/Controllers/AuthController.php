@@ -11,7 +11,11 @@ class AuthController extends Controller
     public function showLogin(): void
     {
         if (!empty($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
-            $this->redirect('/');
+            $this->redirect(match ($_SESSION['jabatan'] ?? '') {
+                'admin', 'ceo' => '/karyawan',
+                'karyawan'     => '/absensi',
+                default        => '/profil',
+            });
         }
         $this->view('auth/login', ['error' => $_SESSION['login_error'] ?? ''], null);
         unset($_SESSION['login_error']);
@@ -35,7 +39,12 @@ class AuthController extends Controller
             $_SESSION['id_pengguna']  = $user['id_karyawan'];
             $_SESSION['username']     = $user['nama_pengguna'];
             $_SESSION['jabatan']      = $user['jabatan'];
-            $this->redirect('/');
+            // Admin/CEO langsung ke menu utama Karyawan; role lain ke menu pertama yang diizinkan.
+            $this->redirect(match ($user['jabatan']) {
+                'admin', 'ceo' => '/karyawan',
+                'karyawan'     => '/absensi',
+                default        => '/profil',
+            });
         }
 
         $_SESSION['login_error'] = $user
@@ -52,6 +61,6 @@ class AuthController extends Controller
             setcookie(session_name(), '', time() - 42000, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
         }
         session_destroy();
-        $this->redirect('/login');
+        $this->redirect('/');
     }
 }

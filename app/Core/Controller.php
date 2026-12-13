@@ -5,8 +5,16 @@ namespace App\Core;
 
 class Controller
 {
-    /** Render view dengan layout opsional. */
-    protected function view(string $template, array $data = [], ?string $layout = 'layouts/app'): void
+    /** Layout default untuk controller ini. null = layouts/app (publik). */
+    protected ?string $layout = null;
+
+    /**
+     * Render view dengan layout opsional.
+     * $layout: 'auto' (default) -> pakai $this->layout atau layouts/app;
+     *          null -> tanpa layout (cetak/JSON);
+     *          string -> layout tertentu.
+     */
+    protected function view(string $template, array $data = [], ?string $layout = 'auto'): void
     {
         extract($data, EXTR_SKIP);
         $viewFile = dirname(__DIR__, 2) . '/resources/views/' . $template . '.php';
@@ -17,6 +25,7 @@ class Controller
         require $viewFile;
         $content = ob_get_clean();
 
+        $layout = $layout === 'auto' ? ($this->layout ?? 'layouts/app') : $layout;
         if ($layout === null) {
             echo $content;
             return;

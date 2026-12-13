@@ -7,6 +7,7 @@ use App\Core\Controller;
 
 class DashboardController extends Controller
 {
+    protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
         $this->view('dashboard/index', [

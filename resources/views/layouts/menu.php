@@ -18,6 +18,7 @@ function nav_menu(string $jabatan): array
             ['route' => 'gaji', 'label' => 'Penggajian'],
             ['route' => 'pengguna', 'label' => 'Pengguna'],
             ['route' => 'laporan', 'label' => 'Pelaporan'],
+            ['route' => 'kelola-blog', 'label' => 'Kelola Blog'],
             ['route' => 'profil', 'label' => 'Profil'],
         ],
         // CEO sesuai header.php lama: karyawan, gaji, laporan, pengguna, profil
@@ -26,6 +27,7 @@ function nav_menu(string $jabatan): array
             ['route' => 'gaji', 'label' => 'Penggajian'],
             ['route' => 'laporan', 'label' => 'Pelaporan'],
             ['route' => 'pengguna', 'label' => 'Pengguna'],
+            ['route' => 'kelola-blog', 'label' => 'Kelola Blog'],
             ['route' => 'profil', 'label' => 'Profil'],
         ],
     ];

@@ -8,6 +8,7 @@ use App\Models\Salary;
 
 class JabatanController extends Controller
 {
+    protected ?string $layout = 'layouts/dashboard';
     public function salaryIndex(): void
     {
         $this->view('jabatan/index', [

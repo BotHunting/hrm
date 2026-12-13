@@ -2,7 +2,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Laporan</h2>
-            <ol><li><a href="<?= url('/') ?>">Home</a></li><li>Laporan</li></ol>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Laporan</li></ol>
         </div>
     </div>
 </section>

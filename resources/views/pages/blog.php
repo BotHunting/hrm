@@ -1,9 +1,22 @@
+<?php
+$img = static function (array $p): string {
+    return !empty($p['gambar'])
+        ? url('assets/img/blog/' . basename($p['gambar']))
+        : asset('img/blog/blog-1.jpg');
+};
+$tgl = static function (?string $dt): string {
+    return $dt ? date('d M Y', strtotime($dt)) : '-';
+};
+$qs = static function (array $over = []) use ($q, $kategori, $tag): string {
+    $p = array_filter(array_merge(['q' => $q, 'kategori' => $kategori, 'tag' => $tag], $over));
+    return $p ? '?' . http_build_query($p) : '';
+};
+?>
 <main id="main">
 
     <!-- ======= Breadcrumbs ======= -->
     <section id="breadcrumbs" class="breadcrumbs">
         <div class="container">
-
             <div class="d-flex justify-content-between align-items-center">
                 <h2>Blog</h2>
                 <ol>
@@ -11,7 +24,6 @@
                     <li>Blog</li>
                 </ol>
             </div>
-
         </div>
     </section><!-- End Breadcrumbs -->
 
@@ -23,133 +35,66 @@
 
                 <div class="col-lg-8 entries">
 
+                    <?php if (!empty($pesan)): ?>
+                        <div class="alert alert-info"><?= e($pesan) ?></div>
+                    <?php endif; ?>
+
+                    <?php if (empty($posts)): ?>
+                        <div class="alert alert-secondary text-center">
+                            <h4>Tidak ada artikel</h4>
+                            <p class="mb-0">
+                                <?php if ($q !== '' || $kategori !== '' || $tag !== ''): ?>
+                                    Tidak ada artikel yang cocok dengan pencarian/filter Anda.
+                                    <a href="<?= url('blog') ?>">Reset filter</a>
+                                <?php else: ?>
+                                    Belum ada artikel yang dipublikasikan.
+                                <?php endif; ?>
+                            </p>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php foreach ($posts as $post): ?>
                     <article class="entry">
 
                         <div class="entry-img">
-                            <img src="<?= asset('img/blog/blog-1.jpg') ?>" alt="" class="img-fluid">
+                            <img src="<?= e($img($post)) ?>" alt="<?= e($post['judul']) ?>" class="img-fluid">
                         </div>
 
                         <h2 class="entry-title">
-                            <a href="<?= url('blog-single') ?>">Dolorum optio tempore voluptas dignissimos cumque fuga qui quibusdam quia</a>
+                            <a href="<?= url('blog/' . urlencode($post['slug'])) ?>"><?= e($post['judul']) ?></a>
                         </h2>
 
                         <div class="entry-meta">
                             <ul>
-                                <li class="d-flex align-items-center"><i class="bi bi-person"></i> <a href="<?= url('blog-single') ?>">John Doe</a></li>
-                                <li class="d-flex align-items-center"><i class="bi bi-clock"></i> <a href="<?= url('blog-single') ?>"><time datetime="2020-01-01">Jan 1, 2020</time></a></li>
-                                <li class="d-flex align-items-center"><i class="bi bi-chat-dots"></i> <a href="<?= url('blog-single') ?>">12 Comments</a></li>
+                                <li class="d-flex align-items-center"><i class="bi bi-person"></i> <?= e($post['penulis']) ?></li>
+                                <li class="d-flex align-items-center"><i class="bi bi-clock"></i> <time datetime="<?= e($post['created_at']) ?>"><?= e($tgl($post['created_at'])) ?></time></li>
+                                <li class="d-flex align-items-center"><i class="bi bi-tag"></i> <?= e($post['kategori']) ?></li>
                             </ul>
                         </div>
 
                         <div class="entry-content">
-                            <p>
-                                Similique neque nam consequuntur ad non maxime aliquam quas. Quibusdam animi praesentium. Aliquam et laboriosam eius aut nostrum quidem aliquid dicta.
-                                Et eveniet enim. Qui velit est ea dolorem doloremque deleniti aperiam unde soluta. Est cum et quod quos aut ut et sit sunt. Voluptate porro consequatur assumenda perferendis dolore.
-                            </p>
+                            <p><?= e($post['ringkasan']) ?></p>
                             <div class="read-more">
-                                <a href="<?= url('blog-single') ?>">Read More</a>
+                                <a href="<?= url('blog/' . urlencode($post['slug'])) ?>">Read More</a>
                             </div>
                         </div>
 
                     </article><!-- End blog entry -->
+                    <?php endforeach; ?>
 
-                    <article class="entry">
-
-                        <div class="entry-img">
-                            <img src="<?= asset('img/blog/blog-2.jpg') ?>" alt="" class="img-fluid">
-                        </div>
-
-                        <h2 class="entry-title">
-                            <a href="<?= url('blog-single') ?>">Nisi magni odit consequatur autem nulla dolorem</a>
-                        </h2>
-
-                        <div class="entry-meta">
-                            <ul>
-                                <li class="d-flex align-items-center"><i class="bi bi-person"></i> <a href="<?= url('blog-single') ?>">John Doe</a></li>
-                                <li class="d-flex align-items-center"><i class="bi bi-clock"></i> <a href="<?= url('blog-single') ?>"><time datetime="2020-01-01">Jan 1, 2020</time></a></li>
-                                <li class="d-flex align-items-center"><i class="bi bi-chat-dots"></i> <a href="<?= url('blog-single') ?>">12 Comments</a></li>
-                            </ul>
-                        </div>
-
-                        <div class="entry-content">
-                            <p>
-                                Incidunt voluptate sit temporibus aperiam. Quia vitae aut sint ullam quis illum voluptatum et. Quo libero rerum voluptatem pariatur nam.
-                                Ad impedit qui officiis est in non aliquid veniam laborum. Id ipsum qui aut. Sit aliquam et quia molestias laboriosam. Tempora nam odit omnis eum corrupti qui aliquid excepturi molestiae. Facilis et sint quos sed voluptas. Maxime sed tempore enim omnis non alias odio quos distinctio.
-                            </p>
-                            <div class="read-more">
-                                <a href="<?= url('blog-single') ?>">Read More</a>
-                            </div>
-                        </div>
-
-                    </article><!-- End blog entry -->
-
-                    <article class="entry">
-
-                        <div class="entry-img">
-                            <img src="<?= asset('img/blog/blog-3.jpg') ?>" alt="" class="img-fluid">
-                        </div>
-
-                        <h2 class="entry-title">
-                            <a href="<?= url('blog-single') ?>">Possimus soluta ut id suscipit ea ut. In quo quia et soluta libero sit sint.</a>
-                        </h2>
-
-                        <div class="entry-meta">
-                            <ul>
-                                <li class="d-flex align-items-center"><i class="bi bi-person"></i> <a href="<?= url('blog-single') ?>">John Doe</a></li>
-                                <li class="d-flex align-items-center"><i class="bi bi-clock"></i> <a href="<?= url('blog-single') ?>"><time datetime="2020-01-01">Jan 1, 2020</time></a></li>
-                                <li class="d-flex align-items-center"><i class="bi bi-chat-dots"></i> <a href="<?= url('blog-single') ?>">12 Comments</a></li>
-                            </ul>
-                        </div>
-
-                        <div class="entry-content">
-                            <p>
-                                Aut iste neque ut illum qui perspiciatis similique recusandae non. Fugit autem dolorem labore omnis et. Eum temporibus fugiat voluptate enim tenetur sunt omnis.
-                                Doloremque est saepe laborum aut. Ipsa cupiditate ex harum at recusandae nesciunt. Ut dolores velit.
-                            </p>
-                            <div class="read-more">
-                                <a href="<?= url('blog-single') ?>">Read More</a>
-                            </div>
-                        </div>
-
-                    </article><!-- End blog entry -->
-
-                    <article class="entry">
-
-                        <div class="entry-img">
-                            <img src="<?= asset('img/blog/blog-4.jpg') ?>" alt="" class="img-fluid">
-                        </div>
-
-                        <h2 class="entry-title">
-                            <a href="<?= url('blog-single') ?>">Non rem rerum nam cum quo minus. Dolor distinctio deleniti explicabo eius exercitationem.</a>
-                        </h2>
-
-                        <div class="entry-meta">
-                            <ul>
-                                <li class="d-flex align-items-center"><i class="bi bi-person"></i> <a href="<?= url('blog-single') ?>">John Doe</a></li>
-                                <li class="d-flex align-items-center"><i class="bi bi-clock"></i> <a href="<?= url('blog-single') ?>"><time datetime="2020-01-01">Jan 1, 2020</time></a></li>
-                                <li class="d-flex align-items-center"><i class="bi bi-chat-dots"></i> <a href="<?= url('blog-single') ?>">12 Comments</a></li>
-                            </ul>
-                        </div>
-
-                        <div class="entry-content">
-                            <p>
-                                Aspernatur rerum perferendis et sint. Voluptates cupiditate voluptas atque quae. Rem veritatis rerum enim et autem. Saepe atque cum eligendi eaque iste omnis a qui.
-                                Quia sed sunt. Ea asperiores expedita et et delectus voluptates rerum. Id saepe ut itaque quod qui voluptas nobis porro rerum. Quam quia nesciunt qui aut est non omnis. Inventore occaecati et quaerat magni itaque nam voluptas. Voluptatem ducimus sint id earum ut nesciunt sed corrupti nemo.
-                            </p>
-                            <div class="read-more">
-                                <a href="<?= url('blog-single') ?>">Read More</a>
-                            </div>
-                        </div>
-
-                    </article><!-- End blog entry -->
-
+                    <?php if ($pages > 1): ?>
                     <div class="blog-pagination">
                         <ul class="justify-content-center">
-                            <li><a href="#">1</a></li>
-                            <li class="active"><a href="#">2</a></li>
-                            <li><a href="#">3</a></li>
+                            <?php for ($i = 1; $i <= $pages; $i++): ?>
+                                <li class="<?= $i === $page ? 'active' : '' ?>">
+                                    <a href="<?= url('blog' . $qs(['page' => $i])) ?>"><?= $i ?></a>
+                                </li>
+                            <?php endfor; ?>
                         </ul>
                     </div>
+                    <?php endif; ?>
+
+                    <p class="text-muted small mt-3"><?= $total ?> artikel ditemukan</p>
 
                 </div><!-- End blog entries list -->
 
@@ -159,74 +104,52 @@
 
                         <h3 class="sidebar-title">Search</h3>
                         <div class="sidebar-item search-form">
-                            <form action="">
-                                <input type="text">
+                            <form action="<?= url('blog') ?>" method="get">
+                                <input type="text" name="q" value="<?= e($q) ?>" placeholder="Cari artikel...">
+                                <?php if ($kategori !== ''): ?><input type="hidden" name="kategori" value="<?= e($kategori) ?>"><?php endif; ?>
+                                <?php if ($tag !== ''): ?><input type="hidden" name="tag" value="<?= e($tag) ?>"><?php endif; ?>
                                 <button type="submit"><i class="bi bi-search"></i></button>
                             </form>
-                        </div><!-- End sidebar search formn-->
+                        </div><!-- End sidebar search form -->
 
                         <h3 class="sidebar-title">Categories</h3>
                         <div class="sidebar-item categories">
                             <ul>
-                                <li><a href="#">General <span>(25)</span></a></li>
-                                <li><a href="#">Lifestyle <span>(12)</span></a></li>
-                                <li><a href="#">Travel <span>(5)</span></a></li>
-                                <li><a href="#">Design <span>(22)</span></a></li>
-                                <li><a href="#">Creative <span>(8)</span></a></li>
-                                <li><a href="#">Educaion <span>(14)</span></a></li>
+                                <li><a href="<?= url('blog' . $qs(['kategori' => null, 'page' => null])) ?>">Semua <span>(<?= $total ?>)</span></a></li>
+                                <?php foreach ($kategoriList as $cat): ?>
+                                <li>
+                                    <a href="<?= url('blog' . $qs(['kategori' => $cat['kategori'], 'page' => null])) ?>">
+                                        <?= e($cat['kategori']) ?> <span>(<?= (int) $cat['jumlah'] ?>)</span>
+                                    </a>
+                                </li>
+                                <?php endforeach; ?>
                             </ul>
-                        </div><!-- End sidebar categories-->
+                        </div><!-- End sidebar categories -->
 
                         <h3 class="sidebar-title">Recent Posts</h3>
                         <div class="sidebar-item recent-posts">
+                            <?php foreach ($recent as $r): ?>
                             <div class="post-item clearfix">
-                                <img src="<?= asset('img/blog/blog-recent-1.jpg') ?>" alt="">
-                                <h4><a href="<?= url('blog-single') ?>">Nihil blanditiis at in nihil autem</a></h4>
-                                <time datetime="2020-01-01">Jan 1, 2020</time>
+                                <img src="<?= e($img($r)) ?>" alt="">
+                                <h4><a href="<?= url('blog/' . urlencode($r['slug'])) ?>"><?= e($r['judul']) ?></a></h4>
+                                <time datetime="<?= e($r['created_at']) ?>"><?= e($tgl($r['created_at'])) ?></time>
                             </div>
+                            <?php endforeach; ?>
+                            <?php if (empty($recent)): ?>
+                                <p class="text-muted">Belum ada artikel.</p>
+                            <?php endif; ?>
+                        </div><!-- End sidebar recent posts -->
 
-                            <div class="post-item clearfix">
-                                <img src="<?= asset('img/blog/blog-recent-2.jpg') ?>" alt="">
-                                <h4><a href="<?= url('blog-single') ?>">Quidem autem et impedit</a></h4>
-                                <time datetime="2020-01-01">Jan 1, 2020</time>
-                            </div>
-
-                            <div class="post-item clearfix">
-                                <img src="<?= asset('img/blog/blog-recent-3.jpg') ?>" alt="">
-                                <h4><a href="<?= url('blog-single') ?>">Id quia et et ut maxime similique occaecati ut</a></h4>
-                                <time datetime="2020-01-01">Jan 1, 2020</time>
-                            </div>
-
-                            <div class="post-item clearfix">
-                                <img src="<?= asset('img/blog/blog-recent-4.jpg') ?>" alt="">
-                                <h4><a href="<?= url('blog-single') ?>">Laborum corporis quo dara net para</a></h4>
-                                <time datetime="2020-01-01">Jan 1, 2020</time>
-                            </div>
-
-                            <div class="post-item clearfix">
-                                <img src="<?= asset('img/blog/blog-recent-5.jpg') ?>" alt="">
-                                <h4><a href="<?= url('blog-single') ?>">Et dolores corrupti quae illo quod dolor</a></h4>
-                                <time datetime="2020-01-01">Jan 1, 2020</time>
-                            </div>
-
-                        </div><!-- End sidebar recent posts-->
-
+                        <?php if (!empty($tags)): ?>
                         <h3 class="sidebar-title">Tags</h3>
                         <div class="sidebar-item tags">
                             <ul>
-                                <li><a href="#">App</a></li>
-                                <li><a href="#">IT</a></li>
-                                <li><a href="#">Business</a></li>
-                                <li><a href="#">Mac</a></li>
-                                <li><a href="#">Design</a></li>
-                                <li><a href="#">Office</a></li>
-                                <li><a href="#">Creative</a></li>
-                                <li><a href="#">Studio</a></li>
-                                <li><a href="#">Smart</a></li>
-                                <li><a href="#">Tips</a></li>
-                                <li><a href="#">Marketing</a></li>
+                                <?php foreach ($tags as $t): ?>
+                                <li><a href="<?= url('blog' . $qs(['tag' => $t, 'page' => null])) ?>"><?= e($t) ?></a></li>
+                                <?php endforeach; ?>
                             </ul>
-                        </div><!-- End sidebar tags-->
+                        </div><!-- End sidebar tags -->
+                        <?php endif; ?>
 
                     </div><!-- End sidebar -->
 

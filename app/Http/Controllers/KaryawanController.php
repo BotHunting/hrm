@@ -9,6 +9,7 @@ use App\Models\Salary;
 
 class KaryawanController extends Controller
 {
+    protected ?string $layout = 'layouts/dashboard';
     private const UPLOAD_DIR = 'assets/img/pp/';
     private const MAX_UPLOAD = 1048576; // 1 MB
 
