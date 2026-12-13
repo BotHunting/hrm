@@ -2,73 +2,123 @@
 
 ## Gambaran Umum
 
-Aplikasi web monolitik PHP native (tanpa framework) untuk pengelolaan SDM CV. Saksana Antakara. Pola **multi-page application (MPA)**: setiap file `.php` di root adalah satu halaman mandiri yang meng-include `koneksi.php`, `header.php`, dan `footer.php`.
+Aplikasi web monolitik PHP native (tanpa framework eksternal) untuk CV. Saksana Antakara, hasil refactor dari ±60 file `.php` prosedural menjadi struktur **MVC sederhana** bergaya Laravel. Pola **front controller**: seluruh request masuk ke `public/index.php` → `Router` → `Controller` → `View` + `Layout`.
 
 ```
-Browser ──► Apache/PHP built-in server ──► file .php per halaman
+Browser ──► Apache (.htaccess root) ──► public/index.php
                                           │
-                                          ├─ koneksi.php ──► MySQL (sim_hrm)
-                                          ├─ session PHP (login, jabatan)
-                                          └─ header/footer.php (Bootstrap 5 layout)
+                                          ├─ config/app.php, config/database.php
+                                          ├─ app/Core: Router, Controller, Database, ErrorHandler, helpers
+                                          ├─ app/Http/Middleware: Auth, Role
+                                          ├─ app/Http/Controllers ──► app/Models ──► MySQL (sim_hrm, PDO)
+                                          └─ resources/views (layouts + modul)
+```
+
+## Struktur Folder
+
+```
+hrm/
+├── .htaccess                  # Redirect 301 URL lama + forward ke public/
+├── composer.json              # PSR-4 App\ → app/ (fallback autoloader tanpa vendor/)
+├── config/                    # app.php (debug, timezone), database.php (PDO)
+├── routes/web.php             # Seluruh definisi route + middleware
+├── public/                    # Document root
+│   ├── index.php              # Front controller + autoloader + error handler global
+│   ├── .htaccess              # Rewrite ke index.php, security headers
+│   └── assets/                # css, js, img (portfolio, blog, pp, testimonials, slide, ...)
+├── app/
+│   ├── Core/                  # Database (PDO singleton), Router, Controller, ErrorHandler, helpers.php
+│   ├── Http/
+│   │   ├── Controllers/       # Auth, Dashboard, Page, Contact, Karyawan, Pengguna, Jabatan,
+│   │   │                       # Absensi, Kinerja, Pelatihan, Gaji, Laporan,
+│   │   │                       # Blog, Galery, Testimoni
+│   │   └── Middleware/        # AuthMiddleware, RoleMiddleware
+│   └── Models/                # Pengguna, Karyawan, Absensi, Kinerja, Pelatihan, Gaji, Salary,
+│                               # Blog, Galery, Testimoni
+├── resources/views/
+│   ├── layouts/app.php        # Layout publik (top navbar)
+│   ├── layouts/dashboard.php  # Layout internal (sidebar + topbar)
+│   ├── layouts/menu.php       # nav_menu(jabatan) — sumber menu sidebar per role
+│   ├── errors/error.php       # Halaman error HTTP standalone (13 kode)
+│   ├── auth/, dashboard/, pages/, blog/, galery/, testimoni/,
+│   └── modul internal: karyawan/, absensi/, kinerja/, pelatihan/, gaji/, laporan/, pengguna/, profil/, jabatan/
+└── docs/                      # ARSITEKTUR.md, AUDIT.md, sim_hrm.sql, migrations/
 ```
 
 ## Lapisan
 
-| Lapisan | File | Tanggung jawab |
+| Lapisan | Lokasi | Tanggung jawab |
 |---|---|---|
-| Konfigurasi | `koneksi.php` | Koneksi mysqli global `$koneksi` |
-| Layout | `header.php`, `footer.php`, `navbar.php` | HTML head, menu per jabatan, footer |
-| Auth | `login.php`, `logout.php` | Session login, role `jabatan` |
-| Dashboard | `index.php` | Kartu menu dinamis per role |
-| Modul CRUD | `karyawan.php`, `absensi.php`, `kinerja.php`, `pelatihan.php`, `gaji.php`, `pengguna.php` | Halaman utama tiap modul |
-| Form aksi | `tambah_*.php`, `edit_*.php`, `hapus_*.php` | Form tambah/edit/hapus per entitas |
-| Absensi self-service | `absen_masuk/keluar/izin/sakit/bolos.php` | Karyawan mencatat absensi sendiri |
-| Laporan | `laporan*.php`, `cetak_laporan_*.php` | Tabel + cetak laporan |
-| Endpoint AJAX | `get_*.php`, `fetch_gaji.php`, `load_*.php` | JSON/HTML parsial (tanpa auth — lihat AUDIT.md) |
-| Helper | `functions.php` | Fungsi CRUD generik + handler POST global |
+| Entry point | `public/index.php` | Autoload, session, base-path detection, dispatch, global try/catch → 500 |
+| Routing | `routes/web.php` + `app/Core/Router.php` | GET/POST + `{param}` + middleware chain (`auth`, `role:a,b`) |
+| Controller | `app/Http/Controllers/*` | Validasi input, orkestrasi model, render view |
+| Model | `app/Models/*` | PDO prepared statements, query per entitas |
+| View | `resources/views/**` | Template PHP dengan `e()` escaping |
+| Layout | `layouts/app.php` (publik), `layouts/dashboard.php` (internal) | Dipilih via properti `$layout` di controller |
+| Middleware | `AuthMiddleware`, `RoleMiddleware` | Guard session login & jabatan |
+| Error | `app/Core/ErrorHandler.php` + `views/errors/error.php` | HTML/JSON error page terpusat |
+
+## Dua Mode Aplikasi
+
+1. **Publik** (`/`, `/about`, `/portfolio`, `/blog`, `/testimonials`, `/contact`, `/login`) — layout `app.php` dengan top navbar; tanpa auth.
+2. **Internal** (`/dashboard`, `/karyawan`, `/absensi`, `/kinerja`, `/pelatihan`, `/gaji`, `/pengguna`, `/laporan`, `/profil`, `/kelola-*`) — layout `dashboard.php` dengan sidebar per role; wajib `auth` (+ `role:` pada modul tertentu).
+
+Pemisahan layout: `Controller::view($tpl, $data, $layout)` — `$layout = 'auto'` memakai properti `protected ?string $layout` controller (`layouts/dashboard` untuk controller internal, default `layouts/app` untuk publik); `null` = tanpa layout (cetak/login/modal).
 
 ## Alur Autentikasi & Otorisasi
 
-1. `login.php` — `SELECT * FROM pengguna WHERE nama_pengguna = ?`, lalu `password_verify()`.
-2. Session menyimpan `logged_in`, `id_pengguna`, `username`, `jabatan` (`karyawan` | `admin` | `ceo`).
-3. Setiap halaman cek `$_SESSION['logged_in']` dan redirect ke `login.php` bila belum login.
-4. `header.php` membangun `$allowed_tabs` dari `$_SESSION['jabatan']` — menu difilter per role, tetapi **tidak semua halaman memeriksa role di server-side** (celah otorisasi, lihat AUDIT.md).
-5. `navbar.php` mengambil `id_karyawan` dari `pengguna` berdasarkan `username` session untuk foto profil.
+1. `AuthController::login` — `password_verify()` ke tabel `pengguna`; `session_regenerate_id(true)`; simpan `logged_in`, `id_pengguna`, `username`, `jabatan`.
+2. Redirect pasca-login per role: `admin`/`ceo` → `/karyawan`, `karyawan` → `/absensi`.
+3. `AuthMiddleware` — guard semua rute internal; `/api/*` mendapat JSON 401, HTML redirect ke `/login`.
+4. `RoleMiddleware` — `role:admin,ceo` dsb.; gagal → error page 403 (atau JSON).
+5. Menu sidebar dibangun `nav_menu($jabatan)` di `layouts/menu.php` — hak akses ditegakkan di server (middleware), bukan hanya menyembunyikan menu.
+
+## Penanganan Error Terpusat
+
+- `render_error($code, $message, $e)` → `ErrorHandler::render()`.
+- HTML → `views/errors/error.php` (standalone CSS, 13 kode: 400–504, debug trace hanya bila `APP_DEBUG=true`).
+- JSON (`/api/*` atau `Accept: application/json`) → `{error, code, title, message, solution[]}`.
+- Terhubung ke: global catch `index.php` (500), Router (404/405), RoleMiddleware (403), `csrf_verify()` (419).
+
+## Fitur Konten Publik (CMS-lite)
+
+Tiga modul CRUD admin/CEO di `/kelola-*` dengan sidebar menu:
+
+| Modul | Tabel | Upload | Catatan |
+|---|---|---|---|
+| Blog | `blog` | `public/assets/img/blog/` | slug otomatis, search/filter/pagination publik |
+| Galery | `galery` | `public/assets/img/portfolio/` | slug, kategori, urutan; detail modal GLightbox `?modal=1` |
+| Testimoni | `testimonials` | `public/assets/img/testimonials/` | rating 1–5, avatar inisial fallback |
+
+Semua model publik punya guard `ready()` — halaman tetap tampil empty-state bila migrasi `docs/migrations/*.sql` belum dijalankan.
 
 ## Model Data (sim_hrm)
 
-| Tabel | Isi | Catatan |
-|---|---|---|
-| `karyawan` | Data diri + `jabatan`, `upah`, `gaji_harian`, `foto` | `id_karyawan` format `YYYY###` |
-| `pengguna` | Akun login: `id_karyawan`, `nama_pengguna`, `password` (hash), `jabatan` | Role diambil dari sini |
-| `absensi` | Log absensi harian per karyawan | Ada juga `absensi_laporan` (snapshot laporan) |
-| `kinerja` / `kinerja_laporan` | Penilaian per bulan/tahun + saran | Tabel laporan terpisah |
-| `pelatihan` / `peserta_pelatihan` | Program pelatihan & peserta + nilai + honor | |
-| `gaji` / `gaji_laporan` | Payroll per bulan/tahun | `total_gaji` dihitung di PHP |
-| `salary` | Upah & gaji harian per jabatan | Master untuk dropdown jabatan |
-| `jabatan` (via `tambah_jabatan.php`) | Referensi jabatan | |
-
-Catatan desain: ada **duplikasi tabel operasional vs `_laporan`** (mis. `absensi` vs `absensi_laporan`, `gaji` vs `gaji_laporan`, `kinerja` vs `kinerja_laporan`) — kemungkinan snapshot untuk histori laporan, tetapi integritasnya tidak dijaga constraint.
+| Tabel | Isi |
+|---|---|
+| `karyawan` | Data diri + jabatan, gaji_harian, foto (nama file `{id_karyawan}.{ext}` di `public/assets/img/pp/`) |
+| `pengguna` | Akun login (PK `id_karyawan`), password hash, jabatan |
+| `absensi`, `absensi_laporan` | Log absensi + snapshot laporan |
+| `kinerja`, `kinerja_laporan` | Penilaian + snapshot laporan |
+| `pelatihan`, `peserta_pelatihan` | Program + peserta + nilai + honor |
+| `gaji`, `gaji_laporan` | Payroll per bulan/tahun |
+| `salary` | Upah & gaji harian per jabatan |
+| `blog`, `galery`, `testimonials` | Konten halaman publik (migrasi di `docs/migrations/`) |
 
 ## Pola Kode yang Berlaku
 
-- Query SQL: string interpolation langsung (`"... '$var' ..."`) — **tidak ada prepared statement**.
-- Output HTML: campuran `echo` mentah dan `htmlspecialchars()` — escaping tidak konsisten.
-- Form POST → handler di file yang sama → `header("Location: ...")` + `exit` (PRG pattern) di sebagian halaman; `functions.php` punya handler global `$_POST` yang duplikat.
-- Upload foto karyawan → folder `image/` (tambah) atau `assets/img/pp/` (edit) — tidak konsisten.
-- Frontend: Bootstrap 5 + template "Sakanya" (assets/css/style.css), carousel/glightbox/isotope; halaman cetak memakai CSS print terpisah.
+- **PDO prepared statements** di semua model (`Database::query($sql, $params)`).
+- Output HTML wajib `e()` (`htmlspecialchars ENT_QUOTES`); form POST wajib `csrf_field()` + `csrf_verify()`.
+- Upload file: validasi ekstensi + ukuran, nama acak bertenaga-waktu, simpan nama file ke DB.
+- `declare(strict_types=1)` di seluruh PHP; redirect via `redirect()`/`$this->redirect()` (PRG).
+- Frontend: Bootstrap 5 + template "Sakanya" (`assets/css/style.css`) untuk halaman publik; `dashboard.css` untuk layout internal; `portfolio.css` untuk galeri.
 
-## Ketergantungan Eksternal
+## Deployment & Subfolder
 
-- Google Fonts, Bootstrap Icons, Boxicons, Remixicon (CDN).
-- Trakteer.id donation button (login.php, footer credits).
-- Link survey Google Forms di footer.
-- `.htaccess` redirect `hrm.bot` → `http://hrm.bot` (perhatikan: HTTP, bukan HTTPS).
+- Mendukung subfolder (`/hrm/`) maupun docroot `public/` — base path dideteksi dari `SCRIPT_NAME` di `index.php`, `url()`/`asset()` otomatis menyertakannya; `Router` men-strip base path + segmen `/public`.
+- Root `.htaccess`: 301 URL lama `.php` → route baru, blokir `app|config|routes|resources|docs|vendor`, forward sisanya ke `public/`.
+- Kredensial DB via env `DB_*` (fallback konfigurasi di `config/database.php`).
 
-## Kelemahan Arsitektural Utama
+## Migrasi Database
 
-1. Tidak ada layer data access — SQL tersebar di ±60 file.
-2. `functions.php` mencampur definisi fungsi dan eksekusi handler POST top-level → side effect saat include.
-3. Tidak ada CSRF token di form manapun.
-4. Endpoint AJAX tidak memerlukan login → kebocoran data.
-5. Tidak ada validasi server-side yang konsisten; banyak `$_GET['id']` langsung masuk query.
+File SQL terpisah di `docs/migrations/` (`blog.sql`, `galery_testimoni.sql`) — juga di-append ke `docs/sim_hrm.sql` untuk import phpMyAdmin.

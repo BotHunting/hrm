@@ -71,6 +71,18 @@ routes/web.php           # Seluruh route GET/POST + /api/*
 
 ## Riwayat Versi
 
+### Versi 1.3.1
+- **Perbaikan foto karyawan** — `Karyawan::fotoUrl()` diperbaiki (kedalaman path `dirname`), prioritas `{id_karyawan}.{ext}` di `public/assets/img/pp/` dengan fallback `pp.jpg`
+- **Pemisahan routing publik vs internal** — `/` kini halaman landing publik (`pages/home.php`); area kerja dipindah ke `/dashboard` + modul; redirect pasca-login per role (admin/ceo → `/karyawan`, karyawan → `/absensi`, lainnya → `/profil`)
+- **Layout sidebar dashboard** — `layouts/dashboard.php` baru (sidebar collapsible/drawer mobile + topbar ringkas); `Controller::view()` mendukung layout per-controller; 10 controller internal memakai sidebar, layout publik `app.php` tetap untuk guest
+- **CMS dinamis Blog** — tabel `blog`, model `Blog`, CRUD `/kelola-blog*` (admin/ceo), halaman `/blog` + `/blog/{slug}` dengan search/kategori/tags/pagination
+- **CMS dinamis Galery** — tabel `galery`, model `Galery`, CRUD `/kelola-galery*`, halaman `/portfolio` + `/portfolio/details/{slug}`
+- **CMS dinamis Testimonials** — tabel `testimonials`, model `Testimoni`, CRUD `/kelola-testimoni*`, rating bintang + avatar fallback
+- **Redesign UX Portfolio** — grid responsif `aspect-ratio 4/3`, pill filter kategori dinamis + live search, kartu hover zoom, lazy loading, halaman detail dengan nav Sebelumnya/Berikutnya, mode modal `?modal=1` tanpa navbar/footer untuk GLightbox
+- **Halaman error modern** — `ErrorHandler` terpusat + `errors/error.php` untuk 13 kode HTTP (HTML standalone / JSON untuk `/api`), CSRF gagal → 419
+- **Migrasi SQL** — `docs/migrations/blog.sql`, `galery_testimoni.sql` (di-append ke `docs/sim_hrm.sql`); model CMS degrade-graceful bila tabel belum diimport
+- **Dokumentasi** — `docs/ARSITEKTUR.md` ditulis ulang sesuai arsitektur saat ini; `docs/AUDIT.md` audit ulang pasca-refactor (0 critical/high)
+
 ### Versi 1.3
 - Refactor total ke arsitektur MVC gaya Laravel (Front Controller `public/index.php`, Router custom, Middleware auth/role)
 - Pisahkan logika ke `app/Http/Controllers`, `app/Models` (PDO), `resources/views`, `routes/web.php`
