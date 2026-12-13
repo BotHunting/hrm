@@ -2,7 +2,11 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Manajemen Gaji Karyawan</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Gaji Karyawan</li></ol>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="<?= url('gaji/tambah') ?>" class="btn btn-primary btn-sm">+ Tambah Data Gaji</a>
+                <a href="<?= url('gaji/besaran') ?>" class="btn btn-outline-primary btn-sm">Besaran Gaji</a>
+                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Gaji Karyawan</li></ol>
+            </div>
         </div>
     </div>
 </section>

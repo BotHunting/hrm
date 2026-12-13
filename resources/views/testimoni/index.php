@@ -2,17 +2,16 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Kelola Testimoni</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kelola Testimoni</li></ol>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="<?= url('kelola-testimoni/tambah') ?>" class="btn btn-primary btn-sm">+ Tambah Testimoni</a>
+                <a href="<?= url('testimonials') ?>" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">Lihat di Web</a>
+                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kelola Testimoni</li></ol>
+            </div>
         </div>
     </div>
 </section>
 
 <main class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <a href="<?= url('kelola-testimoni/tambah') ?>" class="btn btn-primary">Tambah Testimoni</a>
-        <a href="<?= url('testimonials') ?>" target="_blank" rel="noopener" class="btn btn-outline-secondary">Lihat di Web</a>
-    </div>
-
     <?php if (!empty($pesan)): ?><div class="alert alert-info"><?= e($pesan) ?></div><?php endif; ?>
 
     <div class="table-responsive">

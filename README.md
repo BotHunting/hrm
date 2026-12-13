@@ -22,7 +22,7 @@ Sistem Informasi Manajemen Human Resource (HRM) berbasis web untuk internal peru
 
 ## Stack
 
-- PHP + PDO (MySQL/MariaDB, database `sim_hrm`)
+- PHP 8.3–8.6 (`strict_types`, tanpa dependency eksternal) + PDO (MySQL 8.x / MariaDB 10.6+, database `sim_hrm`, utf8mb4)
 - Bootstrap 5, vanilla JS, Chart.js
 - Tanpa Composer dependency — `composer.json` hanya PSR-4 autoload `App\`
 - Tidak ada build step
@@ -70,6 +70,15 @@ routes/web.php           # Seluruh route GET/POST + /api/*
 ---
 
 ## Riwayat Versi
+
+### Versi 1.3.2
+- **Kompatibilitas PHP 8.3–8.6** — audit `strict_types`, tidak ada implicit nullable / properti dinamis / API deprecated; `composer.json` -> `^8.3 || ^8.4 || ^8.5 || ^8.6`; PDO utf8mb4 + `ERRMODE_EXCEPTION` kompatibel MySQL 8.x / MariaDB 10.6+ / phpMyAdmin 5.2+
+- **Halaman login baru** — split-card (panel brand + form), ikon input, toggle tampil/sembunyikan password, loading state saat submit, alert error, tautan ke Beranda
+- **Design system internal** — `dashboard.css` ditulis ulang dengan CSS custom properties (token warna/shadow/radius), page header modern dari `#breadcrumbs`, `.stat-card`/`.stat-grid`, `.toolbar`, tabel modern, badge pill semantik, thumbnail `aspect-ratio`, form card, dan `@media print`
+- **Dashboard internal baru** — sapaan waktu, stat cards (karyawan, absensi hari ini, pelatihan, pengguna), grid modul sesuai hak akses (menggantikan hero carousel)
+- **Page header seragam** — tombol aksi utama (`+ Tambah`, `Lihat di Web`, dll.) di sisi kanan header tiap modul index (karyawan, absensi, kinerja, pelatihan, gaji, pengguna, kelola-blog/galery/testimoni); duplikasi tombol di konten dihapus
+- **Kop surat cetak** — 5 halaman `laporan/cetak_*` kini menampilkan kop **CV. SAKSANA ANTAKARA** + aturan `@media print` yang lebih bersih
+- **Polish halaman publik** — layer design tokens di `style.css` (tipografi Poppins, radius, shadow, CTA, form, scrollbar) menyelaraskan portal publik dengan dashboard
 
 ### Versi 1.3.1
 - **Perbaikan foto karyawan** — `Karyawan::fotoUrl()` diperbaiki (kedalaman path `dirname`), prioritas `{id_karyawan}.{ext}` di `public/assets/img/pp/` dengan fallback `pp.jpg`

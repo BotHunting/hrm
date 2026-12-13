@@ -2116,3 +2116,89 @@ section {
 #footer .credits a:hover {
   color: white;
 }
+/* ==========================================================================
+   SIM HRM — Design tokens & polish lapisan publik (v1.3.1)
+   Menyamakan bahasa visual dengan dashboard internal: netral elegan + aksen emas.
+   ========================================================================== */
+:root {
+    --pub-brand: #d9b823;
+    --pub-brand-dark: #b8960f;
+    --pub-ink: #1f2430;
+    --pub-muted: #667085;
+    --pub-line: #e4e7ec;
+    --pub-bg: #ffffff;
+    --pub-soft: #f8f9fc;
+    --pub-radius: 14px;
+    --pub-radius-sm: 9px;
+    --pub-shadow: 0 1px 3px rgba(16,24,40,.07), 0 1px 2px rgba(16,24,40,.04);
+    --pub-shadow-md: 0 8px 24px rgba(16,24,40,.08);
+}
+
+body {
+    font-family: "Poppins", "Open Sans", "Segoe UI", Arial, sans-serif;
+    color: var(--pub-ink);
+}
+
+/* Section spacing konsisten */
+section { padding: 70px 0; }
+.section-title h2 { font-weight: 700; letter-spacing: -.02em; }
+.section-title p { color: var(--pub-muted); }
+
+/* Kartu / box */
+.services .box,
+.services .icon-box,
+.about .content p,
+.portfolio .portfolio-wrap,
+.blog .post-entry,
+.testimonials .testimonial-item {
+    border-radius: var(--pub-radius);
+}
+.services .box:hover,
+.services .icon-box:hover {
+    box-shadow: var(--pub-shadow-md);
+    transform: translateY(-4px);
+}
+
+/* Tombol CTA */
+.btn-primary {
+    background: var(--pub-brand);
+    border-color: var(--pub-brand);
+    color: var(--pub-ink);
+    font-weight: 600;
+    border-radius: var(--pub-radius-sm);
+}
+.btn-primary:hover, .btn-primary:focus {
+    background: var(--pub-brand-dark);
+    border-color: var(--pub-brand-dark);
+    color: #fff;
+}
+.btn-get-started, .btn-learn-more {
+    border-radius: var(--pub-radius-sm);
+    font-weight: 600;
+}
+
+/* Form publik */
+form .form-control, form .form-select {
+    border-radius: var(--pub-radius-sm);
+    border-color: var(--pub-line);
+}
+form .form-control:focus, form .form-select:focus {
+    border-color: var(--pub-brand);
+    box-shadow: 0 0 0 3px rgba(217,184,35,.15);
+}
+
+/* Gambar portfolio/blog/testimoni seragam */
+.portfolio .portfolio-wrap img,
+.blog .post-entry img,
+.testimonials .testimonial-item img {
+    object-fit: cover;
+}
+
+/* Footer tetap brand gelap */
+#footer { background: #1f2430; }
+
+/* Scrollbar halus */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #a8b0bd; }
+::-webkit-scrollbar-track { background: transparent; }

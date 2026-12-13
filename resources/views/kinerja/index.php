@@ -2,7 +2,10 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Penilaian Kinerja Karyawan</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kinerja Karyawan</li></ol>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <a href="<?= url('laporan/kinerja') ?>" class="btn btn-outline-primary btn-sm">Laporan Kinerja</a>
+                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kinerja Karyawan</li></ol>
+            </div>
         </div>
     </div>
 </section>

@@ -1,87 +1,64 @@
-<section id="hero">
-    <div id="heroCarousel" data-bs-interval="5000" class="carousel slide carousel-fade" data-bs-ride="carousel">
-        <div class="carousel-inner" role="listbox">
-            <div class="carousel-item active" style="background-image: url(<?= url('assets/img/slide/slide-1.jpg') ?>)">
-                <div class="carousel-container">
-                    <div class="container">
-                        <h2 class="animate__animated animate__fadeInDown">Welcome to <span>Sistem Informasi Manajemen Human Resource</span></h2>
-                        <p class="animate__animated animate__fadeInUp">Sistem ini dirancang untuk membantu Anda mengelola data karyawan, payroll, absensi, dan berbagai aspek HR lainnya dengan mudah dan efisien.</p>
-                    </div>
+<?php
+// Dashboard internal — sambutan + ringkasan + grid modul sesuai hak akses.
+$username = (string) ($_SESSION['username'] ?? '');
+$jam = (int) date('G');
+$sapaan = $jam < 11 ? 'Selamat pagi' : ($jam < 15 ? 'Selamat siang' : ($jam < 19 ? 'Selamat sore' : 'Selamat malam'));
+
+$modul = [
+    'karyawan'  => ['Karyawan', 'Kelola data karyawan & foto profil', 'bi bi-people', 'brand'],
+    'absensi'   => ['Absensi', 'Catat & pantau kehadiran harian', 'bi bi-calendar-check', 'info'],
+    'kinerja'   => ['Kinerja', 'Penilaian kinerja berkala', 'bi bi-graph-up-arrow', 'success'],
+    'pelatihan' => ['Pelatihan', 'Program & penilaian pelatihan', 'bi bi-mortarboard', 'warning'],
+    'gaji'      => ['Penggajian', 'Perhitungan gaji otomatis', 'bi bi-cash-coin', 'success'],
+    'pengguna'  => ['Pengguna', 'Kelola akun & hak akses', 'bi bi-person-gear', 'info'],
+    'laporan'   => ['Pelaporan', 'Laporan & halaman cetak', 'bi bi-file-earmark-text', 'warning'],
+    'profil'    => ['Profil', 'Data diri & preferensi', 'bi bi-person-circle', 'brand'],
+];
+?>
+
+<div class="page-head">
+    <div>
+        <h1><?= e($sapaan) ?>, <?= e($username) ?>!</h1>
+        <p class="page-desc">Ringkasan hari ini dan akses cepat ke modul SIM HRM.</p>
+    </div>
+</div>
+
+<?php if (!empty($stats)): ?>
+<div class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-icon brand"><i class="bi bi-people"></i></div>
+        <div><div class="stat-num"><?= (int) $stats['karyawan'] ?></div><div class="stat-label">Total Karyawan</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon info"><i class="bi bi-calendar-check"></i></div>
+        <div><div class="stat-num"><?= (int) $stats['absen_hari'] ?></div><div class="stat-label">Absensi Hari Ini</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon success"><i class="bi bi-mortarboard"></i></div>
+        <div><div class="stat-num"><?= (int) $stats['pelatihan'] ?></div><div class="stat-label">Program Pelatihan</div></div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon warning"><i class="bi bi-person-gear"></i></div>
+        <div><div class="stat-num"><?= (int) $stats['pengguna'] ?></div><div class="stat-label">Akun Pengguna</div></div>
+    </div>
+</div>
+<?php endif; ?>
+
+<div class="row g-3">
+    <?php foreach (nav_tabs() as $tab):
+        $seg = explode('/', $tab['route'])[0];
+        $m = $modul[$seg] ?? [$tab['label'], 'Akses modul ' . $tab['label'], 'bi bi-grid', 'info'];
+    ?>
+    <div class="col-md-6 col-lg-4">
+        <a href="<?= url($tab['route']) ?>" class="text-decoration-none">
+            <div class="stat-card h-100" style="transition:transform .15s,box-shadow .15s;">
+                <div class="stat-icon <?= e($m[3]) ?>"><i class="bi <?= e($m[2]) ?>"></i></div>
+                <div>
+                    <div style="font-weight:600;color:var(--hrm-ink);"><?= e($m[0]) ?></div>
+                    <div class="stat-label"><?= e($m[1]) ?></div>
                 </div>
             </div>
-            <div class="carousel-item" style="background-image: url(<?= url('assets/img/slide/slide-2.jpg') ?>)">
-                <div class="carousel-container">
-                    <div class="container">
-                        <h2 class="animate__animated animate__fadeInDown">Halo, Tim Hebat!</h2>
-                        <p class="animate__animated animate__fadeInUp">Mari ciptakan tim yang lebih kuat dan produktif dengan SIM HRM.</p>
-                    </div>
-                </div>
-            </div>
-            <div class="carousel-item" style="background-image: url(<?= url('assets/img/slide/slide-3.jpg') ?>)">
-                <div class="carousel-container">
-                    <div class="container">
-                        <h2 class="animate__animated animate__fadeInDown">Bangun Masa Depan HR yang Lebih Cerah dengan SIM HRM!</h2>
-                        <p class="animate__animated animate__fadeInUp">Sistem ini membantu Anda dalam Meningkatkan Efisiensi, Akurasi, dan Kinerja Tim.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <a class="carousel-control-prev" href="#heroCarousel" role="button" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon bi bi-chevron-left" aria-hidden="true"></span>
-        </a>
-        <a class="carousel-control-next" href="#heroCarousel" role="button" data-bs-slide="next">
-            <span class="carousel-control-next-icon bi bi-chevron-right" aria-hidden="true"></span>
         </a>
     </div>
-</section>
-
-<main id="main">
-    <section id="about" class="about">
-        <div class="container">
-            <div class="row content">
-                <div class="col-lg-6">
-                    <h2>Selamat datang di SIM HRM!</h2>
-                    <h3>Sistem Informasi Manajemen Human Resource (SIM HRM) adalah platform terintegrasi yang membantu perusahaan mengoptimalkan pengelolaan sumber daya manusia (SDM).</h3>
-                </div>
-                <div class="col-lg-6 pt-4 pt-lg-0">
-                    <p>Sistem Informasi Manajemen Human Resource (SIM HRM) adalah platform terintegrasi yang dirancang untuk membantu perusahaan mengoptimalkan pengelolaan sumber daya manusia (SDM).</p>
-                    <ul>
-                        <li><i class="ri-check-double-line"></i> Meningkatkan produktivitas tim HR Anda</li>
-                        <li><i class="ri-check-double-line"></i> Meminimalisir kesalahan dan menghemat waktu</li>
-                        <li><i class="ri-check-double-line"></i> Membuat keputusan HR yang lebih strategis</li>
-                    </ul>
-                    <p class="fst-italic">Sistem kami mempermudah pengelolaan data karyawan, menotomatiskan proses payroll dan absensi, serta menyediakan analisa untuk pengambilan keputusan HR yang lebih baik.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="services" class="services">
-        <div class="container">
-            <div class="row">
-                <?php
-                $meta = [
-                    'karyawan' => ['Karyawan', 'bi bi-people', 'Kelola data karyawan secara lengkap dan terpusat'],
-                    'absensi'  => ['Absensi', 'bi bi-calendar-check', 'Catat absensi masuk dan keluar secara real-time'],
-                    'kinerja'  => ['Kinerja', 'bi bi-bar-chart-line', 'Lakukan penilaian kinerja karyawan secara berkala'],
-                    'pelatihan' => ['Pelatihan', 'bi bi-book', 'Kelola program pelatihan dan pengembangan karyawan'],
-                    'gaji'     => ['Penggajian', 'bi bi-currency-dollar', 'Pastikan kepatuhan terhadap peraturan ketenagakerjaan'],
-                    'pengguna' => ['Pengguna', 'bi bi-person', 'Kelola akun pengguna dan hak akses'],
-                    'laporan'  => ['Pelaporan', 'bi bi-file-text', 'Dapatkan laporan HR yang komprehensif'],
-                    'profil'   => ['Profil', 'bi bi-person-circle', 'Perbarui data diri dan informasi pribadi'],
-                ];
-                foreach (nav_tabs() as $tab):
-                    $m = $meta[$tab['route']] ?? [$tab['label'], 'bi bi-grid', ''];
-                ?>
-                <div class="col-md-6">
-                    <div class="icon-box">
-                        <i class="<?= e($m[1]) ?>"></i>
-                        <h4><a href="<?= url($tab['route']) ?>"><?= e($m[0]) ?></a></h4>
-                        <p><?= e($m[2]) ?></p>
-                    </div>
-                </div>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </section>
-</main>
+    <?php endforeach; ?>
+</div>

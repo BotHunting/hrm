@@ -2,7 +2,13 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Manajemen Pelatihan</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelatihan</li></ol>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <?php if ($jabatan !== 'karyawan'): ?>
+                    <a href="<?= url('pelatihan/tambah') ?>" class="btn btn-primary btn-sm">+ Tambah Pelatihan</a>
+                    <a href="<?= url('pelatihan/penilaian') ?>" class="btn btn-outline-primary btn-sm">Penilaian</a>
+                <?php endif; ?>
+                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelatihan</li></ol>
+            </div>
         </div>
     </div>
 </section>

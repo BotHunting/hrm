@@ -13,10 +13,19 @@ $periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($title) ?></title>
     <style>
-        @media print { #btn-cetak { display: none; } }
+        @media print {
+            #btn-cetak, .no-print, form { display: none !important; }
+            body { background: #fff; padding: 0; }
+            header { background: #fff; color: #000; border-bottom: 3px solid #ffcc00; padding: 0 0 12px; }
+            th { background-color: #fff; }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; }
+        }
         body { font-family: Arial, sans-serif; background-color: #f4f4f4; margin: 0; padding: 20px; color: #000; }
         header { background-color: #ffcc00; padding: 20px; text-align: center; }
-        h1 { margin: 0; font-size: 28px; }
+        .kop-company { font-size: 22px; font-weight: bold; letter-spacing: 1px; }
+        .kop-sub { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; opacity: .8; margin-top: 2px; }
+        h1 { margin: 8px 0 0; font-size: 20px; }
         h2 { margin-top: 24px; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; background: #fff; }
         th, td { border: 1px solid black; padding: 8px; text-align: center; }
@@ -28,7 +37,11 @@ $periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-    <header><h1>Laporan Absensi Karyawan - <?= e($periodeLabel) ?></h1></header>
+    <header>
+        <div class="kop-company">CV. SAKSANA ANTAKARA</div>
+        <div class="kop-sub">Human Resource Management</div>
+        <h1>Laporan Absensi Karyawan - <?= e($periodeLabel) ?></h1>
+    </header>
     <main>
         <section>
             <h2>Data Absensi</h2>

@@ -107,7 +107,8 @@ Semua model publik punya guard `ready()` — halaman tetap tampil empty-state bi
 
 ## Pola Kode yang Berlaku
 
-- **PDO prepared statements** di semua model (`Database::query($sql, $params)`).
+- **PDO prepared statements** di semua model (`Database::query($sql, $params)`); DSN `charset=utf8mb4`, `ERRMODE_EXCEPTION`, `EMULATE_PREPARES=false` — kompatibel MySQL 8.x / MariaDB 10.6+ / phpMyAdmin 5.2+.
+- **PHP 8.3–8.6**: `declare(strict_types=1)` di seluruh file kode (view adalah template); tidak ada implicit nullable / properti dinamis / API deprecated; view tidak memakai `strict_types` karena merupakan template HTML+PHP.
 - Output HTML wajib `e()` (`htmlspecialchars ENT_QUOTES`); form POST wajib `csrf_field()` + `csrf_verify()`.
 - Upload file: validasi ekstensi + ukuran + `is_valid_image()` (magic bytes via `getimagesize()`), nama acak bertenaga-waktu, simpan nama file ke DB.
 - Kredensial DB via env `DB_*`; `APP_ENV=production` mewajibkan `DB_USER`/`DB_PASS` (fallback `root`/kosong hanya untuk lokal).
