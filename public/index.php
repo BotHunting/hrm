@@ -1,10 +1,9 @@
 <?php
+declare(strict_types=1);
 /**
  * Front Controller — SIM HRM
  * Seluruh request web diarahkan ke file ini.
  */
-
-declare(strict_types=1);
 
 $root = dirname(__DIR__);
 
@@ -25,11 +24,22 @@ if (is_file($root . '/vendor/autoload.php')) {
 }
 
 // --- Bootstrap ---
-$appConfig   = require $root . '/config/app.php';
+$appConfig = require $root . '/config/app.php';
 date_default_timezone_set($appConfig['timezone']);
 
-$basePath = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
-$GLOBALS['base_path'] = $basePath === '.' ? '' : $basePath;
+/*
+ * Deteksi base path aplikasi dari SCRIPT_NAME:
+ *   /index.php                -> ''        (virtual host / domain root)
+ *   /hrm/public/index.php     -> '/hrm'   (subfolder XAMPP/Laragon)
+ *   /public/index.php         -> ''       (docroot = public/)
+ */
+$scriptName = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+$basePath   = rtrim(dirname($scriptName), '/');
+if (basename($basePath) === 'public') {
+    $basePath = dirname($basePath);
+}
+$basePath = ($basePath === '.' || $basePath === '/' || $basePath === '\\') ? '' : $basePath;
+$GLOBALS['base_path'] = $basePath;
 
 session_start();
 
@@ -43,4 +53,14 @@ require $root . '/routes/web.php';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $uri    = $_SERVER['REQUEST_URI'] ?? '/';
 
-$router->dispatch($method, $uri);
+try {
+    $router->dispatch($method, $uri);
+} catch (\Throwable $e) {
+    error_log('[SIM-HRM] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+    http_response_code(500);
+    if (!empty($appConfig['debug'])) {
+        echo '<h1>Application Error</h1><pre>' . e($e->getMessage()) . "\n" . e($e->getTraceAsString()) . '</pre>';
+    } else {
+        echo '500 - Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.';
+    }
+}

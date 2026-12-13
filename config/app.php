@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 // Konfigurasi aplikasi
 return [
     'name'      => 'SIM HRM - CV. Saksana Antakara',

@@ -1,82 +1,94 @@
 # Root .htaccess — SIM HRM (front controller ada di public/)
 # 1) URL lama berekstensi .php dialihkan 301 ke route baru
-# 2) Semua request lain diteruskan ke public/
+# 2) Request root -> public/index.php; request lain -> public/$1
+#    (file statis yang ada di public/ dilayani langsung oleh public/.htaccess,
+#     sisanya diteruskan ke front controller)
+# CATATAN: tanpa Options/DirectoryIndex di sini — hindari 403 saat
+# AllowOverride tidak mengizinkan directive Options.
 
 RewriteEngine On
-RewriteBase /
 
 # Legacy host redirect (dipertahankan)
 RewriteCond %{HTTP_HOST} ^hrm\.bot [NC]
 RewriteRule ^(.*)$ http://hrm.bot/$1 [L,R=301]
 
-# --- Redirect 301 URL lama -> route baru ---
-RewriteRule ^index\.php$ / [R=301,L]
-RewriteRule ^login\.php$ /login [R=301,L]
-RewriteRule ^logout\.php$ /logout [R=301,L]
-RewriteRule ^profil\.php$ /profil [R=301,L]
-RewriteRule ^karyawan\.php$ /karyawan [R=301,L]
-RewriteRule ^tambah_karyawan\.php$ /karyawan/tambah [R=301,L]
-RewriteRule ^edit_karyawan\.php$ /karyawan [R=301,L]
-RewriteRule ^hapus_karyawan\.php$ /karyawan [R=301,L]
-RewriteRule ^tambah_jabatan\.php$ /jabatan/tambah [R=301,L]
-RewriteRule ^edit_jabatan\.php$ /besaran-gaji [R=301,L]
-RewriteRule ^besaran_gaji\.php$ /besaran-gaji [R=301,L]
-RewriteRule ^absensi\.php$ /absensi [R=301,L]
-RewriteRule ^tambah_absensi\.php$ /absensi/tambah [R=301,L]
-RewriteRule ^absen_masuk\.php$ /absensi/masuk [R=301,L]
-RewriteRule ^absen_keluar\.php$ /absensi/keluar [R=301,L]
-RewriteRule ^absen_izin\.php$ /absensi/izin [R=301,L]
-RewriteRule ^absen_sakit\.php$ /absensi/sakit [R=301,L]
-RewriteRule ^absen_bolos\.php$ /absensi/bolos [R=301,L]
-RewriteRule ^kinerja\.php$ /kinerja [R=301,L]
-RewriteRule ^tambah_kinerja\.php$ /kinerja/tambah [R=301,L]
-RewriteRule ^pelatihan\.php$ /pelatihan [R=301,L]
-RewriteRule ^tambah_pelatihan\.php$ /pelatihan/tambah [R=301,L]
-RewriteRule ^edit_pelatihan\.php$ /pelatihan [R=301,L]
-RewriteRule ^hapus_pelatihan\.php$ /pelatihan [R=301,L]
-RewriteRule ^ikuti_pelatihan\.php$ /pelatihan [R=301,L]
-RewriteRule ^penilaian_pelatihan\.php$ /pelatihan/penilaian [R=301,L]
-RewriteRule ^aksi_penilaian\.php$ /pelatihan/penilaian [R=301,L]
-RewriteRule ^grafik_pelatihan\.php$ /pelatihan/grafik [R=301,L]
-RewriteRule ^gaji\.php$ /gaji [R=301,L]
-RewriteRule ^tambah_gaji.*\.php$ /gaji/tambah [R=301,L]
-RewriteRule ^pengguna\.php$ /pengguna [R=301,L]
-RewriteRule ^tambah_pengguna\.php$ /pengguna/tambah [R=301,L]
-RewriteRule ^edit_pengguna\.php$ /pengguna [R=301,L]
-RewriteRule ^hapus_pengguna\.php$ /pengguna [R=301,L]
-RewriteRule ^laporan\.php$ /laporan [R=301,L]
-RewriteRule ^laporan_absensi\.php$ /laporan/absensi [R=301,L]
-RewriteRule ^laporan_absensi_cetak\.php$ /laporan/absensi/cetak [R=301,L]
-RewriteRule ^laporan_gaji\.php$ /laporan/gaji [R=301,L]
-RewriteRule ^laporan_kinerja\.php$ /laporan/kinerja [R=301,L]
-RewriteRule ^laporan_pelatihan\.php$ /laporan/pelatihan [R=301,L]
-RewriteRule ^cetak_laporan_absensi\.php$ /laporan/cetak/absensi [R=301,L]
-RewriteRule ^cetak_laporan_gaji\.php$ /laporan/cetak/gaji [R=301,L]
-RewriteRule ^cetak_laporan_kinerja\.php$ /laporan/cetak/kinerja [R=301,L]
-RewriteRule ^cetak_laporan_pelatihan\.php$ /laporan/cetak/pelatihan [R=301,L]
-RewriteRule ^kuantitas_sdm\.php$ /kuantitas-sdm [R=301,L]
-RewriteRule ^blog\.php$ /blog [R=301,L]
-RewriteRule ^blog-single\.php$ /blog-single [R=301,L]
-RewriteRule ^portfolio\.php$ /portfolio [R=301,L]
-RewriteRule ^portfolio-details\.html$ /portfolio [R=301,L]
-RewriteRule ^testimonials\.php$ /testimonials [R=301,L]
-RewriteRule ^contact\.php$ /contact [R=301,L]
+# --- Redirect 301 URL lama -> route baru (target relatif agar base path ikut) ---
+RewriteRule ^index\.php$ ./ [R=301,L]
+RewriteRule ^login\.php$ login [R=301,L]
+RewriteRule ^logout\.php$ logout [R=301,L]
+RewriteRule ^profil\.php$ profil [R=301,L]
+RewriteRule ^karyawan\.php$ karyawan [R=301,L]
+RewriteRule ^tambah_karyawan\.php$ karyawan/tambah [R=301,L]
+RewriteRule ^edit_karyawan\.php$ karyawan [R=301,L]
+RewriteRule ^hapus_karyawan\.php$ karyawan [R=301,L]
+RewriteRule ^tambah_jabatan\.php$ jabatan/tambah [R=301,L]
+RewriteRule ^edit_jabatan\.php$ besaran-gaji [R=301,L]
+RewriteRule ^besaran_gaji\.php$ besaran-gaji [R=301,L]
+RewriteRule ^absensi\.php$ absensi [R=301,L]
+RewriteRule ^tambah_absensi\.php$ absensi/tambah [R=301,L]
+RewriteRule ^absen_masuk\.php$ absensi/masuk [R=301,L]
+RewriteRule ^absen_keluar\.php$ absensi/keluar [R=301,L]
+RewriteRule ^absen_izin\.php$ absensi/izin [R=301,L]
+RewriteRule ^absen_sakit\.php$ absensi/sakit [R=301,L]
+RewriteRule ^absen_bolos\.php$ absensi/bolos [R=301,L]
+RewriteRule ^kinerja\.php$ kinerja [R=301,L]
+RewriteRule ^tambah_kinerja\.php$ kinerja/tambah [R=301,L]
+RewriteRule ^pelatihan\.php$ pelatihan [R=301,L]
+RewriteRule ^tambah_pelatihan\.php$ pelatihan/tambah [R=301,L]
+RewriteRule ^edit_pelatihan\.php$ pelatihan [R=301,L]
+RewriteRule ^hapus_pelatihan\.php$ pelatihan [R=301,L]
+RewriteRule ^ikuti_pelatihan\.php$ pelatihan [R=301,L]
+RewriteRule ^penilaian_pelatihan\.php$ pelatihan/penilaian [R=301,L]
+RewriteRule ^aksi_penilaian\.php$ pelatihan/penilaian [R=301,L]
+RewriteRule ^grafik_pelatihan\.php$ pelatihan/grafik [R=301,L]
+RewriteRule ^gaji\.php$ gaji [R=301,L]
+RewriteRule ^tambah_gaji.*\.php$ gaji/tambah [R=301,L]
+RewriteRule ^pengguna\.php$ pengguna [R=301,L]
+RewriteRule ^tambah_pengguna\.php$ pengguna/tambah [R=301,L]
+RewriteRule ^edit_pengguna\.php$ pengguna [R=301,L]
+RewriteRule ^hapus_pengguna\.php$ pengguna [R=301,L]
+RewriteRule ^laporan\.php$ laporan [R=301,L]
+RewriteRule ^laporan_absensi\.php$ laporan/absensi [R=301,L]
+RewriteRule ^laporan_absensi_cetak\.php$ laporan/absensi/cetak [R=301,L]
+RewriteRule ^laporan_gaji\.php$ laporan/gaji [R=301,L]
+RewriteRule ^laporan_kinerja\.php$ laporan/kinerja [R=301,L]
+RewriteRule ^laporan_pelatihan\.php$ laporan/pelatihan [R=301,L]
+RewriteRule ^cetak_laporan_absensi\.php$ laporan/cetak/absensi [R=301,L]
+RewriteRule ^cetak_laporan_gaji\.php$ laporan/cetak/gaji [R=301,L]
+RewriteRule ^cetak_laporan_kinerja\.php$ laporan/cetak/kinerja [R=301,L]
+RewriteRule ^cetak_laporan_pelatihan\.php$ laporan/cetak/pelatihan [R=301,L]
+RewriteRule ^kuantitas_sdm\.php$ kuantitas-sdm [R=301,L]
+RewriteRule ^blog\.php$ blog [R=301,L]
+RewriteRule ^blog-single\.php$ blog-single [R=301,L]
+RewriteRule ^portfolio\.php$ portfolio [R=301,L]
+RewriteRule ^portfolio-details\.html$ portfolio [R=301,L]
+RewriteRule ^testimonials\.php$ testimonials [R=301,L]
+RewriteRule ^contact\.php$ contact [R=301,L]
 # Endpoint AJAX lama -> API baru
-RewriteRule ^fetch_gaji\.php$ /api/gaji-by-jabatan [R=301,L]
-RewriteRule ^get_salary\.php$ /gaji [R=301,L]
-RewriteRule ^get_performance\.php$ /api/kinerja [R=301,L]
-RewriteRule ^get_nama\.php$ /karyawan [R=301,L]
-RewriteRule ^get_table\.php$ / [R=301,L]
-RewriteRule ^load_pelatihan\.php$ /api/pelatihan-list [R=301,L]
-RewriteRule ^load_peserta\.php$ /api/peserta-list [R=301,L]
-# File internal yang tidak boleh diakses langsung
-RewriteRule ^(koneksi|functions|header|footer|navbar|script)\.php$ / [R=301,L]
-RewriteRule ^script\.js$ / [R=301,L]
+RewriteRule ^fetch_gaji\.php$ api/gaji-by-jabatan [R=301,L]
+RewriteRule ^get_salary\.php$ gaji [R=301,L]
+RewriteRule ^get_performance\.php$ api/kinerja [R=301,L]
+RewriteRule ^get_nama\.php$ karyawan [R=301,L]
+RewriteRule ^get_table\.php$ ./ [R=301,L]
+RewriteRule ^load_pelatihan\.php$ api/pelatihan-list [R=301,L]
+RewriteRule ^load_peserta\.php$ api/peserta-list [R=301,L]
+# File internal lama yang tidak boleh diakses langsung
+RewriteRule ^(koneksi|functions|header|footer|navbar|script)\.php$ ./ [R=301,L]
+RewriteRule ^script\.js$ ./ [R=301,L]
 
-# Blokir akses web ke direktori internal
+# --- Blokir akses web ke file & direktori internal (RewriteRule, bukan FilesMatch) ---
 RewriteRule ^(app|config|routes|resources|storage|docs|forms|vendor)(/|$) - [F,L]
+RewriteRule ^(composer\.json|sim_hrm\.sql|\.git.*|\.ht.*)$ - [F,L]
+RewriteRule \.(sql|md|log|ini|sh|lock|yml|yaml)$ - [F,L]
 
-# --- Teruskan semua request lain ke public/ ---
+# --- Routing utama ---
+# Root folder -> langsung ke front controller
+RewriteRule ^$ public/index.php [L]
+
+# Request lain: teruskan ke public/$1.
+# - File/folder yang memang ada di root tidak ditimpa.
+# - Di dalam public/, .htaccess-nya yang memutuskan: file statis dilayani,
+#   sisanya masuk index.php.
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ public/$1 [L]

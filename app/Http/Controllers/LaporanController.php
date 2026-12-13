@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
@@ -96,57 +97,72 @@ class LaporanController extends Controller
     {
         [$bulan, $tahun] = $this->periode();
 
-        switch ($jenis) {
-            case 'absensi':
-                $this->view('laporan/cetak_absensi', [
-                    'title' => 'Cetak Laporan Absensi', 'active' => 'laporan',
-                    'rows' => $this->absensiSummary($bulan, $tahun), 'bulan' => $bulan, 'tahun' => $tahun,
-                ], null);
-                break;
-            case 'gaji':
-                $rows = Database::query(
-                    'SELECT id_karyawan, nama, bulan, tahun, gaji_pokok, jumlah_absensi, tunjangan_kinerja, jumlah_honor, pajak_penghasilan, total_gaji
-                     FROM gaji_laporan WHERE bulan = ? AND tahun = ? ORDER BY id_karyawan',
-                    [(string) $bulan, $tahun]
-                )->fetchAll();
-                $this->view('laporan/cetak_gaji', [
-                    'title' => 'Cetak Laporan Gaji', 'active' => 'laporan',
-                    'rows' => $rows, 'bulan' => $bulan, 'tahun' => $tahun,
-                ], null);
-                break;
-            case 'kinerja':
-                $rows = Database::query(
-                    'SELECT id_karyawan, nama, bulan, tahun, penilaian, kategori_penilaian, saran_rekomendasi
-                     FROM kinerja_laporan WHERE bulan = ? AND tahun = ? ORDER BY id_karyawan',
-                    [$bulan, $tahun]
-                )->fetchAll();
-                $grafik = array_map(fn($r) => ['nama' => $r['nama'], 'penilaian' => $r['penilaian']], $rows);
-                $this->view('laporan/cetak_kinerja', [
-                    'title' => 'Cetak Laporan Kinerja', 'active' => 'laporan',
-                    'rows' => $rows, 'grafik' => $grafik, 'bulan' => $bulan, 'tahun' => $tahun,
-                ], null);
-                break;
-            case 'pelatihan':
-                $pelatihan = Database::query('SELECT * FROM pelatihan ORDER BY id_pelatihan')->fetchAll();
-                $peserta = Database::query(
-                    'SELECT pp.id_pelatihan, k.nama, pp.nilai, pp.biaya, pp.honor_pelatihan
-                     FROM peserta_pelatihan pp
-                     INNER JOIN karyawan k ON pp.id_karyawan = k.id_karyawan
-                     ORDER BY pp.id_peserta'
-                )->fetchAll();
-                $map = [];
-                foreach ($peserta as $p) {
-                    $map[(int) $p['id_pelatihan']][] = $p;
-                }
-                $this->view('laporan/cetak_pelatihan', [
-                    'title' => 'Cetak Laporan Pelatihan', 'active' => 'laporan',
-                    'pelatihan' => $pelatihan, 'pesertaMap' => $map,
-                ], null);
-                break;
-            default:
-                http_response_code(404);
-                echo '404 - Jenis laporan tidak dikenal';
+        $view = match ($jenis) {
+            'absensi'   => 'laporan/cetak_absensi',
+            'gaji'      => 'laporan/cetak_gaji',
+            'kinerja'   => 'laporan/cetak_kinerja',
+            'pelatihan' => 'laporan/cetak_pelatihan',
+            default     => null,
+        };
+        if ($view === null) {
+            http_response_code(404);
+            echo '404 - Jenis laporan tidak dikenal';
+            return;
         }
+
+        $judul = [
+            'absensi'   => 'Cetak Laporan Absensi',
+            'gaji'      => 'Cetak Laporan Gaji',
+            'kinerja'   => 'Cetak Laporan Kinerja',
+            'pelatihan' => 'Cetak Laporan Pelatihan',
+        ][$jenis];
+
+        $data = match ($jenis) {
+            'absensi' => ['rows' => $this->absensiSummary($bulan, $tahun)],
+            'gaji' => ['rows' => Database::query(
+                'SELECT id_karyawan, nama, bulan, tahun, gaji_pokok, jumlah_absensi, tunjangan_kinerja, jumlah_honor, pajak_penghasilan, total_gaji
+                 FROM gaji_laporan WHERE bulan = ? AND tahun = ? ORDER BY id_karyawan',
+                [(string) $bulan, $tahun]
+            )->fetchAll()],
+            'kinerja' => $this->dataKinerjaCetak($bulan, $tahun),
+            'pelatihan' => $this->dataPelatihanCetak(),
+        };
+
+        $this->view($view, $data + [
+            'title' => $judul, 'active' => 'laporan',
+            'bulan' => $bulan, 'tahun' => $tahun,
+        ], null);
+    }
+
+    /** Data tabel + grafik untuk cetak kinerja. */
+    private function dataKinerjaCetak(int $bulan, int $tahun): array
+    {
+        $rows = Database::query(
+            'SELECT id_karyawan, nama, bulan, tahun, penilaian, kategori_penilaian, saran_rekomendasi
+             FROM kinerja_laporan WHERE bulan = ? AND tahun = ? ORDER BY id_karyawan',
+            [$bulan, $tahun]
+        )->fetchAll();
+        return [
+            'rows'   => $rows,
+            'grafik' => array_map(fn($r) => ['nama' => $r['nama'], 'penilaian' => $r['penilaian']], $rows),
+        ];
+    }
+
+    /** Data per pelatihan + peserta untuk cetak pelatihan. */
+    private function dataPelatihanCetak(): array
+    {
+        $pelatihan = Database::query('SELECT * FROM pelatihan ORDER BY id_pelatihan')->fetchAll();
+        $peserta = Database::query(
+            'SELECT pp.id_pelatihan, k.nama, pp.nilai, pp.biaya, pp.honor_pelatihan
+             FROM peserta_pelatihan pp
+             INNER JOIN karyawan k ON pp.id_karyawan = k.id_karyawan
+             ORDER BY pp.id_peserta'
+        )->fetchAll();
+        $map = [];
+        foreach ($peserta as $p) {
+            $map[(int) $p['id_pelatihan']][] = $p;
+        }
+        return ['pelatihan' => $pelatihan, 'pesertaMap' => $map];
     }
 
     public function kuantitasSdm(): void

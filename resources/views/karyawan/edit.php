@@ -1,5 +1,5 @@
 <?php
-$foto = 'assets/img/pp/' . (!empty($karyawan['foto']) ? $karyawan['foto'] : $karyawan['id_karyawan'] . '.jpg');
+$foto = $karyawan ? \App\Models\Karyawan::fotoUrl($karyawan) : 'assets/img/pp/pp.jpg';
 $action = url(($formAction ?? 'karyawan/update/' . $karyawan['id_karyawan']));
 $cancel = url($cancelUrl ?? 'karyawan');
 ?>

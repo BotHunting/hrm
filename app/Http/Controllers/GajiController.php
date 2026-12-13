@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
@@ -60,7 +61,12 @@ class GajiController extends Controller
 
     public function besaran(): void
     {
-        $this->redirect('/besaran-gaji');
+        // Render langsung daftar besaran gaji (hindari redirect ke route admin-only).
+        $this->view('jabatan/index', [
+            'title' => 'Besaran Gaji',
+            'active' => 'gaji',
+            'jabatan' => \App\Models\Salary::all(),
+        ]);
     }
 
     /** API: GET /api/gaji-by-jabatan?jabatan=... (fetch_gaji.php lama) */

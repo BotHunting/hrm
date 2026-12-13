@@ -1,20 +1,26 @@
-# Front Controller — SIM HRM
-# Semua request non-file diarahkan ke index.php (clean URL routing)
+# Front Controller — SIM HRM (konfigurasi standar Laravel-style, Apache 2.4+)
+# Kompatibel untuk docroot=subfolder (mis. /hrm/public/) maupun vhost (docroot=public/).
 
-RewriteEngine On
+<IfModule mod_rewrite.c>
+    RewriteEngine On
 
-# Izinkan akses langsung ke file statis (assets, uploads)
-RewriteCond %{REQUEST_FILENAME} -f [OR]
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^ - [L]
+    # Teruskan header Authorization asli ke PHP (untuk HTTP Basic Auth dsb.)
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
 
-# Blokir akses ke file sensitif di dalam public
-<FilesMatch "\.(sql|md|log|ini|sh|json)$">
-    Require all denied
-</FilesMatch>
+    # Blokir file sensitif yang tidak sengaja ada di public/
+    RewriteRule \.(sql|md|log|ini|sh|lock|yml|yaml)$ - [F,L]
 
-# Sisanya ke front controller
-RewriteRule ^ index.php [L]
+    # Redirect trailing slash ke non-folder (canonical URL)
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Semua request non-file & non-direktori -> front controller
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
 
 # Security headers dasar
 <IfModule mod_headers.c>

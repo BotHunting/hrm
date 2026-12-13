@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
@@ -27,7 +28,7 @@ class RoleMiddleware
 
     private static function wantsJson(): bool
     {
-        return str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/api')
+        return str_starts_with(request_path(), '/api')
             || str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
     }
 }

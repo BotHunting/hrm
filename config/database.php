@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 // Konfigurasi koneksi database PDO.
 // Prioritas: environment variable > default lokal (sesuaikan DB_USER/DB_PASS).
 $env = static function (string $key, string $default = ''): string {

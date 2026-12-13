@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Core;
 
@@ -38,12 +39,14 @@ class Router
     {
         $path = '/' . trim(parse_url($uri, PHP_URL_PATH) ?: '/', '/');
         $base = rtrim($GLOBALS['base_path'] ?? '', '/');
-        if ($base !== '' && str_starts_with($path, $base)) {
+        if ($base !== '' && (str_starts_with($path, $base . '/') || $path === $base)) {
             $path = '/' . trim(substr($path, strlen($base)), '/');
         }
-        if ($path === '/') {
-            $path = '/';
+        // URL yang masih mengandung segmen /public (mis. akses langsung /hrm/public/login)
+        if (str_starts_with($path, '/public/') || $path === '/public') {
+            $path = '/' . trim(substr($path, strlen('/public')), '/');
         }
+        $path = $path === '' ? '/' : $path;
 
         foreach ($this->routes as $route) {
             if ($route['method'] !== $method) {

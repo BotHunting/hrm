@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 // Helper global untuk view, escaping, dan redirect.
 
 if (!function_exists('e')) {
@@ -16,6 +17,31 @@ if (!function_exists('url')) {
         $base = rtrim($GLOBALS['base_path'] ?? '', '/');
         $path = '/' . ltrim($path, '/');
         return $base . $path;
+    }
+}
+
+if (!function_exists('asset')) {
+    /** URL asset statis di public/assets/. */
+    function asset(string $path = ''): string
+    {
+        return url('assets/' . ltrim($path, '/'));
+    }
+}
+
+if (!function_exists('request_path')) {
+    /** Path request tanpa base path & tanpa query string. */
+    function request_path(): string
+    {
+        $uri  = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+        $path = '/' . trim((string) (parse_url($uri, PHP_URL_PATH) ?: '/'), '/');
+        $base = rtrim($GLOBALS['base_path'] ?? '', '/');
+        if ($base !== '' && (str_starts_with($path, $base . '/') || $path === $base)) {
+            $path = '/' . trim(substr($path, strlen($base)), '/');
+        }
+        if (str_starts_with($path, '/public/')) {
+            $path = '/' . trim(substr($path, strlen('/public')), '/');
+        }
+        return $path === '' ? '/' : $path;
     }
 }
 

@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
@@ -173,13 +174,6 @@ class KaryawanController extends Controller
             return 'Gagal mengunggah file foto.';
         }
         return null;
-    }
-
-    private function fotoUrl(?string $foto, string $id): string
-    {
-        $name = $foto ?: $id . '.jpg';
-        $path = self::UPLOAD_DIR . $name;
-        return is_file(dirname(__DIR__, 3) . '/public/' . $path) ? $path : self::UPLOAD_DIR . 'pp.jpg';
     }
 
     private function renderCreateError(string $pesan): void

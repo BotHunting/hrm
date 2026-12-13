@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 // Definisi seluruh route aplikasi.
 // Middleware: 'auth' = wajib login, 'role:admin,ceo' = batasi jabatan.
 
@@ -113,6 +114,7 @@ $router->get('/kuantitas-sdm', [LaporanController::class, 'kuantitasSdm'], ['aut
 $router->get('/blog', [\App\Http\Controllers\PageController::class, 'blog'], ['auth']);
 $router->get('/blog-single', [\App\Http\Controllers\PageController::class, 'blogSingle'], ['auth']);
 $router->get('/portfolio', [\App\Http\Controllers\PageController::class, 'portfolio'], ['auth']);
+$router->get('/portfolio/details', [\App\Http\Controllers\PageController::class, 'portfolioDetails'], ['auth']);
 $router->get('/testimonials', [\App\Http\Controllers\PageController::class, 'testimonials'], ['auth']);
 $router->get('/contact', [ContactController::class, 'index'], ['auth']);
 $router->post('/contact', [ContactController::class, 'send'], ['auth']);

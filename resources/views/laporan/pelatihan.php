@@ -7,6 +7,7 @@
     </div>
 </section>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <main class="container mt-4">
     <h1 class="text-center mb-4">Laporan Pelatihan</h1>
     <?php foreach ($pelatihan as $p):

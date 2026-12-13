@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
@@ -19,6 +20,11 @@ class PageController extends Controller
     public function portfolio(): void
     {
         $this->view('pages/portfolio', ['title' => 'Galery', 'active' => '']);
+    }
+
+    public function portfolioDetails(): void
+    {
+        $this->view('pages/portfolio-details', ['title' => 'Detail Portofolio', 'active' => '']);
     }
 
     public function testimonials(): void

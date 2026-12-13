@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
@@ -24,16 +25,11 @@ class ProfilController extends Controller
             return;
         }
 
-        $foto = 'assets/img/pp/' . ($karyawan['foto'] ?: $karyawan['id_karyawan'] . '.jpg');
-        if (!is_file(dirname(__DIR__, 3) . '/public/' . $foto)) {
-            $foto = 'assets/img/pp/pp.jpg';
-        }
-
         $this->view('profil/index', [
             'title' => 'Profil',
             'active' => 'profil',
             'karyawan' => $karyawan,
-            'foto' => $foto,
+            'foto' => Karyawan::fotoUrl($karyawan),
             'pesan' => $_SESSION['pesan'] ?? '',
         ]);
         unset($_SESSION['pesan']);

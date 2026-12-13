@@ -16,7 +16,7 @@
         <div class="container">
             <div class="row">
                 <?php foreach ($karyawan as $k):
-                    $foto = !empty($k['foto']) ? 'assets/img/pp/' . $k['foto'] : 'assets/img/pp/' . $k['id_karyawan'] . '.jpg';
+                    $foto = \App\Models\Karyawan::fotoUrl($k);
                 ?>
                     <div class="col-lg-6 mt-4">
                         <div class="member d-flex align-items-start">
