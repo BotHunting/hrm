@@ -70,27 +70,31 @@
                 <h2>Tim Kami</h2>
                 <p>Profesionalisme dalam setiap lini pekerjaan</p>
             </div>
+            <?php if (empty($tim)): ?>
+            <div class="js-live-empty empty-state">
+                <i class="bi bi-people"></i>
+                <p>Data tim sedang dipersiapkan.</p>
+            </div>
+            <?php else: ?>
             <div class="row">
-                <?php
-                $tim = [
-                    ['team-1.jpg', 'Manajemen', 'Perencanaan & Strategi', 'Memimpin perencanaan strategis, koordinasi antar divisi, dan pengambilan keputusan untuk menjaga arah perusahaan tetap tepat sasaran.'],
-                    ['team-2.jpg', 'Operasional', 'Pelaksanaan Layanan', 'Menjalankan seluruh aktivitas layanan sehari-hari dengan disiplin, tanggap, dan mengutamakan ketepatan hasil kerja.'],
-                    ['team-3.jpg', 'Kualitas', 'Standar & Kontrol Mutu', 'Menetapkan dan mengawasi standar mutu agar setiap hasil kerja konsisten, terukur, dan sesuai harapan klien.'],
-                    ['team-4.jpg', 'HR & Umum', 'Dukungan Internal', 'Mengelola administrasi internal, pengembangan SDM, dan kebutuhan operasional perusahaan secara efisien.'],
-                ];
-                foreach ($tim as [$foto, $nama, $jabatan, $desc]): ?>
+                <?php foreach ($tim as $i => $member):
+                    $foto = !empty($member['foto'])
+                        ? url('assets/img/tim/' . basename($member['foto']))
+                        : asset('img/team/team-' . ($i % 4 + 1) . '.jpg');
+                ?>
                 <div class="col-lg-3 col-md-6">
                     <div class="member">
-                        <div class="pic"><img src="<?= asset('img/team/' . $foto) ?>" class="img-fluid" alt="Tim <?= e($nama) ?>" loading="lazy" decoding="async"></div>
+                        <div class="pic"><img src="<?= e($foto) ?>" class="img-fluid" alt="Tim <?= e($member['nama_divisi']) ?>" loading="lazy" decoding="async"></div>
                         <div class="member-info">
-                            <h4><?= e($nama) ?></h4>
-                            <span><?= e($jabatan) ?></span>
-                            <p class="member-desc"><?= e($desc) ?></p>
+                            <h4><?= e($member['nama_divisi']) ?></h4>
+                            <span><?= e($member['peran_singkat']) ?></span>
+                            <p class="member-desc"><?= e($member['deskripsi']) ?></p>
                         </div>
                     </div>
                 </div>
                 <?php endforeach; ?>
             </div>
+            <?php endif; ?>
         </div>
     </section>
 </main>

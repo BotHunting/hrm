@@ -17,7 +17,10 @@ class PageController extends Controller
 
     public function about(): void
     {
-        $this->view('pages/about', ['title' => 'Tentang Perusahaan', 'active' => '']);
+        $this->view('pages/about', [
+            'title' => 'Tentang Perusahaan', 'active' => '',
+            'tim' => \App\Models\TimKami::allPublished(),
+        ]);
     }
 
     public function blog(): void

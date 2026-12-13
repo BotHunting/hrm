@@ -150,4 +150,12 @@ $router->post('/kelola-testimoni/update/{id}', [\App\Http\Controllers\TestimoniC
 $router->get('/kelola-testimoni/hapus/{id}', [\App\Http\Controllers\TestimoniController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
 $router->post('/kelola-testimoni/hapus/{id}', [\App\Http\Controllers\TestimoniController::class, 'destroy'], ['auth', 'role:admin,ceo']);
 
+$router->get('/kelola-tim', [\App\Http\Controllers\TimKamiController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-tim/tambah', [\App\Http\Controllers\TimKamiController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-tim', [\App\Http\Controllers\TimKamiController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-tim/edit/{id}', [\App\Http\Controllers\TimKamiController::class, 'edit'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-tim/update/{id}', [\App\Http\Controllers\TimKamiController::class, 'update'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-tim/hapus/{id}', [\App\Http\Controllers\TimKamiController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-tim/hapus/{id}', [\App\Http\Controllers\TimKamiController::class, 'destroy'], ['auth', 'role:admin,ceo']);
+
 // --- Halaman template lama kini publik (lihat blok "Publik" di atas) ---

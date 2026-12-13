@@ -24,6 +24,7 @@ $icons = [
     'kelola-blog' => 'bi bi-newspaper',
     'kelola-galery' => 'bi bi-images',
     'kelola-testimoni' => 'bi bi-chat-quote',
+    'kelola-tim' => 'bi bi-diagram-3',
 ];
 ?>
 <!DOCTYPE html>

@@ -58,6 +58,10 @@ routes/web.php           # Seluruh route GET/POST + /api/*
 3. Web server mengarah ke `public/` (disarankan), atau tetap di root project — `.htaccess` root akan meneruskan request ke `public/` dan me-redirect URL lama `.php`.
 4. Opsional: `composer install` untuk autoload standar (tanpa itu, fallback autoloader native tetap jalan).
 
+### Tools Pengembang (Opsional)
+
+- **Chrome DevTools MCP** — audit UI live di browser. Konfigurasi di `.devin/mcp_config.json` (`npx -y chrome-devtools-mcp@latest --no-usage-statistics`). Prasyarat: Node.js LTS + Google Chrome. Skill audit frontend/backend: `.devin/skills/fullstack-audit/SKILL.md`.
+
 ## Keamanan
 
 - Semua query memakai PDO prepared statements

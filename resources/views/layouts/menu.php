@@ -21,6 +21,7 @@ function nav_menu(string $jabatan): array
             ['route' => 'kelola-blog', 'label' => 'Kelola Blog'],
             ['route' => 'kelola-galery', 'label' => 'Kelola Galery'],
             ['route' => 'kelola-testimoni', 'label' => 'Kelola Testimoni'],
+            ['route' => 'kelola-tim', 'label' => 'Kelola Tim'],
             ['route' => 'profil', 'label' => 'Profil'],
         ],
         // CEO sesuai header.php lama: karyawan, gaji, laporan, pengguna, profil
@@ -32,6 +33,7 @@ function nav_menu(string $jabatan): array
             ['route' => 'kelola-blog', 'label' => 'Kelola Blog'],
             ['route' => 'kelola-galery', 'label' => 'Kelola Galery'],
             ['route' => 'kelola-testimoni', 'label' => 'Kelola Testimoni'],
+            ['route' => 'kelola-tim', 'label' => 'Kelola Tim'],
             ['route' => 'profil', 'label' => 'Profil'],
         ],
     ];

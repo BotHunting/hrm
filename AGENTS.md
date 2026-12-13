@@ -56,6 +56,8 @@ docs/                    # ARSITEKTUR.md, AUDIT.md, sim_hrm.sql, migrations/
 
 ## Verifikasi
 
+- **Audit**: gunakan skill `.devin/skills/fullstack-audit/SKILL.md` — checklist frontend (aset, UI live via Chrome DevTools MCP) & backend (PHP 8.6, MVC, PDO, CSRF, MySQL).
+- **Chrome DevTools MCP**: dikonfigurasi di `.devin/mcp_config.json` (`npx -y chrome-devtools-mcp@latest --no-usage-statistics`). Prasyarat: Node.js LTS + Google Chrome. Base URL lokal: `http://localhost/hrm/` (docroot `public/`).
 - Smoke test tanpa DB: `php tests/smoke.php` (fungsi murni: `e()`, `url()`, `slugify`, `ErrorHandler::meta`).
 - Tidak ada test suite DB — verifikasi manual: cek syntax PHP bila CLI tersedia (`php -l`), lalu uji alur di browser dengan akun `admin`/`ceo`/`karyawan` (lihat `sim_hrm.sql` untuk data seed).
 - Perubahan skema → tambah file di `docs/migrations/` DAN append ke `docs/sim_hrm.sql`.
