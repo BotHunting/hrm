@@ -1,0 +1,23 @@
+<main class="container mt-4">
+    <section id="form-absen" class="mt-4">
+        <div class="row">
+            <div class="col-md-6 offset-md-3">
+                <h2 class="text-center"><?= e($title) ?></h2>
+                <form action="<?= url('absensi/' . $aksi) ?>" method="post">
+                    <?= csrf_field() ?>
+                    <div class="mb-3">
+                        <label class="form-label">ID Karyawan:</label>
+                        <input type="text" value="<?= e($idKaryawan ?? '') ?>" class="form-control" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label for="alasan" class="form-label"><?= e($label) ?>:</label>
+                        <textarea id="alasan" name="alasan" rows="4" class="form-control" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><?= e($title) ?></button>
+                </form>
+                <?php if (!empty($pesan)): ?><p class="mt-3 alert alert-info"><?= e($pesan) ?></p><?php endif; ?>
+                <a href="<?= url('absensi') ?>" class="btn btn-secondary mt-2">Kembali</a>
+            </div>
+        </div>
+    </section>
+</main>

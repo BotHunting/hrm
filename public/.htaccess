@@ -1,0 +1,24 @@
+# Front Controller — SIM HRM
+# Semua request non-file diarahkan ke index.php (clean URL routing)
+
+RewriteEngine On
+
+# Izinkan akses langsung ke file statis (assets, uploads)
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Blokir akses ke file sensitif di dalam public
+<FilesMatch "\.(sql|md|log|ini|sh|json)$">
+    Require all denied
+</FilesMatch>
+
+# Sisanya ke front controller
+RewriteRule ^ index.php [L]
+
+# Security headers dasar
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

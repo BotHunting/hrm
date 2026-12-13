@@ -1,0 +1,118 @@
+<?php
+// Definisi seluruh route aplikasi.
+// Middleware: 'auth' = wajib login, 'role:admin,ceo' = batasi jabatan.
+
+use App\Core\Router;
+use App\Http\Controllers\{
+    AbsensiController, AuthController, ContactController, DashboardController,
+    GajiController, JabatanController, KaryawanController, KinerjaController,
+    LaporanController, PelatihanController, PenggunaController, ProfilController,
+};
+
+/** @var Router $router */
+
+// --- Publik (tanpa auth) ---
+$router->get('/login', [AuthController::class, 'showLogin']);
+$router->post('/login', [AuthController::class, 'login']);
+$router->get('/logout', [AuthController::class, 'logout']);
+
+// --- API JSON (wajib login) ---
+$router->get('/api/karyawan/{id}/nama', [KaryawanController::class, 'apiNama'], ['auth']);
+$router->get('/api/karyawan/{id}/gaji-harian', [GajiController::class, 'apiGajiHarian'], ['auth']);
+$router->get('/api/gaji-by-jabatan', [GajiController::class, 'apiByJabatan'], ['auth']);
+$router->get('/api/kinerja', [KinerjaController::class, 'apiGet'], ['auth']);
+$router->get('/api/pelatihan-list', [PelatihanController::class, 'apiList'], ['auth']);
+$router->get('/api/peserta-list', [PelatihanController::class, 'apiPeserta'], ['auth']);
+
+// --- Dashboard ---
+$router->get('/', [DashboardController::class, 'index'], ['auth']);
+
+// --- Profil (semua role) ---
+$router->get('/profil', [ProfilController::class, 'index'], ['auth']);
+$router->get('/profil/edit', [ProfilController::class, 'editForm'], ['auth']);
+$router->post('/profil', [ProfilController::class, 'update'], ['auth']);
+
+// --- Pengguna (admin, ceo) ---
+$router->get('/pengguna', [PenggunaController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->get('/pengguna/tambah', [PenggunaController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/pengguna', [PenggunaController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/pengguna/edit/{id}', [PenggunaController::class, 'edit'], ['auth', 'role:admin,ceo']);
+$router->post('/pengguna/update/{id}', [PenggunaController::class, 'update'], ['auth', 'role:admin,ceo']);
+$router->get('/pengguna/hapus/{id}', [PenggunaController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
+$router->post('/pengguna/hapus/{id}', [PenggunaController::class, 'destroy'], ['auth', 'role:admin,ceo']);
+
+// --- Karyawan (admin, ceo) ---
+$router->get('/karyawan', [KaryawanController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->get('/karyawan/tambah', [KaryawanController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/karyawan', [KaryawanController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/karyawan/edit/{id}', [KaryawanController::class, 'edit'], ['auth', 'role:admin,ceo']);
+$router->post('/karyawan/update/{id}', [KaryawanController::class, 'update'], ['auth', 'role:admin,ceo']);
+$router->get('/karyawan/hapus/{id}', [KaryawanController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
+$router->post('/karyawan/hapus/{id}', [KaryawanController::class, 'destroy'], ['auth', 'role:admin,ceo']);
+
+// --- Jabatan / Salary (admin) ---
+$router->get('/jabatan/tambah', [JabatanController::class, 'create'], ['auth', 'role:admin']);
+$router->post('/jabatan', [JabatanController::class, 'store'], ['auth', 'role:admin']);
+$router->get('/jabatan/edit/{id}', [JabatanController::class, 'edit'], ['auth', 'role:admin']);
+$router->post('/jabatan/update/{id}', [JabatanController::class, 'update'], ['auth', 'role:admin']);
+$router->get('/besaran-gaji', [JabatanController::class, 'salaryIndex'], ['auth', 'role:admin']);
+
+// --- Absensi ---
+$router->get('/absensi', [AbsensiController::class, 'index'], ['auth']);
+$router->get('/absensi/tambah', [AbsensiController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/absensi', [AbsensiController::class, 'store'], ['auth', 'role:admin,ceo']);
+// Self-service karyawan
+$router->get('/absensi/masuk', [AbsensiController::class, 'masukForm'], ['auth']);
+$router->post('/absensi/masuk', [AbsensiController::class, 'masuk'], ['auth']);
+$router->get('/absensi/keluar', [AbsensiController::class, 'keluarForm'], ['auth']);
+$router->post('/absensi/keluar', [AbsensiController::class, 'keluar'], ['auth']);
+$router->get('/absensi/izin', [AbsensiController::class, 'izinForm'], ['auth']);
+$router->post('/absensi/izin', [AbsensiController::class, 'izin'], ['auth']);
+$router->get('/absensi/sakit', [AbsensiController::class, 'sakitForm'], ['auth']);
+$router->post('/absensi/sakit', [AbsensiController::class, 'sakit'], ['auth']);
+$router->get('/absensi/bolos', [AbsensiController::class, 'bolosForm'], ['auth']);
+$router->post('/absensi/bolos', [AbsensiController::class, 'bolos'], ['auth']);
+
+// --- Kinerja ---
+$router->get('/kinerja', [KinerjaController::class, 'index'], ['auth']);
+$router->get('/kinerja/tambah', [KinerjaController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/kinerja', [KinerjaController::class, 'store'], ['auth', 'role:admin,ceo']);
+
+// --- Pelatihan ---
+$router->get('/pelatihan', [PelatihanController::class, 'index'], ['auth']);
+$router->get('/pelatihan/tambah', [PelatihanController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/pelatihan', [PelatihanController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/pelatihan/edit/{id}', [PelatihanController::class, 'edit'], ['auth', 'role:admin,ceo']);
+$router->post('/pelatihan/update/{id}', [PelatihanController::class, 'update'], ['auth', 'role:admin,ceo']);
+$router->get('/pelatihan/hapus/{id}', [PelatihanController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
+$router->post('/pelatihan/hapus/{id}', [PelatihanController::class, 'destroy'], ['auth', 'role:admin,ceo']);
+$router->get('/pelatihan/ikuti/{id}', [PelatihanController::class, 'ikutiForm'], ['auth']);
+$router->post('/pelatihan/ikuti/{id}', [PelatihanController::class, 'ikuti'], ['auth']);
+$router->get('/pelatihan/penilaian', [PelatihanController::class, 'penilaianForm'], ['auth', 'role:admin,ceo']);
+$router->get('/pelatihan/penilaian/aksi/{id}', [PelatihanController::class, 'nilaiForm'], ['auth', 'role:admin,ceo']);
+$router->post('/pelatihan/penilaian/aksi/{id}', [PelatihanController::class, 'nilaiStore'], ['auth', 'role:admin,ceo']);
+$router->get('/pelatihan/grafik', [PelatihanController::class, 'grafik'], ['auth']);
+
+// --- Gaji ---
+$router->get('/gaji', [GajiController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->get('/gaji/tambah', [GajiController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/gaji', [GajiController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/gaji/besaran', [GajiController::class, 'besaran'], ['auth', 'role:admin,ceo']);
+
+// --- Laporan (admin, ceo) ---
+$router->get('/laporan', [LaporanController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->get('/laporan/absensi', [LaporanController::class, 'absensi'], ['auth', 'role:admin,ceo']);
+$router->get('/laporan/gaji', [LaporanController::class, 'gaji'], ['auth', 'role:admin,ceo']);
+$router->get('/laporan/kinerja', [LaporanController::class, 'kinerja'], ['auth', 'role:admin,ceo']);
+$router->get('/laporan/pelatihan', [LaporanController::class, 'pelatihan'], ['auth', 'role:admin,ceo']);
+$router->get('/laporan/absensi/cetak', [LaporanController::class, 'cetakAbsensi'], ['auth', 'role:admin,ceo']);
+$router->get('/laporan/cetak/{jenis}', [LaporanController::class, 'cetak'], ['auth', 'role:admin,ceo']);
+$router->get('/kuantitas-sdm', [LaporanController::class, 'kuantitasSdm'], ['auth', 'role:admin,ceo']);
+
+// --- Halaman template (di belakang auth) ---
+$router->get('/blog', [\App\Http\Controllers\PageController::class, 'blog'], ['auth']);
+$router->get('/blog-single', [\App\Http\Controllers\PageController::class, 'blogSingle'], ['auth']);
+$router->get('/portfolio', [\App\Http\Controllers\PageController::class, 'portfolio'], ['auth']);
+$router->get('/testimonials', [\App\Http\Controllers\PageController::class, 'testimonials'], ['auth']);
+$router->get('/contact', [ContactController::class, 'index'], ['auth']);
+$router->post('/contact', [ContactController::class, 'send'], ['auth']);

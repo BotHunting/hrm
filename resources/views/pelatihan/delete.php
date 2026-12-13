@@ -1,0 +1,18 @@
+<main class="container mt-4">
+    <div class="card mx-auto" style="max-width: 500px;">
+        <div class="card-body text-center">
+            <h2>Hapus Pelatihan</h2>
+            <?php if (!$pelatihan): ?>
+                <p>Data pelatihan tidak ditemukan.</p>
+                <a href="<?= url('pelatihan') ?>" class="btn btn-secondary">Kembali</a>
+            <?php else: ?>
+                <p>Apakah Anda yakin ingin menghapus pelatihan "<strong><?= e($pelatihan['nama_pelatihan']) ?></strong>"?</p>
+                <form action="<?= url('pelatihan/hapus/' . $pelatihan['id_pelatihan']) ?>" method="post" class="d-flex justify-content-center gap-2">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger">Ya</button>
+                    <a href="<?= url('pelatihan') ?>" class="btn btn-secondary">Tidak</a>
+                </form>
+            <?php endif; ?>
+        </div>
+    </div>
+</main>

@@ -1,3 +1,7 @@
 {
-    "php.version": "8.3"
+    "php.version": "8.3",
+    "devin.defaultModel": "adaptive",
+    "devin.defaultThoughtLevel": "",
+    "devin.defaultSpeed": "standard",
+    "devin.defaultMode": "bypass"
 }

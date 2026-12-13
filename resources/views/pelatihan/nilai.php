@@ -1,0 +1,24 @@
+<main class="container mt-4">
+    <section id="isi-nilai" class="mx-auto" style="max-width: 600px;">
+        <h2>Isi Nilai dan Honor Pelatihan</h2>
+        <p>Peserta: <strong><?= e($peserta['nama_peserta']) ?></strong> — <?= e($peserta['nama_pelatihan']) ?></p>
+        <form action="<?= url('pelatihan/penilaian/aksi/' . $peserta['id_peserta']) ?>" method="post">
+            <?= csrf_field() ?>
+            <div class="mb-3">
+                <label for="nilai" class="form-label">Nilai (1-100): <span id="nilaiLabel"><?= e($peserta['nilai'] ?? 50) ?></span></label>
+                <input type="range" class="form-range" id="nilai" name="nilai" min="1" max="100" value="<?= e($peserta['nilai'] ?? 50) ?>" oninput="document.getElementById('nilaiLabel').textContent=this.value">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Biaya Pelatihan:</label>
+                <input type="text" class="form-control" value="<?= e($peserta['biaya']) ?>" readonly>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Honor Pelatihan:</label>
+                <input type="text" class="form-control" value="<?= e($peserta['honor_pelatihan']) ?>" readonly>
+            </div>
+            <button type="submit" class="btn btn-primary">Simpan</button>
+        </form>
+        <?php if (!empty($pesan)): ?><p class="alert alert-info mt-3"><?= e($pesan) ?></p><?php endif; ?>
+        <a href="<?= url('pelatihan/penilaian') ?>" class="btn btn-secondary mt-2">Kembali</a>
+    </section>
+</main>
