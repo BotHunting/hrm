@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Ikuti Pelatihan</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelatihan</li><li>Ikuti Pelatihan</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <h1 class="text-center">Ikuti Pelatihan</h1>
     <section id="ikuti-pelatihan" class="mx-auto" style="max-width: 600px;">

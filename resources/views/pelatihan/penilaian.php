@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Penilaian Peserta</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelatihan</li><li>Penilaian Peserta</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <section id="peserta-pelatihan">
         <h2>Data Peserta Pelatihan</h2>
@@ -17,7 +26,7 @@
                         <td><?= e($p['id_peserta']) ?></td>
                         <td><?= e($p['nama_pelatihan']) ?></td>
                         <td><?= e($p['nama']) ?></td>
-                        <td><a href="<?= url('pelatihan/penilaian/aksi/' . $p['id_peserta']) ?>" class="btn btn-primary btn-sm">Nilai</a></td>
+                        <td class="col-action"><a href="<?= url('pelatihan/penilaian/aksi/' . $p['id_peserta']) ?>" class="btn btn-primary btn-sm">Nilai</a></td>
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($peserta)): ?>

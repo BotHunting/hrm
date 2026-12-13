@@ -2,34 +2,37 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Manajemen Absensi Karyawan</h2>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <a href="<?= url('absensi/masuk') ?>" class="btn btn-primary btn-sm">Absen Masuk</a>
-                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Absensi Karyawan</li></ol>
-            </div>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Absensi Karyawan</li></ol>
         </div>
     </div>
 </section>
 
 <main id="main">
-    <div id="tambah-absensi" class="container mt-4 mb-4">
-        <div class="row">
-            <div class="col-md-6">
-                <a href="<?= url('absensi/masuk') ?>" class="btn btn-primary me-2">Absen Masuk</a>
-                <a href="<?= url('absensi/keluar') ?>" class="btn btn-primary me-2">Absen Keluar</a>
-            </div>
-            <div class="col-md-6">
-                <a href="<?= url('absensi/izin') ?>" class="btn btn-primary me-2">Izin</a>
-                <a href="<?= url('absensi/sakit') ?>" class="btn btn-primary me-2">Sakit</a>
-                <?php if ($jabatan !== 'karyawan'): ?>
-                    <a href="<?= url('absensi/tambah') ?>" class="btn btn-primary">Tambah Absensi</a>
-                <?php endif; ?>
-            </div>
+    <div id="tambah-absensi" class="container mt-4 mb-2">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="<?= url('absensi/masuk') ?>" class="btn btn-primary">Absen Masuk</a>
+            <a href="<?= url('absensi/keluar') ?>" class="btn btn-outline-primary">Absen Keluar</a>
+            <a href="<?= url('absensi/izin') ?>" class="btn btn-outline-primary">Izin</a>
+            <a href="<?= url('absensi/sakit') ?>" class="btn btn-outline-primary">Sakit</a>
+            <?php if ($jabatan !== 'karyawan'): ?>
+                <a href="<?= url('absensi/tambah') ?>" class="btn btn-outline-secondary ms-auto">Tambah Absensi</a>
+            <?php endif; ?>
         </div>
     </div>
 
-    <section id="daftar-absensi" class="container">
+    <section id="daftar-absensi" class="container js-live-scope">
         <h2>Daftar Data Absensi</h2>
         <?php if (!empty($pesan)): ?><div class="alert alert-info"><?= e($pesan) ?></div><?php endif; ?>
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control js-live-search" placeholder="Cari nama, ID karyawan, tanggal, keterangan..." aria-label="Cari absensi">
+            </div>
+        </div>
+        <div class="js-live-empty empty-state d-none">
+            <i class="bi bi-search"></i>
+            <p>Tidak ada data yang cocok dengan pencarian.</p>
+        </div>
         <div class="table-responsive">
             <table class="table table-striped">
                 <thead>
@@ -51,8 +54,8 @@
                         <td><?= e($k['nama']) ?></td>
                         <?php if ($a): ?>
                             <td><?= e($a['tanggal']) ?></td>
-                            <td><?= e($a['jam_masuk']) ?></td>
-                            <td><?= e($a['jam_keluar']) ?></td>
+                            <td><?= e(!empty($a['jam_masuk']) && $a['jam_masuk'] !== '00:00:00' ? substr((string) $a['jam_masuk'], 0, 5) : '-') ?></td>
+                            <td><?= e(!empty($a['jam_keluar']) && $a['jam_keluar'] !== '00:00:00' ? substr((string) $a['jam_keluar'], 0, 5) : '-') ?></td>
                             <td><?= e($a['keterangan']) ?></td>
                         <?php else: ?>
                             <td colspan="5">Belum melakukan absensi</td>

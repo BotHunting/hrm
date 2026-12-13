@@ -98,6 +98,22 @@
         </div>
     </section>
 
+    <section id="clients" class="clients">
+        <div class="container">
+            <div class="section-title">
+                <h2>Mitra & Klien</h2>
+                <p>Dipercaya oleh berbagai mitra di Lampung</p>
+            </div>
+            <div class="row align-items-center">
+                <?php for ($i = 1; $i <= 6; $i++): ?>
+                <div class="col-lg-2 col-md-4 col-6">
+                    <img src="<?= asset('img/clients/client-' . $i . '.png') ?>" alt="Mitra <?= $i ?>" loading="lazy">
+                </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+    </section>
+
     <section id="cta" class="cta">
         <div class="container">
             <div class="row">

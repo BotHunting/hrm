@@ -1,7 +1,16 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Nilai Peserta</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelatihan</li><li>Nilai Peserta</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <section id="isi-nilai" class="mx-auto" style="max-width: 600px;">
         <h2>Isi Nilai dan Honor Pelatihan</h2>
-        <p>Peserta: <strong><?= e($peserta['nama_peserta']) ?></strong> — <?= e($peserta['nama_pelatihan']) ?></p>
+        <p>Peserta: <strong><?= e($peserta['nama_peserta']) ?></strong> â€” <?= e($peserta['nama_pelatihan']) ?></p>
         <form action="<?= url('pelatihan/penilaian/aksi/' . $peserta['id_peserta']) ?>" method="post">
             <?= csrf_field() ?>
             <div class="mb-3">
@@ -10,11 +19,11 @@
             </div>
             <div class="mb-3">
                 <label class="form-label">Biaya Pelatihan:</label>
-                <input type="text" class="form-control" value="<?= e($peserta['biaya']) ?>" readonly>
+                <input type="text" class="form-control" value="Rp <?= e(number_format((float) ($peserta['biaya'] ?? 0), 0, ',', '.')) ?>" readonly>
             </div>
             <div class="mb-3">
                 <label class="form-label">Honor Pelatihan:</label>
-                <input type="text" class="form-control" value="<?= e($peserta['honor_pelatihan']) ?>" readonly>
+                <input type="text" class="form-control" value="Rp <?= e(number_format((float) ($peserta['honor_pelatihan'] ?? 0), 0, ',', '.')) ?>" readonly>
             </div>
             <button type="submit" class="btn btn-primary">Simpan</button>
         </form>

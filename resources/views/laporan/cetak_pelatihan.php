@@ -1,3 +1,4 @@
+<?php $periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -28,9 +29,10 @@
 </head>
 <body>
     <header>
+        <img src="<?= url('assets/img/Logo.jpeg') ?>" alt="Logo" style="height:60px;width:60px;object-fit:cover;border-radius:10px;margin-bottom:6px;">
         <div class="kop-company">CV. SAKSANA ANTAKARA</div>
         <div class="kop-sub">Human Resource Management</div>
-        <h1>Cetak Laporan Pelatihan</h1>
+        <h1>Cetak Laporan Pelatihan - <?= e($periodeLabel) ?></h1>
     </header>
     <main>
         <?php foreach ($pelatihan as $p):
@@ -48,8 +50,8 @@
                     <tr>
                         <td><?= e($pes['nama']) ?></td>
                         <td><?= e($pes['nilai']) ?></td>
-                        <td><?= e($pes['biaya']) ?></td>
-                        <td><?= e($pes['honor_pelatihan']) ?></td>
+                        <td>Rp <?= e(number_format((float) $pes['biaya'], 0, ',', '.')) ?></td>
+                        <td>Rp <?= e(number_format((float) $pes['honor_pelatihan'], 0, ',', '.')) ?></td>
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($daftar)): ?>

@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Hapus Pelatihan</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelatihan</li><li>Hapus Pelatihan</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <div class="card mx-auto" style="max-width: 500px;">
         <div class="card-body text-center">

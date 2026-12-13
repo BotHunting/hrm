@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Hapus Karyawan</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Karyawan</li><li>Hapus Karyawan</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <section id="hapus-karyawan">
         <h2 class="text-center">Apakah Anda yakin ingin menghapus karyawan berikut?</h2>

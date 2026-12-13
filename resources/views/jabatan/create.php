@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Tambah Jabatan</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Besaran Gaji</li><li>Tambah Jabatan</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <h1 class="text-center mb-4">Tambah Jabatan</h1>
     <section id="tambah-jabatan" class="mx-auto" style="max-width: 500px;">

@@ -2,26 +2,35 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Manajemen Karyawan</h2>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <a href="<?= url('karyawan/tambah') ?>" class="btn btn-primary btn-sm">+ Tambah Karyawan</a>
-                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Karyawan</li></ol>
-            </div>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Karyawan</li></ol>
         </div>
     </div>
 </section>
 
+<div class="container action-bar d-flex flex-wrap gap-2 mb-3">
+    <a href="<?= url('karyawan/tambah') ?>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Karyawan</a>
+</div>
+
 <main id="main">
-    <section id="team" class="team">
-        <div class="text-center">
-            <a href="<?= url('karyawan/tambah') ?>" class="btn btn-primary">Tambah Karyawan</a>
-        </div>
+    <section id="team" class="team js-live-scope">
         <?php if (!empty($pesan)): ?><div class="alert alert-info text-center"><?= e($pesan) ?></div><?php endif; ?>
         <div class="container">
+            <div class="toolbar">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="search" class="form-control js-live-search" placeholder="Cari nama, jabatan, ID karyawan..." aria-label="Cari karyawan">
+                </div>
+                <span class="text-muted small ms-auto d-none d-md-inline">Total: <?= count($karyawan) ?> karyawan</span>
+            </div>
+            <div class="js-live-empty empty-state d-none">
+                <i class="bi bi-search"></i>
+                <p>Tidak ada karyawan yang cocok dengan pencarian.</p>
+            </div>
             <div class="row">
                 <?php foreach ($karyawan as $k):
                     $foto = \App\Models\Karyawan::fotoUrl($k);
                 ?>
-                    <div class="col-lg-6 mt-4">
+                    <div class="col-lg-6 mt-4 js-live-card">
                         <div class="member d-flex align-items-start">
                             <div class="pic"><img src="<?= url($foto) ?>" class="img-fluid" alt="Foto <?= e($k['nama']) ?>"></div>
                             <div class="member-info">
@@ -35,12 +44,12 @@
                                     Telepon: <?= e($k['telepon']) ?><br>
                                     Email: <?= e($k['email']) ?><br>
                                     Status: <?= e($k['status']) ?><br>
-                                    Upah: <?= e($k['upah']) ?><br>
-                                    Gaji Harian: <?= e($k['gaji_harian']) ?>
+                                    Upah: Rp <?= e(number_format((float) $k['upah'], 0, ',', '.')) ?><br>
+                                    Gaji Harian: Rp <?= e(number_format((float) $k['gaji_harian'], 0, ',', '.')) ?>
                                 </p>
                                 <div class="social">
                                     <a href="<?= url('karyawan/edit/' . $k['id_karyawan']) ?>" class="btn btn-info btn-sm">Edit</a>
-                                    <a href="<?= url('karyawan/hapus/' . $k['id_karyawan']) ?>" class="btn btn-danger btn-sm" onclick="return confirm('Apakah Anda yakin ingin menghapus karyawan ini?')">Hapus</a>
+                                    <a href="<?= url('karyawan/hapus/' . $k['id_karyawan']) ?>" class="btn btn-danger btn-sm" data-confirm-post="<?= url('karyawan/hapus/' . $k['id_karyawan']) ?>" data-confirm-title="Hapus Karyawan" data-confirm-message="Apakah Anda yakin ingin menghapus karyawan <?= e($k['nama']) ?>? Tindakan ini tidak dapat dibatalkan." data-confirm-ok="Ya, Hapus">Hapus</a>
                                 </div>
                             </div>
                         </div>

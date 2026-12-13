@@ -46,7 +46,10 @@ $icons = [
     <div class="hrm-wrapper">
         <aside class="hrm-sidebar" id="hrmSidebar">
             <div class="sidebar-brand">
-                <a href="<?= url('/') ?>">CV. Saksana Antakara</a>
+                <a href="<?= url('/') ?>" class="d-flex align-items-center gap-2">
+                    <img src="<?= url('assets/img/Logo.jpeg') ?>" alt="Logo" style="height:34px;width:34px;object-fit:cover;border-radius:8px;">
+                    <span>CV. Saksana Antakara</span>
+                </a>
                 <small>SIM HRM</small>
             </div>
             <nav class="sidebar-nav">
@@ -91,6 +94,39 @@ $icons = [
         </div>
     </div>
 
+    <!-- Modal konfirmasi terpadu (Bootstrap) -->
+    <div class="modal fade" id="hrmConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form method="post" id="hrmConfirmForm" class="modal-content d-none">
+                <?= csrf_field() ?>
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title" id="hrmConfirmTitle"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Konfirmasi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="hrmConfirmText">Apakah Anda yakin?</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" id="hrmConfirmSubmit" class="btn btn-danger">Ya, Lanjutkan</button>
+                </div>
+            </form>
+            <div class="modal-content d-none" id="hrmConfirmLinkWrap">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title" id="hrmConfirmLinkTitle"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Konfirmasi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0" id="hrmConfirmLinkText">Apakah Anda yakin?</p>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <a href="#" id="hrmConfirmOk" class="btn btn-danger">Ya, Lanjutkan</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <a href="#" class="back-to-top d-flex align-items-center justify-content-center" aria-label="Kembali ke atas"><i class="bi bi-arrow-up-short"></i></a>
 
     <script src="<?= url('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
@@ -121,6 +157,108 @@ $icons = [
             });
             overlay.addEventListener('click', function () {
                 body.classList.remove('hrm-sidebar-open');
+            });
+        })();
+
+        // Modal konfirmasi terpadu — data-confirm-post (submit POST + CSRF)
+        // atau data-confirm (navigasi link). Atribut opsional:
+        // data-confirm-title, data-confirm-message, data-confirm-variant="danger|warning|primary"
+        (function () {
+            var modalEl = document.getElementById('hrmConfirmModal');
+            if (!modalEl || typeof bootstrap === 'undefined') return;
+            var modal = new bootstrap.Modal(modalEl);
+            var variants = { danger: 'btn-danger', warning: 'btn-warning', primary: 'btn-primary' };
+
+            function setup(trigger) {
+                var variant = trigger.getAttribute('data-confirm-variant') || 'danger';
+                var okClass = variants[variant] || 'btn-danger';
+                var title = trigger.getAttribute('data-confirm-title') || 'Konfirmasi';
+                var message = trigger.getAttribute('data-confirm-message')
+                    || trigger.getAttribute('data-confirm')
+                    || 'Apakah Anda yakin ingin melanjutkan?';
+                var iconClass = variant === 'danger' ? 'bi-exclamation-triangle text-warning' : 'bi-question-circle text-primary';
+
+                var postUrl = trigger.getAttribute('data-confirm-post');
+                var form = document.getElementById('hrmConfirmForm');
+                var linkWrap = document.getElementById('hrmConfirmLinkWrap');
+                var submitBtn = document.getElementById('hrmConfirmSubmit');
+                var okBtn = document.getElementById('hrmConfirmOk');
+
+                if (postUrl) {
+                    form.classList.remove('d-none');
+                    linkWrap.classList.add('d-none');
+                    form.setAttribute('action', postUrl);
+                    submitBtn.className = 'btn ' + okClass;
+                    submitBtn.textContent = trigger.getAttribute('data-confirm-ok') || 'Ya, Lanjutkan';
+                    document.getElementById('hrmConfirmTitle').innerHTML =
+                        '<i class="bi ' + iconClass + ' me-2"></i>' + title;
+                    document.getElementById('hrmConfirmText').textContent = message;
+                } else {
+                    form.classList.add('d-none');
+                    linkWrap.classList.remove('d-none');
+                    okBtn.setAttribute('href', trigger.getAttribute('href') || '#');
+                    okBtn.className = 'btn ' + okClass;
+                    okBtn.textContent = trigger.getAttribute('data-confirm-ok') || 'Ya, Lanjutkan';
+                    document.getElementById('hrmConfirmLinkTitle').innerHTML =
+                        '<i class="bi ' + iconClass + ' me-2"></i>' + title;
+                    document.getElementById('hrmConfirmLinkText').textContent = message;
+                }
+            }
+
+            document.addEventListener('click', function (e) {
+                var trigger = e.target.closest('[data-confirm],[data-confirm-post]');
+                if (!trigger) return;
+                if (!trigger.hasAttribute('data-confirm-post') && !trigger.hasAttribute('data-confirm')) return;
+                e.preventDefault();
+                setup(trigger);
+                modal.show();
+            });
+        })();
+
+        // Tooltip otomatis untuk tombol aksi kecil di tabel + auto-dismiss alert
+        (function () {
+            if (typeof bootstrap === 'undefined') return;
+            document.querySelectorAll('.table-responsive .btn-sm').forEach(function (btn) {
+                if (!btn.title && btn.textContent.trim()) {
+                    btn.title = btn.textContent.trim();
+                }
+            });
+            document.querySelectorAll('.table-responsive [title], [data-bs-toggle="tooltip"]').forEach(function (el) {
+                new bootstrap.Tooltip(el);
+            });
+            document.querySelectorAll('.hrm-content .alert').forEach(function (alert) {
+                setTimeout(function () {
+                    alert.classList.add('fade');
+                    setTimeout(function () { alert.remove(); }, 400);
+                }, 6000);
+            });
+        })();
+
+        // Pencarian instan — input.js-live-search memfilter baris tabel
+        // (tbody tr) atau kartu (.js-live-card) dalam .js-live-scope terdekat.
+        // Baris anak/sub-item memakai class .js-sub-row dan ikut status baris induknya.
+        (function () {
+            document.querySelectorAll('input.js-live-search').forEach(function (input) {
+                var scope = input.closest('.js-live-scope') || document;
+                var rows = scope.querySelectorAll('tbody tr, .js-live-card');
+                var empty = scope.querySelector('.js-live-empty');
+                if (!rows.length) return;
+                input.addEventListener('input', function () {
+                    var q = input.value.trim().toLowerCase();
+                    var visible = 0;
+                    var lastVisible = true;
+                    rows.forEach(function (row) {
+                        if (row.classList.contains('js-sub-row')) {
+                            row.style.display = lastVisible ? '' : 'none';
+                            return;
+                        }
+                        var show = q === '' || row.textContent.toLowerCase().indexOf(q) !== -1;
+                        lastVisible = show;
+                        row.style.display = show ? '' : 'none';
+                        if (show) visible++;
+                    });
+                    if (empty) empty.classList.toggle('d-none', !(q !== '' && visible === 0));
+                });
             });
         })();
     </script>

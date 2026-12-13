@@ -7,6 +7,11 @@
     </div>
 </section>
 
+<div class="container action-bar d-flex flex-wrap gap-2 mb-3">
+    <a href="<?= url('dashboard') ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Kembali ke Dashboard</a>
+    <a href="<?= url('laporan/cetak/absensi') ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm"><i class="bi bi-printer me-1"></i>Cetak Laporan Absensi</a>
+</div>
+
 <section id="services" class="services">
     <div class="container">
         <div class="row">

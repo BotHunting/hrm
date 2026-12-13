@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Edit Pengguna</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pengguna</li><li>Edit Pengguna</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <h1 class="text-center mb-4">Edit Pengguna</h1>
     <?php if (!$pengguna): ?>

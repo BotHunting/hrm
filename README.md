@@ -71,6 +71,14 @@ routes/web.php           # Seluruh route GET/POST + /api/*
 
 ## Riwayat Versi
 
+### Versi 1.3.3
+- **Audit & pemanfaatan aset `public/assets/`** — logo `Logo.jpeg` dipakai di navbar publik, sidebar dashboard, halaman login, dan kop 5 laporan cetak; `team-*.jpg` -> section Tim Kami di `about.php`; `client-*.png` -> strip Mitra & Klien di `home.php`; `blog-1..5.jpg` jadi fallback bergilir artikel; `blog-author.jpg` -> foto penulis di `blog-single.php`
+- **Login rewrite** — split-card memakai Bootstrap 5 + bootstrap-icons lokal + logo asli (tanpa CDN font)
+- **Modal konfirmasi hapus** — Bootstrap Modal bersama di `layouts/dashboard.php` via atribut `data-confirm` (menggantikan `confirm()` browser)
+- **Tooltip & notifikasi** — tooltip otomatis pada tombol aksi tabel, alert flash auto-dismiss 6 detik
+- **Perbaikan `main.js`** — null-guard untuk `#hero-carousel-indicators`, Swiper, GLightbox, Isotope (sebelumnya berpotensi error di halaman tanpa elemen tsb)
+- **Tanpa duplikasi/ CDN baru** — semua library memakai `public/assets/vendor/` lokal; Chart.js tetap CDN (tidak ada copy lokal di vendor)
+
 ### Versi 1.3.2
 - **Kompatibilitas PHP 8.3–8.6** — audit `strict_types`, tidak ada implicit nullable / properti dinamis / API deprecated; `composer.json` -> `^8.3 || ^8.4 || ^8.5 || ^8.6`; PDO utf8mb4 + `ERRMODE_EXCEPTION` kompatibel MySQL 8.x / MariaDB 10.6+ / phpMyAdmin 5.2+
 - **Halaman login baru** — split-card (panel brand + form), ikon input, toggle tampil/sembunyikan password, loading state saat submit, alert error, tautan ke Beranda

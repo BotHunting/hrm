@@ -62,7 +62,13 @@ class LaporanController extends Controller
 
     public function pelatihan(): void
     {
-        $pelatihan = Database::query('SELECT * FROM pelatihan ORDER BY id_pelatihan')->fetchAll();
+        [$bulan, $tahun] = $this->periode();
+        $pelatihan = Database::query(
+            'SELECT * FROM pelatihan
+             WHERE MONTH(tanggal_mulai) = ? AND YEAR(tanggal_mulai) = ?
+             ORDER BY id_pelatihan',
+            [$bulan, $tahun]
+        )->fetchAll();
         $peserta = Database::query(
             'SELECT pp.id_pelatihan, k.nama AS nama_peserta, pp.nilai
              FROM peserta_pelatihan pp
@@ -78,6 +84,7 @@ class LaporanController extends Controller
         $this->view('laporan/pelatihan', [
             'title' => 'Laporan Pelatihan', 'active' => 'laporan',
             'pelatihan' => $pelatihan, 'pesertaMap' => $map,
+            'bulan' => $bulan, 'tahun' => $tahun,
         ]);
     }
 
@@ -126,7 +133,7 @@ class LaporanController extends Controller
                 [(string) $bulan, $tahun]
             )->fetchAll()],
             'kinerja' => $this->dataKinerjaCetak($bulan, $tahun),
-            'pelatihan' => $this->dataPelatihanCetak(),
+            'pelatihan' => $this->dataPelatihanCetak($bulan, $tahun),
         };
 
         $this->view($view, $data + [
@@ -149,10 +156,15 @@ class LaporanController extends Controller
         ];
     }
 
-    /** Data per pelatihan + peserta untuk cetak pelatihan. */
-    private function dataPelatihanCetak(): array
+    /** Data per pelatihan + peserta untuk cetak pelatihan (difilter periode tanggal_mulai). */
+    private function dataPelatihanCetak(int $bulan, int $tahun): array
     {
-        $pelatihan = Database::query('SELECT * FROM pelatihan ORDER BY id_pelatihan')->fetchAll();
+        $pelatihan = Database::query(
+            'SELECT * FROM pelatihan
+             WHERE MONTH(tanggal_mulai) = ? AND YEAR(tanggal_mulai) = ?
+             ORDER BY id_pelatihan',
+            [$bulan, $tahun]
+        )->fetchAll();
         $peserta = Database::query(
             'SELECT pp.id_pelatihan, k.nama, pp.nilai, pp.biaya, pp.honor_pelatihan
              FROM peserta_pelatihan pp
@@ -177,7 +189,7 @@ class LaporanController extends Controller
         $this->view('laporan/kuantitas_sdm', [
             'title' => 'Kuantitas SDM', 'active' => 'laporan',
             'rows' => $rows, 'labels' => $labels, 'data' => $data,
-        ], null);
+        ]);
     }
 
     /** Agregat Hadir/Izin/Sakit/Alpha per karyawan untuk satu bulan/tahun. */

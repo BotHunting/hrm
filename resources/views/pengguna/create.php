@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Tambah Pengguna</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pengguna</li><li>Tambah Pengguna</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <h1 class="text-center mb-4">Tambah Pengguna</h1>
     <form action="<?= url('pengguna') ?>" method="post" class="row g-3">
@@ -6,7 +15,7 @@
             <label for="id_karyawan" class="form-label">ID Karyawan:</label>
             <select id="id_karyawan" name="id_karyawan" class="form-select" required>
                 <?php foreach ($karyawan as $k): ?>
-                    <option value="<?= e($k['id_karyawan']) ?>"><?= e($k['id_karyawan']) ?> — <?= e($k['nama']) ?></option>
+                    <option value="<?= e($k['id_karyawan']) ?>"><?= e($k['id_karyawan']) ?> â€” <?= e($k['nama']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>

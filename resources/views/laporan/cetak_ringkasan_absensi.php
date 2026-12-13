@@ -1,4 +1,7 @@
-<?php $periodeQ = 'bulan=' . (int) $bulan . '&tahun=' . (int) $tahun; ?>
+<?php
+$periodeQ = 'bulan=' . (int) $bulan . '&tahun=' . (int) $tahun;
+$periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun;
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -30,9 +33,10 @@
 </head>
 <body>
     <header>
+        <img src="<?= url('assets/img/Logo.jpeg') ?>" alt="Logo" style="height:60px;width:60px;object-fit:cover;border-radius:10px;margin-bottom:6px;">
         <div class="kop-company">CV. SAKSANA ANTAKARA</div>
         <div class="kop-sub">Human Resource Management</div>
-        <h1>Laporan Absensi Karyawan</h1>
+        <h1>Laporan Absensi Karyawan - <?= e($periodeLabel) ?></h1>
     </header>
     <main>
         <section>

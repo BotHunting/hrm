@@ -2,23 +2,29 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Manajemen Gaji Karyawan</h2>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <a href="<?= url('gaji/tambah') ?>" class="btn btn-primary btn-sm">+ Tambah Data Gaji</a>
-                <a href="<?= url('gaji/besaran') ?>" class="btn btn-outline-primary btn-sm">Besaran Gaji</a>
-                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Gaji Karyawan</li></ol>
-            </div>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Gaji Karyawan</li></ol>
         </div>
     </div>
 </section>
 
+<div class="container action-bar d-flex flex-wrap gap-2 mb-3">
+    <a href="<?= url('gaji/tambah') ?>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Data Gaji</a>
+    <a href="<?= url('gaji/besaran') ?>" class="btn btn-outline-primary">Besaran Gaji</a>
+</div>
+
 <main class="container mt-4">
-    <h1 class="text-center">Manajemen Gaji Karyawan</h1>
-    <div id="tambah-gaji" class="text-center mt-3">
-        <a href="<?= url('gaji/tambah') ?>" class="btn btn-primary">Tambah Data Gaji</a>
-        <a href="<?= url('gaji/besaran') ?>" class="btn btn-secondary ms-2">Besaran Gaji</a>
-    </div>
-    <?php if (!empty($pesan)): ?><div class="alert alert-info text-center mt-3"><?= e($pesan) ?></div><?php endif; ?>
-    <section id="daftar-gaji" class="mt-4">
+    <?php if (!empty($pesan)): ?><div class="alert alert-info"><?= e($pesan) ?></div><?php endif; ?>
+    <section id="daftar-gaji" class="mt-4 js-live-scope">
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control js-live-search" placeholder="Cari nama, ID karyawan, bulan, tahun..." aria-label="Cari data gaji">
+            </div>
+        </div>
+        <div class="js-live-empty empty-state d-none">
+            <i class="bi bi-search"></i>
+            <p>Tidak ada data yang cocok dengan pencarian.</p>
+        </div>
         <div class="table-responsive">
             <table class="table table-bordered table-hover">
                 <thead class="thead-light">

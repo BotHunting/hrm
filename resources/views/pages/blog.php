@@ -1,8 +1,11 @@
 <?php
 $img = static function (array $p): string {
-    return !empty($p['gambar'])
-        ? url('assets/img/blog/' . basename($p['gambar']))
-        : asset('img/blog/blog-1.jpg');
+    if (!empty($p['gambar'])) {
+        return url('assets/img/blog/' . basename($p['gambar']));
+    }
+    // Fallback bergilir blog-1..5.jpg agar tiap artikel tanpa gambar tetap terlihat rapi
+    $n = ((int) ($p['id_blog'] ?? 0) % 5) + 1;
+    return asset('img/blog/blog-' . $n . '.jpg');
 };
 $tgl = static function (?string $dt): string {
     return $dt ? date('d M Y', strtotime($dt)) : '-';

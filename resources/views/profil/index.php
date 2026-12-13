@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Profil</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Akun</li><li>Profil</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <section id="profil">
         <h1 class="text-center mb-4">Profil</h1>
@@ -20,7 +29,7 @@
                     <tr><td>Email</td><td><?= e($karyawan['email']) ?></td></tr>
                     <tr><td>Status</td><td><?= e($karyawan['status']) ?></td></tr>
                     <tr><td>Jabatan</td><td><?= e($karyawan['jabatan']) ?></td></tr>
-                    <tr><td>Gaji Harian</td><td><?= e($karyawan['gaji_harian']) ?></td></tr>
+                    <tr><td>Gaji Harian</td><td>Rp <?= e(number_format((float) $karyawan['gaji_harian'], 0, ',', '.')) ?></td></tr>
                 </table>
             </div>
         </div>

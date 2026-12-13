@@ -2,18 +2,29 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Kelola Testimoni</h2>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <a href="<?= url('kelola-testimoni/tambah') ?>" class="btn btn-primary btn-sm">+ Tambah Testimoni</a>
-                <a href="<?= url('testimonials') ?>" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">Lihat di Web</a>
-                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kelola Testimoni</li></ol>
-            </div>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kelola Testimoni</li></ol>
         </div>
     </div>
 </section>
 
-<main class="container mt-4">
+<div class="container action-bar d-flex flex-wrap gap-2 mb-3">
+    <a href="<?= url('kelola-testimoni/tambah') ?>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Testimoni</a>
+    <a href="<?= url('testimonials') ?>" target="_blank" rel="noopener" class="btn btn-outline-secondary"><i class="bi bi-box-arrow-up-right me-1"></i>Lihat di Web</a>
+</div>
+
+<main class="container mt-4 js-live-scope">
     <?php if (!empty($pesan)): ?><div class="alert alert-info"><?= e($pesan) ?></div><?php endif; ?>
 
+    <div class="toolbar">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="search" class="form-control js-live-search" placeholder="Cari nama, jabatan, perusahaan..." aria-label="Cari testimoni">
+        </div>
+    </div>
+    <div class="js-live-empty empty-state d-none">
+        <i class="bi bi-search"></i>
+        <p>Tidak ada testimoni yang cocok dengan pencarian.</p>
+    </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle">
             <thead>
@@ -53,9 +64,9 @@
                             <span class="badge bg-secondary">Draft</span>
                         <?php endif; ?>
                     </td>
-                    <td class="text-nowrap">
+                    <td class="col-action text-nowrap">
                         <a href="<?= url('kelola-testimoni/edit/' . $a['id_testimoni']) ?>" class="btn btn-info btn-sm">Edit</a>
-                        <a href="<?= url('kelola-testimoni/hapus/' . $a['id_testimoni']) ?>" class="btn btn-danger btn-sm">Hapus</a>
+                        <a href="<?= url('kelola-testimoni/hapus/' . $a['id_testimoni']) ?>" class="btn btn-danger btn-sm" data-confirm-post="<?= url('kelola-testimoni/hapus/' . $a['id_testimoni']) ?>" data-confirm-title="Hapus Testimoni" data-confirm-message="Apakah Anda yakin ingin menghapus testimoni <?= e($a['nama']) ?>?" data-confirm-ok="Ya, Hapus">Hapus</a>
                     </td>
                 </tr>
                 <?php endforeach; ?>

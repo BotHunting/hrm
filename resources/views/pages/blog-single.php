@@ -1,8 +1,10 @@
 <?php
 $img = static function (array $p): string {
-    return !empty($p['gambar'])
-        ? url('assets/img/blog/' . basename($p['gambar']))
-        : asset('img/blog/blog-1.jpg');
+    if (!empty($p['gambar'])) {
+        return url('assets/img/blog/' . basename($p['gambar']));
+    }
+    $n = ((int) ($p['id_blog'] ?? 0) % 5) + 1;
+    return asset('img/blog/blog-' . $n . '.jpg');
 };
 $tgl = static function (?string $dt): string {
     return $dt ? date('d M Y', strtotime($dt)) : '-';
@@ -78,7 +80,7 @@ $postTags = array_filter(array_map('trim', explode(',', (string) ($artikel['tags
                     </article><!-- End blog entry -->
 
                     <div class="blog-author d-flex align-items-center">
-                        <div class="user-icon" style="width:64px;height:64px;border-radius:50%;background:#ffcc00;color:#1e2a38;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.4rem;"><?= e(strtoupper(substr($artikel['penulis'], 0, 1))) ?></div>
+                        <img src="<?= asset('img/blog/blog-author.jpg') ?>" alt="<?= e($artikel['penulis']) ?>" style="width:64px;height:64px;border-radius:50%;object-fit:cover;">
                         <div>
                             <h4><?= e($artikel['penulis']) ?></h4>
                             <p>Penulis artikel di CV. Saksana Antakara.</p>

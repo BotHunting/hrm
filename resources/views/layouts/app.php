@@ -31,7 +31,7 @@ $allowed_tabs = [];
 <body>
     <header id="header" class="fixed-top d-flex align-items-center">
         <div class="container d-flex align-items-center">
-            <h1 class="logo me-auto"><a href="<?= url('/') ?>">CV. Saksana Antakara</a></h1>
+            <h1 class="logo me-auto d-flex align-items-center gap-2"><a href="<?= url('/') ?>" class="d-flex align-items-center gap-2 text-decoration-none"><img src="<?= url('assets/img/Logo.jpeg') ?>" alt="Logo CV. Saksana Antakara" style="height:38px;width:38px;object-fit:cover;border-radius:8px;">CV. Saksana Antakara</a></h1>
             <nav id="navbar" class="navbar">
                 <ul>
                     <li><a href="<?= url('/') ?>">Beranda</a></li>

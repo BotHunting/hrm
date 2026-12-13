@@ -2,26 +2,32 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Penilaian Kinerja Karyawan</h2>
-            <div class="d-flex align-items-center gap-2 flex-wrap">
-                <a href="<?= url('laporan/kinerja') ?>" class="btn btn-outline-primary btn-sm">Laporan Kinerja</a>
-                <ol class="mb-0"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kinerja Karyawan</li></ol>
-            </div>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kinerja Karyawan</li></ol>
         </div>
     </div>
 </section>
 
-<main id="main" class="container mt-4">
-    <div class="row">
-        <div class="col-md-6">
-            <?php if ($jabatan !== 'karyawan'): ?>
-                <a href="<?= url('kinerja/tambah') ?>" class="btn btn-primary">Tambah Penilaian Kinerja</a>
-            <?php endif; ?>
-        </div>
-    </div>
+<div class="container action-bar d-flex flex-wrap gap-2 mb-3">
+    <?php if ($jabatan !== 'karyawan'): ?>
+        <a href="<?= url('kinerja/tambah') ?>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Tambah Penilaian</a>
+    <?php endif; ?>
+    <a href="<?= url('laporan/kinerja') ?>" class="btn btn-outline-primary">Laporan Kinerja</a>
+</div>
 
-    <section id="daftar-penilaian" class="mt-4">
+<main id="main" class="container mt-4">
+    <section id="daftar-penilaian" class="mt-4 js-live-scope">
         <h2>Daftar Penilaian Kinerja</h2>
         <?php if (!empty($pesan)): ?><div class="alert alert-info"><?= e($pesan) ?></div><?php endif; ?>
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="search" class="form-control js-live-search" placeholder="Cari nama, ID karyawan, bulan, kategori..." aria-label="Cari penilaian">
+            </div>
+        </div>
+        <div class="js-live-empty empty-state d-none">
+            <i class="bi bi-search"></i>
+            <p>Tidak ada data yang cocok dengan pencarian.</p>
+        </div>
         <div class="table-responsive">
             <table class="table table-striped">
                 <thead>

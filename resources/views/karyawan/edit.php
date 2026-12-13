@@ -1,8 +1,17 @@
-<?php
+﻿<?php
 $foto = $karyawan ? \App\Models\Karyawan::fotoUrl($karyawan) : 'assets/img/pp/pp.jpg';
 $action = url(($formAction ?? 'karyawan/update/' . $karyawan['id_karyawan']));
 $cancel = url($cancelUrl ?? 'karyawan');
 ?>
+<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Edit Karyawan</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Karyawan</li><li>Edit Karyawan</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <section id="edit-karyawan">
         <?php if (!$karyawan): ?>

@@ -10,6 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <main class="container mt-4">
     <h1 class="text-center mb-4">Laporan Pelatihan</h1>
+    <?php include __DIR__ . '/_periode.php'; ?>
     <?php foreach ($pelatihan as $p):
         $idPelatihan = (int) $p['id_pelatihan'];
         $daftar = $pesertaMap[$idPelatihan] ?? [];
@@ -66,7 +67,7 @@
     <?php endif; ?>
 
     <div class="text-center mt-4">
-        <a href="<?= url('laporan/cetak/pelatihan') ?>" class="btn btn-primary" target="_blank">Cetak Laporan</a>
-        <a href="<?= url('laporan') ?>" class="btn btn-secondary">Kembali</a>
+        <a href="<?= url('laporan/cetak/pelatihan') ?>?bulan=<?= (int) $bulan ?>&tahun=<?= (int) $tahun ?>" class="btn btn-success" target="_blank">Cetak Laporan</a>
+        <a href="<?= url('laporan') ?>" class="btn btn-secondary ms-2">Kembali</a>
     </div>
 </main>

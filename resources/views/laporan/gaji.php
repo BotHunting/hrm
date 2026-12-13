@@ -47,6 +47,6 @@
             </tbody>
         </table>
     </div>
-    <a href="<?= url('laporan/cetak/gaji') ?>?bulan=<?= (int) $bulan ?>&tahun=<?= (int) $tahun ?>" class="btn btn-primary" target="_blank">Cetak Laporan</a>
+    <a href="<?= url('laporan/cetak/gaji') ?>?bulan=<?= (int) $bulan ?>&tahun=<?= (int) $tahun ?>" class="btn btn-success" target="_blank">Cetak Laporan</a>
     <a href="<?= url('laporan') ?>" class="btn btn-secondary ms-2">Kembali</a>
 </main>

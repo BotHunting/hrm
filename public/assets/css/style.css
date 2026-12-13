@@ -2202,3 +2202,73 @@ form .form-control:focus, form .form-select:focus {
 ::-webkit-scrollbar-thumb { background: #c9ced6; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #a8b0bd; }
 ::-webkit-scrollbar-track { background: transparent; }
+
+/* ----------------------------------------------------------
+   Halaman Tentang — perapihan section & kartu Tim Kami
+   ---------------------------------------------------------- */
+.about .content { padding-top: 20px; }
+.about .content h3 { margin-top: 1.4rem; }
+.about .content h3:first-of-type { margin-top: .4rem; }
+.about .content ul { padding-left: 1.2rem; }
+.about .content ul li { margin-bottom: .5rem; }
+.about .content ul i { color: #d9b823; margin-right: .4rem; }
+
+/* Kontak: jarak antar info & ikon layanan */
+.contact .info .address,
+.contact .info .email {
+    margin-bottom: 1.6rem;
+}
+.contact .info .email { margin-bottom: 0; }
+.contact .icon-box { height: 100%; }
+.contact .icon-box h3 { font-size: 1.05rem; }
+
+/* Tim Kami — kartu vertikal seragam (override layout horizontal bawaan) */
+.team-cards .member {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    text-align: center;
+    border-radius: 12px;
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.team-cards .member:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(31, 36, 48, .12);
+}
+.team-cards .member .pic {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    border-radius: 0;
+    background: #f2f4f7;
+}
+.team-cards .member .pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+}
+.team-cards .member .member-info {
+    padding: 18px 16px 22px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.team-cards .member h4 { margin-bottom: .2rem; }
+.team-cards .member span::after {
+    left: 50%;
+    transform: translateX(-50%);
+}
+.team-cards .member .member-desc {
+    margin-top: .6rem;
+    font-size: .85rem;
+    line-height: 1.55;
+    color: #5a6472;
+    flex: 1;
+}
+
+@media (max-width: 767.98px) {
+    .team-cards .member .pic { aspect-ratio: 16 / 10; }
+}

@@ -326,6 +326,16 @@ body {
     overflow: hidden;
 }
 
+/* Kolom aksi seragam — selalu paling kanan, tidak melar */
+.hrm-content .col-action,
+.hrm-content table td.text-nowrap:last-child {
+    white-space: nowrap;
+    text-align: end;
+    min-width: 9rem;
+}
+.hrm-content .col-action .btn + .btn { margin-left: .35rem; }
+.hrm-content .col-action .btn { vertical-align: middle; }
+
 /* Badge status pill */
 .hrm-content .badge {
     border-radius: 999px;
@@ -480,6 +490,12 @@ body {
     position: absolute; left: .85rem; top: 50%; transform: translateY(-50%);
     color: #98a2b3; font-size: .95rem; pointer-events: none;
 }
+
+/* Action bar — baris tombol aksi di bawah breadcrumb */
+.action-bar {
+    padding: 10px 0;
+}
+.action-bar .btn { font-weight: 600; }
 
 /* Page head (untuk modul tanpa template breadcrumb) */
 .page-head {

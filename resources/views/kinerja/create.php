@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Tambah Penilaian Kinerja</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kinerja</li><li>Tambah Penilaian Kinerja</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <section id="tambah-penilaian">
         <h2 class="mb-4">Tambah Penilaian Kinerja Baru</h2>

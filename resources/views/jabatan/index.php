@@ -1,3 +1,12 @@
+﻿<section id="breadcrumbs" class="breadcrumbs">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Besaran Gaji</h2>
+            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelaporan</li><li>Besaran Gaji</li></ol>
+        </div>
+    </div>
+</section>
+
 <main class="container mt-4">
     <h1 class="text-center mb-4">Besaran Gaji</h1>
     <?php if (($_SESSION['jabatan'] ?? '') === 'admin'): ?>
@@ -24,8 +33,7 @@
                     <td><?= e($j['jabatan']) ?></td>
                     <td>Rp <?= e(number_format((float) $j['upah'], 0, ',', '.')) ?></td>
                     <td>Rp <?= e(number_format((float) $j['gaji_harian'], 0, ',', '.')) ?></td>
-                    <td>
-                        <?php if (($_SESSION['jabatan'] ?? '') === 'admin'): ?>
+                    <td class="col-action"><?php if (($_SESSION['jabatan'] ?? '') === 'admin'): ?>
                             <a href="<?= url('jabatan/edit/' . $j['id_jabatan']) ?>" class="btn btn-sm btn-info">Edit</a>
                         <?php endif; ?>
                     </td>
