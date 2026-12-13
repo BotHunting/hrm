@@ -2,7 +2,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Manajemen Absensi Karyawan</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Absensi Karyawan</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li aria-current="page">Absensi Karyawan</li></ol></nav>
         </div>
     </div>
 </section>
@@ -58,7 +58,7 @@
                             <td><?= e(!empty($a['jam_keluar']) && $a['jam_keluar'] !== '00:00:00' ? substr((string) $a['jam_keluar'], 0, 5) : '-') ?></td>
                             <td><?= e($a['keterangan']) ?></td>
                         <?php else: ?>
-                            <td colspan="5">Belum melakukan absensi</td>
+                            <td colspan="5" class="text-center text-muted"><span class="badge bg-light text-muted border">Belum melakukan absensi</span></td>
                         <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>

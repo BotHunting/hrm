@@ -22,10 +22,10 @@ $stars = static function (int $rating): string {
         <div class="container">
             <div class="d-flex justify-content-between align-items-center">
                 <h2>Testimonials</h2>
-                <ol>
+                <nav aria-label="breadcrumb"><ol class="breadcrumb">
                     <li><a href="<?= url('/') ?>">Home</a></li>
-                    <li>Testimonials</li>
-                </ol>
+                    <li aria-current="page">Testimonials</li>
+                </ol></nav>
             </div>
         </div>
     </section><!-- End Breadcrumbs -->

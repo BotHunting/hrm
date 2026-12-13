@@ -241,13 +241,19 @@ body {
 }
 #breadcrumbs .container {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+/* Wrapper d-flex bawaan view juga dibuat kolom agar h2 di atas breadcrumb */
+#breadcrumbs .container > .d-flex {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
 }
 #breadcrumbs h2 {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
     font-weight: 700;
     color: var(--hrm-ink);
     margin: 0;
@@ -265,21 +271,23 @@ body {
 #breadcrumbs ol {
     display: flex;
     align-items: center;
-    gap: 6px;
+    flex-wrap: wrap;
+    gap: .45rem;
     list-style: none;
-    margin: 0;
+    margin: 4px 0 0;
     padding: 0;
-    font-size: .85rem;
+    font-size: .8125rem;
+    color: #64748b;
 }
-#breadcrumbs ol li { color: var(--hrm-muted); }
+#breadcrumbs ol li { color: #64748b; }
 #breadcrumbs ol li + li::before {
     content: '/';
-    margin-right: 6px;
+    margin-right: .45rem;
     color: #c0c5cf;
 }
-#breadcrumbs ol li a { color: var(--hrm-muted); text-decoration: none; }
+#breadcrumbs ol li a { color: #64748b; text-decoration: none; }
 #breadcrumbs ol li a:hover { color: var(--hrm-brand-dark); }
-#breadcrumbs ol li:last-child { color: var(--hrm-ink); font-weight: 600; }
+#breadcrumbs ol li[aria-current="page"] { color: var(--hrm-ink); font-weight: 600; }
 #breadcrumbs .btn { border-radius: var(--hrm-radius-sm); font-weight: 600; }
 
 /* ==========================================================================
@@ -314,6 +322,7 @@ body {
     text-transform: uppercase;
     letter-spacing: .04em;
     border-bottom: 1px solid var(--hrm-line);
+    white-space: nowrap;
 }
 .hrm-content .table tbody tr { transition: background .12s; }
 .hrm-content .table-hover tbody tr:hover { background: #f8f9fc; }
@@ -479,7 +488,7 @@ body {
     flex-wrap: wrap;
     margin-bottom: 18px;
 }
-.toolbar .search-box { position: relative; flex: 1 1 240px; max-width: 380px; }
+.toolbar .search-box { position: relative; flex: 1 1 280px; min-width: 280px; max-width: 380px; }
 .toolbar .search-box input {
     padding-left: 2.4rem;
     border-radius: var(--hrm-radius-sm);
@@ -545,12 +554,60 @@ body {
 /* ==========================================================================
    Print — laporan cetak
    ========================================================================== */
-@media print {
-    .hrm-sidebar, .hrm-topbar, .hrm-footer, .back-to-top,
-    .no-print, .btn, .toolbar { display: none !important; }
-    body { background: #fff; }
-    .hrm-main { margin-left: 0; }
-    .hrm-content { padding: 0; }
-    #breadcrumbs { box-shadow: none; border: none; margin: 0 0 16px; padding: 0; }
-    .table-responsive { border: none; box-shadow: none; }
+@page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
 }
+
+@media print {
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .hrm-sidebar, .hrm-sidebar-overlay, .hrm-topbar, .hrm-footer, .back-to-top,
+    .no-print, .btn, .toolbar, #breadcrumbs, .action-bar, .js-live-empty,
+    form { display: none !important; }
+    html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    .hrm-wrapper, .hrm-main, .hrm-content { display: block !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .hrm-content { max-width: none !important; }
+    .print-only { display: block !important; }
+    .print-kop { border-bottom: 3px double #0f172a; padding-bottom: 8px; margin-bottom: 14px; }
+    .print-kop .pk-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .print-kop img { height: 60px; width: 60px; object-fit: cover; border-radius: 8px; }
+    .print-kop .pk-company { font-size: 18px; font-weight: 700; }
+    .print-kop .pk-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #475569; }
+    .print-kop .pk-addr { font-size: 10px; color: #475569; margin-top: 4px; }
+    .print-kop .pk-report { font-size: 13px; font-weight: 700; text-transform: uppercase; text-align: right; }
+    .print-kop .pk-meta { font-size: 10px; color: #475569; text-align: right; margin-top: 4px; }
+    .card { border: none !important; box-shadow: none !important; }
+    table { page-break-inside: auto; }
+    thead { display: table-header-group; }
+    tr, td, th { break-inside: avoid; page-break-inside: avoid; }
+    canvas { max-width: 100% !important; height: auto !important; }
+    a { color: #000; text-decoration: none; }
+}
+
+/* Blok khusus cetak — disembunyikan di layar */
+.print-only { display: none; }
+
+/* Responsive & aksesibilitas tambahan */
+@media (max-width: 575.98px) {
+    .toolbar .search-box { min-width: 100%; max-width: 100%; flex-basis: 100%; }
+    #breadcrumbs h2 { font-size: 1.15rem; }
+}
+
+/* Target sentuh minimal & fokus keyboard tegas */
+.hrm-content .btn,
+.hrm-content .col-action .btn { min-height: 36px; }
+.hrm-content a:focus-visible,
+.hrm-content button:focus-visible,
+.hrm-content .btn:focus-visible,
+.hrm-content input:focus-visible,
+.hrm-content select:focus-visible,
+.hrm-content textarea:focus-visible {
+    outline: 3px solid var(--hrm-brand);
+    outline-offset: 2px;
+}
+
+/* Sel status kosong di tengah kolom */
+.hrm-content td.text-center.text-muted { padding: 1.1rem .75rem; }

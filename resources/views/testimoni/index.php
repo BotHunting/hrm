@@ -2,7 +2,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Kelola Testimoni</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kelola Testimoni</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li aria-current="page">Kelola Testimoni</li></ol></nav>
         </div>
     </div>
 </section>
@@ -55,7 +55,7 @@
                     </td>
                     <td><strong><?= e($a['nama']) ?></strong></td>
                     <td><?= e($a['jabatan']) ?><?= $a['perusahaan'] ? '<br><small class="text-muted">' . e($a['perusahaan']) . '</small>' : '' ?></td>
-                    <td><?= str_repeat('★', (int) $a['rating']) . str_repeat('☆', 5 - (int) $a['rating']) ?></td>
+                    <td><?= str_repeat('â˜…', (int) $a['rating']) . str_repeat('â˜†', 5 - (int) $a['rating']) ?></td>
                     <td><?= (int) $a['urutan'] ?></td>
                     <td>
                         <?php if ($a['status'] === 'published'): ?>

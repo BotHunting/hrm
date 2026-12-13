@@ -18,11 +18,11 @@ $postTags = array_filter(array_map('trim', explode(',', (string) ($artikel['tags
         <div class="container">
             <div class="d-flex justify-content-between align-items-center">
                 <h2><?= e($artikel['judul']) ?></h2>
-                <ol>
+                <nav aria-label="breadcrumb"><ol class="breadcrumb">
                     <li><a href="<?= url('/') ?>">Home</a></li>
                     <li><a href="<?= url('blog') ?>">Blog</a></li>
-                    <li><?= e($artikel['kategori']) ?></li>
-                </ol>
+                    <li aria-current="page"><?= e($artikel['kategori']) ?></li>
+                </ol></nav>
             </div>
         </div>
     </section><!-- End Breadcrumbs -->

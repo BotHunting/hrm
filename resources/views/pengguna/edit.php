@@ -1,8 +1,8 @@
-﻿<section id="breadcrumbs" class="breadcrumbs">
+<section id="breadcrumbs" class="breadcrumbs">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Edit Pengguna</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pengguna</li><li>Edit Pengguna</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pengguna</li><li aria-current="page">Edit Pengguna</li></ol></nav>
         </div>
     </div>
 </section>
@@ -15,8 +15,8 @@
     <form action="<?= url('pengguna/update/' . $pengguna['id_karyawan']) ?>" method="post">
         <?= csrf_field() ?>
         <div class="mb-3">
-            <label class="form-label">ID Karyawan:</label>
-            <input type="text" value="<?= e($pengguna['id_karyawan']) ?>" class="form-control" readonly>
+            <label for="id_karyawan_ro" class="form-label">ID Karyawan:</label>
+            <input type="text" id="id_karyawan_ro" value="<?= e($pengguna['id_karyawan']) ?>" class="form-control" readonly>
         </div>
         <div class="mb-3">
             <label for="nama_pengguna" class="form-label">Nama Pengguna:</label>

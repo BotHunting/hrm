@@ -1,8 +1,8 @@
-﻿<section id="breadcrumbs" class="breadcrumbs">
+<section id="breadcrumbs" class="breadcrumbs">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Nilai Peserta</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelatihan</li><li>Nilai Peserta</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelatihan</li><li aria-current="page">Nilai Peserta</li></ol></nav>
         </div>
     </div>
 </section>
@@ -18,12 +18,12 @@
                 <input type="range" class="form-range" id="nilai" name="nilai" min="1" max="100" value="<?= e($peserta['nilai'] ?? 50) ?>" oninput="document.getElementById('nilaiLabel').textContent=this.value">
             </div>
             <div class="mb-3">
-                <label class="form-label">Biaya Pelatihan:</label>
-                <input type="text" class="form-control" value="Rp <?= e(number_format((float) ($peserta['biaya'] ?? 0), 0, ',', '.')) ?>" readonly>
+                <label for="biaya_ro" class="form-label">Biaya Pelatihan:</label>
+                <input type="text" id="biaya_ro" class="form-control" value="Rp <?= e(number_format((float) ($peserta['biaya'] ?? 0), 0, ',', '.')) ?>" readonly>
             </div>
             <div class="mb-3">
-                <label class="form-label">Honor Pelatihan:</label>
-                <input type="text" class="form-control" value="Rp <?= e(number_format((float) ($peserta['honor_pelatihan'] ?? 0), 0, ',', '.')) ?>" readonly>
+                <label for="honor_ro" class="form-label">Honor Pelatihan:</label>
+                <input type="text" id="honor_ro" class="form-control" value="Rp <?= e(number_format((float) ($peserta['honor_pelatihan'] ?? 0), 0, ',', '.')) ?>" readonly>
             </div>
             <button type="submit" class="btn btn-primary">Simpan</button>
         </form>

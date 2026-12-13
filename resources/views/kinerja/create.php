@@ -1,8 +1,8 @@
-﻿<section id="breadcrumbs" class="breadcrumbs">
+<section id="breadcrumbs" class="breadcrumbs">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Tambah Penilaian Kinerja</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kinerja</li><li>Tambah Penilaian Kinerja</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kinerja</li><li aria-current="page">Tambah Penilaian Kinerja</li></ol></nav>
         </div>
     </div>
 </section>

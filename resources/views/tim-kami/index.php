@@ -2,7 +2,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Kelola Tim Kami</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kelola Tim</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li aria-current="page">Kelola Tim</li></ol></nav>
         </div>
     </div>
 </section>
@@ -49,7 +49,7 @@
                     <td><img src="<?= e($thumb) ?>" alt="" loading="lazy" onerror="this.onerror=null;this.src='<?= e(asset('img/team/team-1.jpg')) ?>'" style="width:56px;height:56px;object-fit:cover;object-position:top;border-radius:8px;"></td>
                     <td><strong><?= e($a['nama_divisi']) ?></strong></td>
                     <td><?= e($a['peran_singkat']) ?></td>
-                    <td><small class="text-muted"><?= e(mb_strimwidth((string) $a['deskripsi'], 0, 80, '…')) ?></small></td>
+                    <td><small class="text-muted"><?= e(mb_strimwidth((string) $a['deskripsi'], 0, 80, 'â€¦')) ?></small></td>
                     <td><?= (int) $a['urutan'] ?></td>
                     <td>
                         <?php if ($a['status'] === 'published'): ?>

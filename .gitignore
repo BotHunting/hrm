@@ -1,0 +1,24 @@
+# Environment & kredensial lokal — JANGAN commit
+.env
+.env.*
+!.env.example
+
+# Dependensi PHP (bila suatu saat dipakai)
+/vendor/
+
+# Log & file sementara lokal
+*.log
+*.tmp
+*.bak
+*.orig
+*.swp
+.DS_Store
+Thumbs.db
+
+# Folder kerja agen lokal (bukan bagian aplikasi)
+.remember/
+_tmp*/
+_tmp_*/
+
+# Upload sementara (file publik hasil upload tetap boleh di-commit)
+public/assets/img/tmp/

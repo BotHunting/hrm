@@ -22,10 +22,10 @@ $qs = static function (array $over = []) use ($q, $kategori, $tag): string {
         <div class="container">
             <div class="d-flex justify-content-between align-items-center">
                 <h2>Blog</h2>
-                <ol>
+                <nav aria-label="breadcrumb"><ol class="breadcrumb">
                     <li><a href="<?= url('/') ?>">Home</a></li>
-                    <li>Blog</li>
-                </ol>
+                    <li aria-current="page">Blog</li>
+                </ol></nav>
             </div>
         </div>
     </section><!-- End Breadcrumbs -->

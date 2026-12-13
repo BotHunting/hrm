@@ -1,8 +1,8 @@
-﻿<section id="breadcrumbs" class="breadcrumbs">
+<section id="breadcrumbs" class="breadcrumbs">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Edit Jabatan</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Besaran Gaji</li><li>Edit Jabatan</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Besaran Gaji</li><li aria-current="page">Edit Jabatan</li></ol></nav>
         </div>
     </div>
 </section>

@@ -2,7 +2,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Edit Artikel</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li><a href="<?= url('kelola-blog') ?>">Kelola Blog</a></li><li>Edit</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li><a href="<?= url('kelola-blog') ?>">Kelola Blog</a></li><li aria-current="page">Edit</li></ol></nav>
         </div>
     </div>
 </section>
@@ -16,14 +16,14 @@
         <div class="mb-3">
             <label for="judul" class="form-label">Judul Artikel *</label>
             <input type="text" class="form-control" id="judul" name="judul" required maxlength="255" value="<?= e($judul) ?>">
-            <small class="text-muted">Slug: <code><?= e($artikel['slug']) ?></code> — berubah otomatis bila judul diubah.</small>
+            <small class="text-muted">Slug: <code><?= e($artikel['slug']) ?></code> â€” berubah otomatis bila judul diubah.</small>
         </div>
 
         <div class="row">
             <div class="col-md-6 mb-3">
                 <label for="kategori" class="form-label">Kategori *</label>
                 <select class="form-select" id="kategori" name="kategori" required>
-                    <option value="">— Pilih Kategori —</option>
+                    <option value="">â€” Pilih Kategori â€”</option>
                     <?php foreach ($kategoriList as $k): ?>
                         <option value="<?= e($k) ?>"<?= $kategori === $k ? ' selected' : '' ?>><?= e($k) ?></option>
                     <?php endforeach; ?>

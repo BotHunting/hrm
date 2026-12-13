@@ -1,8 +1,8 @@
-﻿<section id="breadcrumbs" class="breadcrumbs">
+<section id="breadcrumbs" class="breadcrumbs">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Profil</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Akun</li><li>Profil</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Akun</li><li aria-current="page">Profil</li></ol></nav>
         </div>
     </div>
 </section>

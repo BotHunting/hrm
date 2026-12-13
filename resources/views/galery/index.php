@@ -2,7 +2,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Kelola Galery</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Kelola Galery</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li aria-current="page">Kelola Galery</li></ol></nav>
         </div>
     </div>
 </section>

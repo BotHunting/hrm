@@ -1,8 +1,8 @@
-﻿<section id="breadcrumbs" class="breadcrumbs">
+<section id="breadcrumbs" class="breadcrumbs">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Besaran Gaji</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelaporan</li><li>Besaran Gaji</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Pelaporan</li><li aria-current="page">Besaran Gaji</li></ol></nav>
         </div>
     </div>
 </section>

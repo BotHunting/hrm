@@ -1,8 +1,8 @@
-﻿<section id="breadcrumbs" class="breadcrumbs">
+<section id="breadcrumbs" class="breadcrumbs">
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2><?= e($title) ?></h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Absensi</li><li>Form Izin/Sakit</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li>Absensi</li><li aria-current="page">Form Izin/Sakit</li></ol></nav>
         </div>
     </div>
 </section>
@@ -15,8 +15,8 @@
                 <form action="<?= url('absensi/' . $aksi) ?>" method="post">
                     <?= csrf_field() ?>
                     <div class="mb-3">
-                        <label class="form-label">ID Karyawan:</label>
-                        <input type="text" value="<?= e($idKaryawan ?? '') ?>" class="form-control" readonly>
+                        <label for="id_karyawan_ro" class="form-label">ID Karyawan:</label>
+                        <input type="text" id="id_karyawan_ro" value="<?= e($idKaryawan ?? '') ?>" class="form-control" readonly>
                     </div>
                     <div class="mb-3">
                         <label for="alasan" class="form-label"><?= e($label) ?>:</label>

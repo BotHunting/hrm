@@ -2,12 +2,26 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Kuantitas SDM</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li><a href="<?= url('laporan') ?>">Laporan</a></li><li>Kuantitas SDM</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li><a href="<?= url('laporan') ?>">Laporan</a></li><li aria-current="page">Kuantitas SDM</li></ol></nav>
         </div>
     </div>
 </section>
 
 <main class="container mt-4">
+    <div class="print-only print-kop">
+        <div class="pk-row">
+            <div>
+                <img src="<?= url('assets/img/Logo.jpeg') ?>" alt="Logo CV. Saksana Antakara">
+                <div class="pk-company">CV. SAKSANA ANTAKARA</div>
+                <div class="pk-sub">Human Resource Management</div>
+                <div class="pk-addr">Jl. Pare No.24, Tejoagung, Kec. Metro Timur, Kota Metro, Lampung 34123<br>Email: saksana.antakara@mailnesia.com</div>
+            </div>
+            <div>
+                <div class="pk-report">Laporan Kuantitas SDM</div>
+                <div class="pk-meta">Dicetak: <?= date('d/m/Y H:i') ?></div>
+            </div>
+        </div>
+    </div>
     <div class="card mx-auto mb-4" style="max-width: 800px;">
         <div class="card-body">
             <canvas id="myChart" height="90"></canvas>

@@ -6,10 +6,10 @@
 
             <div class="d-flex justify-content-between align-items-center">
                 <h2>Contact</h2>
-                <ol>
+                <nav aria-label="breadcrumb"><ol class="breadcrumb">
                     <li><a href="<?= url('/') ?>">Home</a></li>
-                    <li>Contact</li>
-                </ol>
+                    <li aria-current="page">Contact</li>
+                </ol></nav>
             </div>
 
         </div>

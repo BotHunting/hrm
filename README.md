@@ -10,20 +10,26 @@ Sistem Informasi Manajemen Human Resource (HRM) berbasis web untuk internal peru
 
 ## Fitur
 
-- Autentikasi session-based dengan role `admin`, `ceo`, `karyawan`
-- Manajemen karyawan, pengguna, dan master jabatan/besaran gaji
-- Absensi: self-service masuk/keluar/izin/sakit/bolos + input admin
+**Portal Publik** (`layouts/app.php`): Beranda (`/`), Tentang & Tim Kami (`/about`), Galeri/Portofolio (`/portfolio`), Blog (`/blog`), Testimonials (`/testimonials`), Kontak (`/contact`).
+
+**Ruang Kerja Internal** (`layouts/dashboard.php`, auth + role `admin`/`ceo`/`karyawan`):
+
+- Manajemen karyawan, pengguna, master jabatan & besaran gaji
+- Absensi: self-service masuk/keluar/izin/sakit + input admin
 - Kinerja: penilaian bulanan (`kinerja` + `kinerja_laporan`)
 - Pelatihan: CRUD, peserta, penilaian/nilai, grafik Chart.js
 - Penggajian: perhitungan otomatis (pajak 2.5%, tunjangan, honor, absensi)
-- Laporan: absensi, gaji, kinerja, pelatihan, kuantitas SDM + halaman cetak
+- Pelaporan: absensi, gaji, kinerja, pelatihan, kuantitas SDM — filter periode seragam + halaman cetak **A4** (kop surat, tabel `thead` berulang, blok tanda tangan, `@page` portrait/landscape)
+- CMS Konten Publik: Kelola Blog, Kelola Galery, Kelola Testimoni, Kelola Tim Kami (`/kelola-tim`)
+- UX internal: page header + breadcrumb semantik (`nav[aria-label]`, `aria-current`), action-bar seragam, live-search toolbar, modal konfirmasi hapus ber-CSRF, format Rupiah konsisten
 - API JSON `/api/*` untuk kebutuhan AJAX
 - Redirect 301 untuk seluruh URL lama berekstensi `.php`
 
 ## Stack
 
-- PHP 8.3–8.6 (`strict_types`, tanpa dependency eksternal) + PDO (MySQL 8.x / MariaDB 10.6+, database `sim_hrm`, utf8mb4)
-- Bootstrap 5, vanilla JS, Chart.js
+- **PHP 8.6.0** (`declare(strict_types=1)` di semua file, tanpa dependency eksternal) + PDO — kompatibel MySQL **9.4.0** / MariaDB 10.6+ (`utf8mb4`, database `sim_hrm`)
+- **Apache 2.4.71+** (`.htaccess` root → `public/`), **phpMyAdmin 5.2.3** untuk manajemen DB
+- Bootstrap 5, Bootstrap Icons, vanilla JS, Chart.js (lokal di `public/assets/vendor/`)
 - Tanpa Composer dependency — `composer.json` hanya PSR-4 autoload `App\`
 - Tidak ada build step
 
@@ -32,19 +38,25 @@ Sistem Informasi Manajemen Human Resource (HRM) berbasis web untuk internal peru
 ```
 public/                  # Web root (index.php front controller, .htaccess, assets/)
 app/
-  Core/                  # Router, Controller, Database (PDO), helpers
+  Core/                  # Router, Controller, Database (PDO), helpers, ErrorHandler
   Http/Controllers/      # Logika per modul
   Http/Middleware/       # AuthMiddleware, RoleMiddleware
   Models/                # Model PDO per tabel
 config/                  # app.php, database.php
-resources/views/         # layouts/ + view per modul
+resources/views/
+  layouts/               # app.php (publik), dashboard.php (sidebar internal), menu.php
+  pages/                 # view halaman publik (home, about, blog, portfolio, ...)
+  <modul>/               # view per modul internal & laporan/cetak_*
 routes/web.php           # Seluruh route GET/POST + /api/*
+docs/                    # ARSITEKTUR.md, AUDIT.md, sim_hrm.sql, migrations/
+.devin/skills/           # Skill agen (fullstack-audit, dsb.)
 ```
 
 ## Instalasi & Menjalankan
 
-1. Import skema database: `docs/sim_hrm.sql`
-2. Set kredensial database via environment variable:
+1. Clone repository, lalu arahkan docroot ke `public/` (disarankan) atau biarkan `.htaccess` root yang meneruskan request; untuk dev subfolder, akses via `http://localhost/hrm/`.
+2. Import skema database `docs/sim_hrm.sql` ke database `sim_hrm` (phpMyAdmin / mysql CLI). Migrasi modul CMS tersedia di `docs/migrations/*.sql`.
+3. Set kredensial database via environment variable:
 
    ```
    DB_HOST=localhost
@@ -55,12 +67,11 @@ routes/web.php           # Seluruh route GET/POST + /api/*
 
    > Kredensial produksi tidak lagi ditulis di repository — atur via env di server.
 
-3. Web server mengarah ke `public/` (disarankan), atau tetap di root project — `.htaccess` root akan meneruskan request ke `public/` dan me-redirect URL lama `.php`.
 4. Opsional: `composer install` untuk autoload standar (tanpa itu, fallback autoloader native tetap jalan).
 
 ### Tools Pengembang (Opsional)
 
-- **Chrome DevTools MCP** — audit UI live di browser. Konfigurasi di `.devin/mcp_config.json` (`npx -y chrome-devtools-mcp@latest --no-usage-statistics`). Prasyarat: Node.js LTS + Google Chrome. Skill audit frontend/backend: `.devin/skills/fullstack-audit/SKILL.md`.
+- **Chrome DevTools MCP** — audit UI live di browser. Konfigurasi di `.devin/mcp_config.json` (`npx -y chrome-devtools-mcp@latest --no-usage-statistics`). Prasyarat: Node.js LTS + Google Chrome. Skill audit frontend/backend: `.devin/skills/fullstack-audit/SKILL.md` (lihat juga `AGENTS.md`).
 
 ## Keamanan
 
@@ -74,6 +85,14 @@ routes/web.php           # Seluruh route GET/POST + /api/*
 ---
 
 ## Riwayat Versi
+
+### Versi 1.4.0
+- **Aksesibilitas breadcrumb** — 57 view dibungkus `<nav aria-label="breadcrumb"><ol class="breadcrumb">` + `aria-current="page"`; `#breadcrumbs` kini hierarki vertikal (judul 1.3rem/700 + aksen brand, breadcrumb 0.8125rem `#64748b`, gap proporsional)
+- **Action-bar seragam** — seluruh tombol aksi modul dipindah ke `.action-bar` di bawah breadcrumb (pola `/absensi`); tooltip & modal konfirmasi POST+CSRF tetap
+- **Live-search toolbar** — `.js-live-search` generik di 9 halaman index (karyawan, absensi, kinerja, pelatihan, gaji, pengguna, blog, galery, testimoni) + empty state `.js-live-empty`
+- **Format & detail UI** — Rupiah `Rp x.xxx` konsisten, jam absensi kosong tampil `-`, sel status kosong jadi badge center, `label for` lengkap di semua form, `th` nowrap, touch target ≥36px, `:focus-visible` tegas
+- **Cetak A4 standar** — `public/assets/css/print.css` baru: `@page` A4 (portrait; landscape untuk gaji 10 kolom), kop surat seragam (logo + alamat + periode + tanggal cetak), `thead` berulang, blok tanda tangan Direktur/CEO; `@media print` dashboard menyembunyikan sidebar/topbar/breadcrumbs dan melebar penuh
+- **Kuantitas SDM** — halaman diubah ke layout dashboard + kop `print-only`
 
 ### Versi 1.3.3
 - **Audit & pemanfaatan aset `public/assets/`** — logo `Logo.jpeg` dipakai di navbar publik, sidebar dashboard, halaman login, dan kop 5 laporan cetak; `team-*.jpg` -> section Tim Kami di `about.php`; `client-*.png` -> strip Mitra & Klien di `home.php`; `blog-1..5.jpg` jadi fallback bergilir artikel; `blog-author.jpg` -> foto penulis di `blog-single.php`

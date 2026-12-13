@@ -2,7 +2,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2>Edit Testimoni</h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li><a href="<?= url('kelola-testimoni') ?>">Kelola Testimoni</a></li><li>Edit</li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li><a href="<?= url('kelola-testimoni') ?>">Kelola Testimoni</a></li><li aria-current="page">Edit</li></ol></nav>
         </div>
     </div>
 </section>
@@ -36,10 +36,10 @@
 
         <div class="row">
             <div class="col-md-4 mb-3">
-                <label for="rating" class="form-label">Rating (1–5)</label>
+                <label for="rating" class="form-label">Rating (1â€“5)</label>
                 <select class="form-select" id="rating" name="rating">
                     <?php for ($r = 5; $r >= 1; $r--): ?>
-                        <option value="<?= $r ?>"<?= (int) $rating === $r ? ' selected' : '' ?>><?= $r ?> ★</option>
+                        <option value="<?= $r ?>"<?= (int) $rating === $r ? ' selected' : '' ?>><?= $r ?> â˜…</option>
                     <?php endfor; ?>
                 </select>
             </div>

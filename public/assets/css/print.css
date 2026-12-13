@@ -1,0 +1,197 @@
+/* ==========================================================================
+   SIM HRM — Gaya cetak bersama untuk halaman laporan (A4)
+   Dipakai oleh resources/views/laporan/cetak_*.php
+   ========================================================================== */
+
+@page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+}
+
+/* ---------- Layar (pratinjau) ---------- */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background-color: #e9edf2;
+    margin: 0;
+    padding: 24px 16px;
+    color: #0f172a;
+}
+.print-doc {
+    max-width: 210mm;
+    margin: 0 auto;
+    background: #fff;
+    padding: 12mm 14mm;
+    box-shadow: 0 2px 14px rgba(15, 23, 42, .12);
+    box-sizing: border-box;
+}
+
+/* ---------- Kop surat ---------- */
+.kop { width: 100%; border-collapse: collapse; }
+.kop td { border: none; padding: 0; vertical-align: top; }
+.kop-left { width: 72%; }
+.kop-right { width: 28%; text-align: right; font-size: 9.5pt; color: #334155; }
+.kop-logo {
+    float: left;
+    height: 15mm;
+    width: 15mm;
+    object-fit: cover;
+    border-radius: 2mm;
+    margin: 0 4mm 2mm 0;
+}
+.kop-company { font-size: 16pt; font-weight: 700; letter-spacing: .4px; color: #0f172a; }
+.kop-sub { font-size: 9pt; text-transform: uppercase; letter-spacing: 1.6px; color: #64748b; margin-top: .5mm; }
+.kop-addr { font-size: 8.5pt; color: #475569; margin-top: 2mm; line-height: 1.55; clear: both; }
+.kop-report { font-size: 11.5pt; font-weight: 700; text-transform: uppercase; color: #0f172a; }
+.kop-meta { font-size: 9pt; color: #475569; margin-top: 1.5mm; line-height: 1.5; }
+.kop-rule {
+    border-top: 3px double #0f172a;
+    margin-top: 5mm;
+    height: 1mm;
+}
+
+/* ---------- Judul & meta laporan ---------- */
+.print-title {
+    text-align: center;
+    font-size: 13pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    margin: 6mm 0 1.5mm;
+    color: #0f172a;
+}
+.print-periode {
+    text-align: center;
+    font-size: 9.5pt;
+    color: #475569;
+    margin-bottom: 5mm;
+}
+section h2 {
+    font-size: 10.5pt;
+    font-weight: 700;
+    margin: 6mm 0 2.5mm;
+    color: #0f172a;
+}
+
+/* ---------- Tabel data ---------- */
+table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin-top: 2mm;
+}
+table.data th,
+table.data td {
+    border: 1px solid #cbd5e1;
+    padding: 1.6mm 2mm;
+    vertical-align: top;
+}
+table.data thead th {
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+}
+table.data td.num,
+table.data th.num { text-align: right; white-space: nowrap; }
+table.data td.ctr,
+table.data th.ctr { text-align: center; }
+table.data tfoot td {
+    font-weight: 700;
+    background: #f8fafc;
+}
+
+/* ---------- Grafik ---------- */
+.grafik-container {
+    width: 100%;
+    max-width: 160mm;
+    margin: 6mm auto;
+    position: relative;
+}
+.grafik-container canvas { max-width: 100% !important; height: auto !important; }
+
+/* ---------- Blok tanda tangan ---------- */
+.ttd {
+    margin: 12mm 0 0 auto;
+    width: 65mm;
+    text-align: center;
+    font-size: 10pt;
+    line-height: 1.6;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.ttd .ttd-space { height: 16mm; }
+.ttd .ttd-line {
+    border-top: 1px solid #0f172a;
+    padding-top: 1.2mm;
+    margin-top: 1mm;
+}
+
+/* ---------- Tombol aksi layar ---------- */
+.btn-cetak {
+    display: block;
+    margin: 8mm auto 4mm;
+    background: #f59e0b;
+    color: #fff;
+    border: none;
+    padding: 10px 26px;
+    border-radius: 6px;
+    font-size: 10.5pt;
+    font-weight: 600;
+    cursor: pointer;
+}
+.kembali {
+    display: block;
+    text-align: center;
+    font-size: 10pt;
+    color: #334155;
+    margin-bottom: 8mm;
+}
+.form-filter { margin: 4mm 0 5mm; font-size: 10pt; }
+.form-filter select, .form-filter button {
+    padding: 5px 10px;
+    margin: 0 4px;
+    font-size: 10pt;
+}
+
+/* ==========================================================================
+   Aturan cetak
+   ========================================================================== */
+@media print {
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .no-print,
+    #btn-cetak,
+    .btn-cetak,
+    .kembali,
+    form,
+    button { display: none !important; }
+
+    html, body {
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    .print-doc {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        background: #fff;
+    }
+
+    /* Pemisahan halaman: header tabel berulang, baris tidak terpotong */
+    table { page-break-inside: auto; }
+    thead { display: table-header-group; }
+    tr, td, th { break-inside: avoid; page-break-inside: avoid; }
+    .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+
+    /* Grafik muat dalam lebar kertas */
+    canvas { max-width: 100% !important; height: auto !important; }
+    .grafik-container { max-width: 100%; }
+
+    a { color: #000; text-decoration: none; }
+    section { page-break-inside: auto; }
+}

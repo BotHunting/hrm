@@ -21,11 +21,11 @@ $nextUrl = !empty($next) ? url('portfolio/details/' . urlencode($next['slug'])) 
         <div class="container">
             <div class="d-flex justify-content-between align-items-center">
                 <h2><?= e($item['judul']) ?></h2>
-                <ol>
+                <nav aria-label="breadcrumb"><ol class="breadcrumb">
                     <li><a href="<?= url('/') ?>">Home</a></li>
                     <li><a href="<?= url('portfolio') ?>">Portofolio</a></li>
-                    <li><?= e($item['kategori']) ?></li>
-                </ol>
+                    <li aria-current="page"><?= e($item['kategori']) ?></li>
+                </ol></nav>
             </div>
         </div>
     </section>

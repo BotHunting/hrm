@@ -2,7 +2,7 @@
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <h2><?= e($title) ?></h2>
-            <ol><li><a href="<?= url('dashboard') ?>">Home</a></li><li><a href="<?= url('kelola-galery') ?>">Kelola Galery</a></li><li><?= e($title) ?></li></ol>
+            <nav aria-label="breadcrumb"><ol class="breadcrumb"><li><a href="<?= url('dashboard') ?>">Home</a></li><li><a href="<?= url('kelola-galery') ?>">Kelola Galery</a></li><li aria-current="page"><?= e($title) ?></li></ol></nav>
         </div>
     </div>
 </section>
