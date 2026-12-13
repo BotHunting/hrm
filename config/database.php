@@ -7,6 +7,12 @@ $env = static function (string $key, string $default = ''): string {
     return ($v === false || $v === '') ? $default : $v;
 };
 
+// Di production, kredensial DB wajib via environment variable.
+if (getenv('APP_ENV') === 'production'
+    && ($env('DB_USER', '') === '' || $env('DB_PASS', '') === '')) {
+    throw new \RuntimeException('APP_ENV=production mewajibkan DB_USER dan DB_PASS di-set via environment variable.');
+}
+
 return [
     'driver'   => 'mysql',
     'host'     => $env('DB_HOST', 'localhost'),

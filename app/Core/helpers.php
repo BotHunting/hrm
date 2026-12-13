@@ -99,6 +99,20 @@ if (!function_exists('render_error')) {
     }
 }
 
+if (!function_exists('is_valid_image')) {
+    /**
+     * Verifikasi file upload benar-benar gambar (bukan PHP/script ber-ekstensi palsu).
+     * Cek magic bytes via getimagesize() pada tmp file.
+     */
+    function is_valid_image(string $tmpPath): bool
+    {
+        if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
+            return false;
+        }
+        return @getimagesize($tmpPath) !== false;
+    }
+}
+
 if (!function_exists('nav_tabs')) {
     /** Daftar menu yang boleh diakses jabatan session saat ini. */
     function nav_tabs(): array

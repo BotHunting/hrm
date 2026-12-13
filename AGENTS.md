@@ -2,44 +2,59 @@
 
 ## Gambaran Proyek
 
-SIM HRM (Sistem Informasi Manajemen Human Resource) — aplikasi web PHP untuk CV. Saksana Antakara. Database MySQL/MariaDB (`sim_hrm`).
+SIM HRM (Sistem Informasi Manajemen Human Resource) — aplikasi web PHP native (tanpa framework, tanpa dependency Composer) untuk CV. Saksana Antakara. Database MySQL/MariaDB (`sim_hrm`).
 
 ## Stack & Environment
 
-- PHP native + PDO (tanpa framework, tanpa dependency Composer — `composer.json` hanya PSR-4 autoload `App\`).
-- Arsitektur MVC gaya Laravel: Front Controller `public/index.php` + Router custom + Middleware + Model + View.
-- Bootstrap 5 + vanilla JS + Chart.js di sisi klien.
-- Tidak ada build step. Web root = `public/` (atau root project yang diteruskan via `.htaccess` root).
-- Kredensial DB via env `DB_HOST/DB_NAME/DB_USER/DB_PASS` — JANGAN commit kredensial produksi.
+- PHP 8.3+ + PDO (MySQLi tidak dipakai), Bootstrap 5 + vanilla JS di sisi klien.
+- Arsitektur **MVC gaya Laravel**: Front Controller `public/index.php` → `Router` → `Controller` → `Model` (PDO) → `View`.
+- Tidak ada build step. Autoload PSR-4 `App\` via Composer bila `vendor/` ada, fallback autoloader native.
+- Jalankan lokal: arahkan docroot ke `public/` (disarankan) atau biarkan `.htaccess` root yang meneruskan request; untuk dev subfolder, akses via `http://localhost/hrm/`.
+- Skema database: `docs/sim_hrm.sql`; migrasi modul CMS di `docs/migrations/*.sql`.
+- Kredensial DB via env `DB_HOST/DB_NAME/DB_USER/DB_PASS` (+ `APP_ENV`, `APP_DEBUG`, `APP_URL`). Jangan commit kredensial produksi — `APP_ENV=production` mewajibkan `DB_USER`/`DB_PASS` via env.
 
 ## Struktur
 
-- `public/index.php` — Front Controller (autoload fallback PSR-4 bila `vendor/` tidak ada).
-- `public/.htaccess` — rewrite ke index.php + security headers.
-- `.htaccess` (root) — redirect 301 URL lama `.php` → route baru + teruskan request ke `public/`.
-- `config/app.php`, `config/database.php` — konfigurasi.
-- `app/Core/` — `Router`, `Controller` (view/json/redirect), `Database` (PDO singleton), `helpers.php` (`e()`, `url()`, `redirect()`, `csrf_*`, `nav_tabs()`).
-- `app/Http/Middleware/` — `AuthMiddleware`, `RoleMiddleware` (nama middleware di routes: `'auth'`, `'role:admin,ceo'`).
-- `app/Http/Controllers/` — per modul: Auth, Dashboard, Profil, Pengguna, Karyawan, Jabatan, Absensi, Kinerja, Pelatihan, Gaji, Laporan, Page, Contact.
-- `app/Models/` — Karyawan, Pengguna, Salary, Absensi, Kinerja, Pelatihan, PesertaPelatihan, Gaji.
-- `resources/views/` — `layouts/app.php` + `layouts/menu.php`, subfolder per modul (nama file Indonesia: tambah/edit/hapus/create), halaman cetak standalone (layout `null`).
-- `routes/web.php` — seluruh route GET/POST + `/api/*` JSON.
-- `public/assets/` — aset statis (foto profil di `assets/img/pp/{id}.{ext}`).
-- Skema database: `docs/sim_hrm.sql` (phpMyAdmin dump) — referensi saja, jangan diubah tanpa update file ini.
+```
+public/                  # Web root: index.php (front controller), .htaccess, assets/
+app/
+  Core/                  # Router, Controller (base), Database (PDO singleton), helpers.php, ErrorHandler
+  Http/Controllers/      # Logika per modul (Page, Auth, Karyawan, Absensi, Kinerja,
+                         #  Pelatihan, Gaji, Laporan, Pengguna, Profil, Dashboard,
+                         #  Blog, Galery, Testimoni, Jabatan, Contact)
+  Http/Middleware/       # AuthMiddleware, RoleMiddleware
+  Models/                # Model PDO per tabel (Karyawan, Pengguna, Blog, Galery, ...)
+config/                  # app.php, database.php
+resources/views/
+  layouts/               # app.php (publik), dashboard.php (sidebar internal), menu.php
+  pages/                 # view halaman publik (home, blog, portfolio, ...)
+  errors/error.php       # halaman error 13 kode HTTP (standalone, tanpa CDN)
+  <modul>/               # view per modul internal (karyawan/, blog/, galery/, ...)
+routes/web.php           # Seluruh route GET/POST + /api/*
+docs/                    # ARSITEKTUR.md, AUDIT.md, sim_hrm.sql, migrations/
+```
+
+## Alur Request
+
+`.htaccess` root → `public/index.php` → deteksi `base_path` → set session flags → `session_start()` → `routes/web.php` → `Router::dispatch()` → middleware (`auth`, `role:`) → Controller → Model → `view()` dengan layout.
+
+- Layout dipilih via properti `protected ?string $layout` di controller: `'layouts/dashboard'` untuk internal, `'layouts/app'` untuk publik, `null` untuk halaman tanpa layout (login, cetak, modal iframe).
+- Error ditangani terpusat: `render_error($code)` → `errors/error.php` (HTML) atau JSON untuk `/api` & request `Accept: application/json`.
 
 ## Aturan Penting
 
-1. **Semua query via `App\Core\Database::query()` / model dengan prepared statements** — PDO saja, dilarang mysqli & interpolasi SQL.
-2. Output HTML wajib `e()` — dilarang echo data mentah.
-3. Semua form POST wajib `csrf_field()`; verifikasi via `csrf_verify()`.
-4. Otorisasi server-side via middleware route (`role:admin,ceo`), bukan hanya sembunyikan menu.
-5. Password `password_hash()`/`password_verify()` — jangan plaintext.
-6. Role: `karyawan`, `admin`, `ceo`. Self-service absensi/profil untuk semua role.
-7. Komentar & UI Bahasa Indonesia; pertahankan pola route tanpa ekstensi.
-8. Endpoint AJAX lama (`get_*.php`, `fetch_*.php`, `load_*.php`) sudah dihapus — gunakan route `/api/*`.
+1. **Semua query SQL wajib PDO prepared statements** (`Database::query($sql, $params)`) — jangan pernah interpolasi input ke SQL.
+2. **Output HTML wajib `e()`** untuk data dari DB/user; konten blog dirender `nl2br(e())`.
+3. **CSRF**: semua form POST memakai `csrf_field()`; verifikasi via `csrf_verify()` (gagal → render 419).
+4. **Otorisasi server-side**: rute internal & `/api/*` wajib middleware `auth` (+ `role:admin,ceo` dsb.) — jangan hanya menyembunyikan menu.
+5. **Password**: `password_hash()`/`password_verify()` — jangan pernah simpan plaintext.
+6. **Login**: rate limiting bawaan (5 gagal → lockout 5 menit per username+IP) — pertahankan saat mengubah `AuthController::login`.
+7. **Upload gambar**: validasi ekstensi + ukuran + `is_valid_image()` (magic bytes); simpan di `public/assets/img/<modul>/` dengan nama acak atau `{id}.{ext}`.
+8. **Role**: `admin`, `ceo`, `karyawan` — cek `$_SESSION['jabatan']`; menu sidebar/publik dibangun dari `nav_tabs()` (`layouts/menu.php`).
+9. Komentar & UI dalam Bahasa Indonesia; pertahankan gaya penamaan yang ada.
+10. PHP CLI tidak selalu tersedia — verifikasi manual via browser; selalu `declare(strict_types=1);` di file PHP baru.
 
 ## Verifikasi
 
-- Tidak ada test suite & tidak ada PHP CLI di mesin dev — verifikasi manual di browser: login sebagai `admin`/`ceo`/`karyawan` (seed di `docs/sim_hrm.sql`), uji tiap modul + cetak laporan.
-- Uji redirect 301 URL lama `.php` → route baru.
-- Perubahan skema → update `docs/sim_hrm.sql`.
+- Tidak ada test suite. Verifikasi manual: cek syntax PHP bila CLI tersedia (`php -l`), lalu uji alur di browser dengan akun `admin`/`ceo`/`karyawan` (lihat `sim_hrm.sql` untuk data seed).
+- Perubahan skema → tambah file di `docs/migrations/` DAN append ke `docs/sim_hrm.sql`.

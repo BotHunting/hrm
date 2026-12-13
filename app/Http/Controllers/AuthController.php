@@ -21,6 +21,10 @@ class AuthController extends Controller
         unset($_SESSION['login_error']);
     }
 
+    /** Maks percobaan login gagal sebelum lockout sementara. */
+    private const MAX_ATTEMPTS = 5;
+    private const LOCKOUT_SECONDS = 300; // 5 menit
+
     public function login(): void
     {
         if (!csrf_verify()) {
@@ -31,9 +35,25 @@ class AuthController extends Controller
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
 
+        // Rate limiting: kunci login sementara setelah terlalu banyak gagal (per username + IP).
+        $attemptKey = 'login_attempts_' . hash('sha256', strtolower($username) . '|' . ($_SERVER['REMOTE_ADDR'] ?? ''));
+        $attempts = (int) ($_SESSION[$attemptKey] ?? 0);
+        $lockUntil = (int) ($_SESSION[$attemptKey . '_until'] ?? 0);
+        if ($attempts >= self::MAX_ATTEMPTS && time() < $lockUntil) {
+            $wait = (int) ceil(($lockUntil - time()) / 60);
+            $_SESSION['login_error'] = "Terlalu banyak percobaan login gagal. Coba lagi dalam {$wait} menit.";
+            $this->redirect('/login');
+        }
+        if ($attempts >= self::MAX_ATTEMPTS && time() >= $lockUntil) {
+            // Lockout habis — reset counter
+            unset($_SESSION[$attemptKey], $_SESSION[$attemptKey . '_until']);
+            $attempts = 0;
+        }
+
         $user = $username !== '' ? Pengguna::findByUsername($username) : null;
 
         if ($user && password_verify($password, $user['password'])) {
+            unset($_SESSION[$attemptKey], $_SESSION[$attemptKey . '_until']);
             session_regenerate_id(true);
             $_SESSION['logged_in']    = true;
             $_SESSION['id_pengguna']  = $user['id_karyawan'];
@@ -47,9 +67,17 @@ class AuthController extends Controller
             });
         }
 
-        $_SESSION['login_error'] = $user
-            ? 'Password yang Anda masukkan salah.'
-            : 'Username tidak ditemukan.';
+        // Catat percobaan gagal; picu lockout setelah MAX_ATTEMPTS.
+        $attempts++;
+        $_SESSION[$attemptKey] = $attempts;
+        if ($attempts >= self::MAX_ATTEMPTS) {
+            $_SESSION[$attemptKey . '_until'] = time() + self::LOCKOUT_SECONDS;
+            $_SESSION['login_error'] = 'Terlalu banyak percobaan login gagal. Akun dikunci sementara 5 menit.';
+        } else {
+            $_SESSION['login_error'] = $user
+                ? 'Password yang Anda masukkan salah.'
+                : 'Username tidak ditemukan.';
+        }
         $this->redirect('/login');
     }
 

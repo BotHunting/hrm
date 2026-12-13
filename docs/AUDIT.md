@@ -8,28 +8,24 @@ Audit terhadap kode saat ini (arsitektur MVC, `public/index.php` front controlle
 |---|---|
 | Critical | 0 |
 | High | 0 |
-| Medium | 4 |
+| Medium | 0 *(4 temuan sudah diperbaiki — lihat status di bawah)* |
 | Low | 5 |
 
 ## Temuan
 
-### Medium
+### Medium — Status: ✅ Diperbaiki
 
-**M1 — Tidak ada rate limiting pada login**
-`AuthController::login` menerima percobaan password tanpa batas → brute force dimungkinkan.
-*Rekomendasi:* throttle per-IP/username (mis. maks 5 gagal → blokir 5 menit, simpan di `$_SESSION` atau file cache).
+**M1 — Tidak ada rate limiting pada login** → ✅ Fixed
+`AuthController::login` kini membatasi 5 percobaan gagal per username+IP, lockout 5 menit (counter di `$_SESSION`).
 
-**M2 — Upload gambar belum validasi MIME/isi file**
-`BlogController`, `GaleryController`, `TestimoniController`, `KaryawanController` memvalidasi ekstensi + ukuran, tetapi tidak memverifikasi file benar-benar gambar (`getimagesize()` / `finfo`). File PHP bernama `.jpg` secara teori bisa lolos ke folder publik.
-*Rekomendasi:* tambah `getimagesize($file['tmp_name']) !== false` sebelum `move_uploaded_file`.
+**M2 — Upload gambar belum validasi MIME/isi file** → ✅ Fixed
+Helper `is_valid_image()` di `app/Core/helpers.php` memverifikasi magic bytes via `getimagesize()` + `is_uploaded_file()`. Dipasang di `BlogController`, `GaleryController`, `TestimoniController`, dan `KaryawanController::handleFoto()`.
 
-**M3 — Session cookie flags tidak diset eksplisit**
-`session_start()` di `public/index.php` memakai default php.ini; `session.cookie_httponly`, `session.cookie_secure`, `session.use_strict_mode` tidak diatur di kode → pada server dengan php.ini longgar, cookie sesi bisa kurang aman.
-*Rekomendasi:* set `session.cookie_httponly=1`, `session.use_strict_mode=1`, dan `session.cookie_secure=1` (bila HTTPS) sebelum `session_start()`.
+**M3 — Session cookie flags tidak diset eksplisit** → ✅ Fixed
+`public/index.php` kini mengatur `session.use_strict_mode`, `use_only_cookies`, `cookie_httponly=1`, `cookie_samesite=Lax`, dan `cookie_secure=1` otomatis bila HTTPS, sebelum `session_start()`.
 
-**M4 — Kredensial DB fallback `root`/kosong**
-`config/database.php` fallback ke `DB_USER=root`, `DB_PASS=''` bila env tidak diset → di server produksi yang lupa set env, aplikasi mencoba login root tanpa password.
-*Rekomendasi:* wajibkan env di production — lempar error informatif bila `DB_USER`/`DB_PASS` kosong dan `APP_ENV=production`.
+**M4 — Kredensial DB fallback `root`/kosong** → ✅ Fixed
+`config/database.php` melempar `RuntimeException` bila `APP_ENV=production` dan `DB_USER`/`DB_PASS` kosong — fallback `root`/kosong hanya berlaku untuk environment lokal.
 
 ### Low
 

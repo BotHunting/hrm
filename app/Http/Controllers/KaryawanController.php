@@ -167,6 +167,9 @@ class KaryawanController extends Controller
         if ($file['size'] > self::MAX_UPLOAD) {
             return 'Ukuran file melebihi batas maksimal (1 MB).';
         }
+        if (!is_valid_image($file['tmp_name'])) {
+            return 'File bukan gambar yang valid.';
+        }
         $dir = dirname(__DIR__, 3) . '/public/' . self::UPLOAD_DIR;
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);

@@ -42,6 +42,16 @@ $basePath = ($basePath === '.' || $basePath === '/' || $basePath === '\\') ? '' 
 $GLOBALS['base_path'] = $basePath;
 $GLOBALS['app_debug'] = !empty($appConfig['debug']);
 
+// --- Pengaturan sesi yang aman (sebelum session_start) ---
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+ini_set('session.use_strict_mode', '1');
+ini_set('session.use_only_cookies', '1');
+ini_set('session.cookie_httponly', '1');
+ini_set('session.cookie_samesite', 'Lax');
+if ($isHttps) {
+    ini_set('session.cookie_secure', '1');
+}
 session_start();
 
 require_once $root . '/app/Core/helpers.php';

@@ -193,6 +193,9 @@ class GaleryController extends Controller
         if (!in_array($ext, self::ALLOWED_EXT, true)) {
             return 'ERR:Format gambar harus jpg, jpeg, png, atau webp.';
         }
+        if (!is_valid_image($file['tmp_name'])) {
+            return 'ERR:File bukan gambar yang valid.';
+        }
         $dir = dirname(__DIR__, 3) . '/public/' . self::UPLOAD_DIR;
         if (!is_dir($dir) && !mkdir($dir, 0755, true)) {
             return 'ERR:Tidak dapat membuat folder upload.';
