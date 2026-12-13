@@ -8,8 +8,8 @@ Audit terhadap kode saat ini (arsitektur MVC, `public/index.php` front controlle
 |---|---|
 | Critical | 0 |
 | High | 0 |
-| Medium | 0 *(4 temuan sudah diperbaiki — lihat status di bawah)* |
-| Low | 5 |
+| Medium | 0 *(4 temuan sudah diperbaiki)* |
+| Low | 0 *(5 temuan sudah ditangani/by-design)* |
 
 ## Temuan
 
@@ -27,23 +27,22 @@ Helper `is_valid_image()` di `app/Core/helpers.php` memverifikasi magic bytes vi
 **M4 — Kredensial DB fallback `root`/kosong** → ✅ Fixed
 `config/database.php` melempar `RuntimeException` bila `APP_ENV=production` dan `DB_USER`/`DB_PASS` kosong — fallback `root`/kosong hanya berlaku untuk environment lokal.
 
-### Low
+### Low — Status: ✅ Ditangani
 
-**L1 — Tidak ada kebijakan password**
-`PenggunaController::store/update` menerima password apa pun (termasuk pendek/lemah).
-*Rekomendasi:* minimal 8 karakter.
+**L1 — Tidak ada kebijakan password** → ✅ Fixed
+`PenggunaController::store/update` menolak password < 8 karakter; input form diberi `minlength="8"`.
 
-**L2 — Tidak ada test suite**
-Verifikasi masih manual (`php -l` + uji browser).
+**L2 — Tidak ada test suite** → ✅ Fixed (sebagian)
+`tests/smoke.php` — smoke test untuk fungsi murni tanpa DB (`e()`, `url()`, `asset()`, `request_path()`, `Blog::slugify()`, `ErrorHandler::meta()`); jalankan `php tests/smoke.php`. Test suite berbasis DB masih manual.
 
-**L3 — Duplikasi tabel operasional vs `_laporan`**
-`absensi`/`absensi_laporan`, `gaji`/`gaji_laporan`, `kinerja`/`kinerja_laporan` tetap ada (desain lama, bukan bug) — integritas tidak dijaga constraint.
+**L3 — Duplikasi tabel operasional vs `_laporan`** → ✅ By design
+Tabel `*_laporan` adalah **snapshot historis** yang disengaja: data operasional dapat berubah/dihapus, sedangkan laporan harus tetap merekam kondisi saat itu. Bukan duplikasi bug — didokumentasikan di `ARSITEKTUR.md`.
 
-**L4 — Pagination blog di memori**
-`PageController::blog` fetch semua baris lalu `array_slice` — aman untuk skala kecil, akan lambat bila artikel ribuan.
-*Rekomendasi:* `LIMIT/OFFSET` di query bila data membesar.
+**L4 — Pagination blog di memori** → ✅ Fixed
+`Blog::searchAndFilter()` kini menerima `$limit`/`$offset` (di-clamp int, aman untuk SQL); `Blog::countFiltered()` menghitung total via `COUNT(*)`; `PageController::blog` memakai `LIMIT/OFFSET` langsung di database.
 
-**L5 — `RoleMiddleware` menganggap `null` jabatan sebagai gagal** — sudah benar, tetapi role tak dikenal mendapat 403 generik; bisa ditambah logging.
+**L5 — `RoleMiddleware` 403 generik tanpa logging** → ✅ Fixed
+Penolakan 403 kini dicatat via `error_log()` dengan method, path, role yang dibutuhkan, jabatan, dan username — memudahkan audit akses.
 
 ## Yang Sudah Baik (hasil audit positif)
 

@@ -25,12 +25,14 @@ class PageController extends Controller
         $q = trim((string) ($_GET['q'] ?? ''));
         $kategori = trim((string) ($_GET['kategori'] ?? ''));
         $tag = trim((string) ($_GET['tag'] ?? ''));
+        $kw = $q !== '' ? $q : null;
+        $kat = $kategori !== '' ? $kategori : null;
+        $tg = $tag !== '' ? $tag : null;
 
-        $semua = Blog::searchAndFilter($q !== '' ? $q : null, $kategori !== '' ? $kategori : null, $tag !== '' ? $tag : null);
-        $total = count($semua);
+        $total = Blog::countFiltered($kw, $kat, $tg);
         $pages = max(1, (int) ceil($total / Blog::PER_PAGE));
         $page = max(1, min($pages, (int) ($_GET['page'] ?? 1)));
-        $posts = array_slice($semua, ($page - 1) * Blog::PER_PAGE, Blog::PER_PAGE);
+        $posts = Blog::searchAndFilter($kw, $kat, $tg, Blog::PER_PAGE, ($page - 1) * Blog::PER_PAGE);
 
         $this->view('pages/blog', [
             'title' => 'Blog', 'active' => '',

@@ -51,6 +51,16 @@ class PenggunaController extends Controller
             return;
         }
 
+        if (strlen($password) < 8) {
+            $this->view('pengguna/create', [
+                'title' => 'Tambah Pengguna',
+                'active' => 'pengguna',
+                'karyawan' => Karyawan::all(),
+                'pesan' => 'Password minimal 8 karakter.',
+            ]);
+            return;
+        }
+
         if (Pengguna::findByIdKaryawan($idKaryawan)) {
             $this->view('pengguna/create', [
                 'title' => 'Tambah Pengguna',
@@ -97,6 +107,16 @@ class PenggunaController extends Controller
                 'active' => 'pengguna',
                 'pengguna' => $pengguna,
                 'pesan' => 'Password wajib diisi.',
+            ]);
+            return;
+        }
+
+        if (strlen($password) < 8) {
+            $this->view('pengguna/edit', [
+                'title' => 'Edit Pengguna',
+                'active' => 'pengguna',
+                'pengguna' => $pengguna,
+                'pesan' => 'Password minimal 8 karakter.',
             ]);
             return;
         }

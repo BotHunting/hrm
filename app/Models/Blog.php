@@ -27,12 +27,9 @@ class Blog
         return self::$tableExists;
     }
 
-    /** Semua artikel published dengan filter opsional. */
-    public static function searchAndFilter(?string $keyword = null, ?string $kategori = null, ?string $tag = null): array
+    /** Bangun klausa WHERE + params untuk filter published. */
+    private static function filterQuery(?string $keyword, ?string $kategori, ?string $tag, string $select = '*'): array
     {
-        if (!self::ready()) {
-            return [];
-        }
         $where = ["status = 'published'"];
         $params = [];
 
@@ -50,7 +47,36 @@ class Blog
             $params[] = $tag;
         }
 
-        $sql = 'SELECT * FROM blog WHERE ' . implode(' AND ', $where) . ' ORDER BY created_at DESC';
+        return ['SELECT ' . $select . ' FROM blog WHERE ' . implode(' AND ', $where), $params];
+    }
+
+    /** Jumlah artikel published yang cocok dengan filter. */
+    public static function countFiltered(?string $keyword = null, ?string $kategori = null, ?string $tag = null): int
+    {
+        if (!self::ready()) {
+            return 0;
+        }
+        [$sql, $params] = self::filterQuery($keyword, $kategori, $tag, 'COUNT(*)');
+        return (int) Database::query($sql, $params)->fetchColumn();
+    }
+
+    /**
+     * Artikel published dengan filter opsional.
+     * $limit/$offset di-clamp ke integer agar aman disisipkan ke SQL.
+     */
+    public static function searchAndFilter(?string $keyword = null, ?string $kategori = null, ?string $tag = null, ?int $limit = null, ?int $offset = null): array
+    {
+        if (!self::ready()) {
+            return [];
+        }
+        [$sql, $params] = self::filterQuery($keyword, $kategori, $tag);
+        $sql .= ' ORDER BY created_at DESC';
+        if ($limit !== null) {
+            $sql .= ' LIMIT ' . max(0, $limit);
+            if ($offset !== null) {
+                $sql .= ' OFFSET ' . max(0, $offset);
+            }
+        }
         return Database::query($sql, $params)->fetchAll();
     }
 

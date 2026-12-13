@@ -56,5 +56,6 @@ docs/                    # ARSITEKTUR.md, AUDIT.md, sim_hrm.sql, migrations/
 
 ## Verifikasi
 
-- Tidak ada test suite. Verifikasi manual: cek syntax PHP bila CLI tersedia (`php -l`), lalu uji alur di browser dengan akun `admin`/`ceo`/`karyawan` (lihat `sim_hrm.sql` untuk data seed).
+- Smoke test tanpa DB: `php tests/smoke.php` (fungsi murni: `e()`, `url()`, `slugify`, `ErrorHandler::meta`).
+- Tidak ada test suite DB — verifikasi manual: cek syntax PHP bila CLI tersedia (`php -l`), lalu uji alur di browser dengan akun `admin`/`ceo`/`karyawan` (lihat `sim_hrm.sql` untuk data seed).
 - Perubahan skema → tambah file di `docs/migrations/` DAN append ke `docs/sim_hrm.sql`.

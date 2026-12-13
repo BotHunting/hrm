@@ -16,7 +16,7 @@
         </div>
         <div class="col-md-6">
             <label for="password" class="form-label">Password:</label>
-            <input type="password" id="password" name="password" class="form-control" required autocomplete="new-password">
+            <input type="password" id="password" name="password" class="form-control" required minlength="8" autocomplete="new-password">
         </div>
         <div class="col-md-6">
             <label for="jabatan" class="form-label">Jabatan:</label>

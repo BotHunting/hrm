@@ -98,10 +98,10 @@ Semua model publik punya guard `ready()` — halaman tetap tampil empty-state bi
 |---|---|
 | `karyawan` | Data diri + jabatan, gaji_harian, foto (nama file `{id_karyawan}.{ext}` di `public/assets/img/pp/`) |
 | `pengguna` | Akun login (PK `id_karyawan`), password hash, jabatan |
-| `absensi`, `absensi_laporan` | Log absensi + snapshot laporan |
-| `kinerja`, `kinerja_laporan` | Penilaian + snapshot laporan |
+| `absensi`, `absensi_laporan` | Log absensi + snapshot laporan (by design) |
+| `kinerja`, `kinerja_laporan` | Penilaian + snapshot laporan (by design) |
 | `pelatihan`, `peserta_pelatihan` | Program + peserta + nilai + honor |
-| `gaji`, `gaji_laporan` | Payroll per bulan/tahun |
+| `gaji`, `gaji_laporan` | Payroll per bulan/tahun + snapshot laporan (by design) |
 | `salary` | Upah & gaji harian per jabatan |
 | `blog`, `galery`, `testimonials` | Konten halaman publik (migrasi di `docs/migrations/`) |
 
