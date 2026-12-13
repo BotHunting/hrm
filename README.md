@@ -1,38 +1,103 @@
-=============================================================================================
-Website Ini Di Dikembangkan Bot Hunting Company Limited
-=============================================================================================
+# SIM HRM — CV. Saksana Antakara
 
-Author		: Bot Hunting
-TikTok		: @bot.hunting
-Web/Blog	: https://github.com/BotHunting
+Sistem Informasi Manajemen Human Resource (HRM) berbasis web untuk internal perusahaan. Dibangun dengan PHP native berarsitektur **MVC gaya Laravel** (Front Controller + Router + Middleware + Model PDO + View) tanpa framework dan tanpa dependency eksternal.
 
-==============================================================================================
->>> Download Aplikasi Kebutuhanmu 'https://github.com/BotHunting'<<<
-==============================================================================================
+- **Author:** Bot Hunting
+- **TikTok:** [@bot.hunting](https://www.tiktok.com/@bot.hunting)
+- **Web/Blog:** [github.com/BotHunting](https://github.com/BotHunting)
 
-Website SIM Human Resource Management
+---
 
-To connect to your database use these details; sim.hrm@mailnesia.com
-Your account number is: 1285979
-Host: sql12.freesqldatabase.com
-Database name: sql12773598
-Database user: sql12773598
-Database password: IXRNLTKKCt
-Port number: 3306
+## Fitur
 
+- Autentikasi session-based dengan role `admin`, `ceo`, `karyawan`
+- Manajemen karyawan, pengguna, dan master jabatan/besaran gaji
+- Absensi: self-service masuk/keluar/izin/sakit/bolos + input admin
+- Kinerja: penilaian bulanan (`kinerja` + `kinerja_laporan`)
+- Pelatihan: CRUD, peserta, penilaian/nilai, grafik Chart.js
+- Penggajian: perhitungan otomatis (pajak 2.5%, tunjangan, honor, absensi)
+- Laporan: absensi, gaji, kinerja, pelatihan, kuantitas SDM + halaman cetak
+- API JSON `/api/*` untuk kebutuhan AJAX
+- Redirect 301 untuk seluruh URL lama berekstensi `.php`
 
-Versi 3.0
+## Stack
+
+- PHP + PDO (MySQL/MariaDB, database `sim_hrm`)
+- Bootstrap 5, vanilla JS, Chart.js
+- Tanpa Composer dependency — `composer.json` hanya PSR-4 autoload `App\`
+- Tidak ada build step
+
+## Struktur Proyek
+
+```
+public/                  # Web root (index.php front controller, .htaccess, assets/)
+app/
+  Core/                  # Router, Controller, Database (PDO), helpers
+  Http/Controllers/      # Logika per modul
+  Http/Middleware/       # AuthMiddleware, RoleMiddleware
+  Models/                # Model PDO per tabel
+config/                  # app.php, database.php
+resources/views/         # layouts/ + view per modul
+routes/web.php           # Seluruh route GET/POST + /api/*
+```
+
+## Instalasi & Menjalankan
+
+1. Import skema database: `docs/sim_hrm.sql`
+2. Set kredensial database via environment variable:
+
+   ```
+   DB_HOST=localhost
+   DB_NAME=sim_hrm
+   DB_USER=root
+   DB_PASS=
+   ```
+
+   > Kredensial produksi tidak lagi ditulis di repository — atur via env di server.
+
+3. Web server mengarah ke `public/` (disarankan), atau tetap di root project — `.htaccess` root akan meneruskan request ke `public/` dan me-redirect URL lama `.php`.
+4. Opsional: `composer install` untuk autoload standar (tanpa itu, fallback autoloader native tetap jalan).
+
+## Keamanan
+
+- Semua query memakai PDO prepared statements
+- Output view di-escape dengan `e()` (anti-XSS)
+- CSRF token pada seluruh form POST
+- Otorisasi role ditegakkan di middleware server-side
+- Password disimpan `password_hash()`
+- Endpoint AJAX lama tanpa login telah dihapus/digabung ke `/api/*` yang wajib autentikasi
+
+---
+
+## Riwayat Versi
+
+### Versi 1.3
+- Refactor total ke arsitektur MVC gaya Laravel (Front Controller `public/index.php`, Router custom, Middleware auth/role)
+- Pisahkan logika ke `app/Http/Controllers`, `app/Models` (PDO), `resources/views`, `routes/web.php`
+- Ganti seluruh query mysqli raw menjadi PDO prepared statements (menutup SQL injection)
+- Escape output view dengan helper `e()` (menutup XSS)
+- Tambah CSRF token di semua form POST
+- Pusatkan pengecekan login di `AuthMiddleware`; role check di `RoleMiddleware`
+- Gabung endpoint AJAX (`get_*`, `fetch_*`, `load_*`) ke route `/api/*` yang wajib login — endpoint `get_table.php` (dump tabel) dihapus
+- Password pengguna disimpan hash `password_hash()`
+- Upload foto divalidasi (ekstensi + ukuran) ke `public/assets/img/pp/`
+- URL bersih tanpa ekstensi; URL lama `.php` dialihkan 301 via `.htaccess`
+- Hapus file prosedural lama di root, `functions.php`, `koneksi.php`, `header/footer/navbar.php`, `forms/`, `assets/` root, `script.js`, `requirements.txt`, `start.sh`, file backup `tambah_gaji -hans fix.php`
+- Halaman cetak laporan dibuat standalone dengan grafik Chart.js
+- Update `AGENTS.md`, `docs/ARSITEKTUR.md`, `docs/AUDIT.md`
+
+### Versi 1.2.6
 - Upgrade UI Bootstrap
 - fix bug UI
 - ganti foto
 
-Versi 2.5
+### Versi 1.2.5
 - perapian kode
 - fix bug navbar
 - update css
 - fix bug toggle
 
-Versi 2.4
+### Versi 1.2.4
 - navbar statis
 - penyesuaian toggle
 - fix panggil kinerja
@@ -46,18 +111,18 @@ Versi 2.4
 - tambah foto
 - update tabel sql
 
-Versi 2.3
+### Versi 1.2.3
 - scroll tabel horizon
 - perbaikan tampilan mobile browser
 - fix tabel
 - tambahan toggle
 
-Versi 2.2
+### Versi 1.2.2
 - perbaikan UI cetak
 - fix tombol penambahan data
 - penambahan rule jabatan login
 
-Versi 2.1
+### Versi 1.2.1
 - perbaikan tabel
 - tambahan js tombol
 - perapian UI
@@ -65,11 +130,11 @@ Versi 2.1
 - fix bug login jabatan
 - fix bug tab per jabatan
 
-Versi 2.0
+### Versi 1.2.0
 - tambahan fitur login
 - perbaikan navbar
 - rubah tampilan warna perusahaan
 
-Versi 1.0
+### Versi 1.0
 - penambahan laporan grafik
 - fitur basic

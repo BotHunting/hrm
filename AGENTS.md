@@ -25,7 +25,7 @@ SIM HRM (Sistem Informasi Manajemen Human Resource) — aplikasi web PHP untuk C
 - `resources/views/` — `layouts/app.php` + `layouts/menu.php`, subfolder per modul (nama file Indonesia: tambah/edit/hapus/create), halaman cetak standalone (layout `null`).
 - `routes/web.php` — seluruh route GET/POST + `/api/*` JSON.
 - `public/assets/` — aset statis (foto profil di `assets/img/pp/{id}.{ext}`).
-- Skema database: `sim_hrm.sql` (phpMyAdmin dump) — referensi saja, jangan diubah tanpa update file ini.
+- Skema database: `docs/sim_hrm.sql` (phpMyAdmin dump) — referensi saja, jangan diubah tanpa update file ini.
 
 ## Aturan Penting
 
@@ -40,6 +40,6 @@ SIM HRM (Sistem Informasi Manajemen Human Resource) — aplikasi web PHP untuk C
 
 ## Verifikasi
 
-- Tidak ada test suite & tidak ada PHP CLI di mesin dev — verifikasi manual di browser: login sebagai `admin`/`ceo`/`karyawan` (seed di `sim_hrm.sql`), uji tiap modul + cetak laporan.
+- Tidak ada test suite & tidak ada PHP CLI di mesin dev — verifikasi manual di browser: login sebagai `admin`/`ceo`/`karyawan` (seed di `docs/sim_hrm.sql`), uji tiap modul + cetak laporan.
 - Uji redirect 301 URL lama `.php` → route baru.
-- Perubahan skema → update `sim_hrm.sql`.
+- Perubahan skema → update `docs/sim_hrm.sql`.
