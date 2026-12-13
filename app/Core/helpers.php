@@ -82,8 +82,20 @@ if (!function_exists('csrf_verify')) {
     function csrf_verify(): bool
     {
         $token = $_POST['_csrf'] ?? '';
-        return is_string($token) && !empty($_SESSION['_csrf'])
+        $valid = is_string($token) && !empty($_SESSION['_csrf'])
             && hash_equals($_SESSION['_csrf'], $token);
+        if (!$valid) {
+            \App\Core\ErrorHandler::render(419, 'Token keamanan formulir tidak valid atau sesi telah kedaluwarsa.');
+        }
+        return true;
+    }
+}
+
+if (!function_exists('render_error')) {
+    /** Render halaman error HTTP terpusat (lihat app/Core/ErrorHandler.php). */
+    function render_error(int $code, ?string $message = null, ?\Throwable $e = null): never
+    {
+        \App\Core\ErrorHandler::render($code, $message, $e);
     }
 }
 

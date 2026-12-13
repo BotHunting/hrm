@@ -1,0 +1,260 @@
+/* SIM HRM — Portofolio/Galery modern */
+
+.pf-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.pf-search {
+    position: relative;
+    flex: 1 1 260px;
+    max-width: 380px;
+}
+.pf-search input {
+    width: 100%;
+    padding: 10px 14px 10px 40px;
+    border: 1px solid #d0d5dd;
+    border-radius: 999px;
+    font-size: .9rem;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+}
+.pf-search input:focus {
+    outline: none;
+    border-color: #ffcc00;
+    box-shadow: 0 0 0 3px rgba(255, 204, 0, .25);
+}
+.pf-search i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #98a2b3;
+}
+
+.pf-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.pf-filters button {
+    border: 1px solid #d0d5dd;
+    background: #fff;
+    color: #344054;
+    font-size: .82rem;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s;
+}
+.pf-filters button:hover { border-color: #ffcc00; color: #1e2a38; }
+.pf-filters button.active {
+    background: #1e2a38;
+    border-color: #1e2a38;
+    color: #ffcc00;
+}
+.pf-filters button .count {
+    opacity: .65;
+    font-weight: 400;
+    margin-left: 4px;
+}
+
+.pf-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+}
+
+.pf-card {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(16, 24, 40, .08);
+    transition: transform .2s ease, box-shadow .2s ease;
+    display: flex;
+    flex-direction: column;
+}
+.pf-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(16, 24, 40, .14);
+}
+.pf-card[hidden] { display: none; }
+
+.pf-thumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #f2f4f7;
+    cursor: pointer;
+}
+.pf-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .35s ease;
+}
+.pf-card:hover .pf-thumb img { transform: scale(1.06); }
+
+.pf-thumb .pf-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(16,24,40,.55), transparent 55%);
+    opacity: 0;
+    transition: opacity .25s;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 12px;
+    gap: 8px;
+}
+.pf-card:hover .pf-thumb .pf-overlay { opacity: 1; }
+.pf-thumb .pf-overlay a {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.95);
+    color: #1e2a38;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    text-decoration: none;
+    transition: background .15s, transform .15s;
+}
+.pf-thumb .pf-overlay a:hover { background: #ffcc00; transform: scale(1.1); }
+
+.pf-body { padding: 16px 18px 18px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.pf-cat {
+    align-self: flex-start;
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    background: rgba(255, 204, 0, .18);
+    color: #8a6d00;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+.pf-body h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.35;
+}
+.pf-body h3 a { color: #1d2939; }
+.pf-body h3 a:hover { color: #b8860b; }
+.pf-meta { font-size: .8rem; color: #667085; }
+.pf-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 48px 20px;
+    color: #667085;
+    background: #f9fafb;
+    border: 1px dashed #d0d5dd;
+    border-radius: 14px;
+}
+
+/* ---------- Detail page ---------- */
+.pf-detail-img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #f2f4f7;
+}
+.pf-detail-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 26px;
+}
+.pf-detail-nav a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    color: #344054;
+    text-decoration: none;
+    font-size: .85rem;
+    background: #fff;
+    transition: border-color .15s, background .15s;
+}
+.pf-detail-nav a:hover { border-color: #ffcc00; background: #fffbea; }
+.pf-detail-nav .pf-nav-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; color: #98a2b3; display: block; }
+.pf-detail-nav .pf-nav-title {
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+}
+.pf-detail-nav .pf-nav-next { text-align: right; margin-left: auto; }
+.pf-detail-nav .pf-nav-next .pf-nav-title { margin-left: auto; }
+
+/* ---------- Modal (GLightbox iframe) ---------- */
+.pf-modal {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    color: #1d2939;
+    background: #f6f7f9;
+    min-height: 100vh;
+}
+.pf-modal .wrap { max-width: 860px; margin: 0 auto; padding: 24px 20px 40px; }
+.pf-modal .hero-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #eef0f3;
+    display: block;
+}
+.pf-modal .badge-cat {
+    display: inline-block;
+    background: #1e2a38;
+    color: #ffcc00;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+}
+.pf-modal h1 { font-size: 1.5rem; margin: 6px 0 10px; }
+.pf-modal .meta { color: #667085; font-size: .85rem; margin-bottom: 16px; }
+.pf-modal .desc { line-height: 1.7; color: #344054; white-space: pre-line; }
+.pf-modal .nav { display: flex; gap: 10px; margin-top: 28px; }
+.pf-modal .nav a {
+    flex: 1;
+    text-align: center;
+    padding: 11px;
+    border: 1px solid #d0d5dd;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #344054;
+    font-size: .85rem;
+    font-weight: 600;
+    background: #fff;
+}
+.pf-modal .nav a:hover { border-color: #ffcc00; }
+.pf-modal .nav a.disabled { opacity: .4; pointer-events: none; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+    .pf-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 575.98px) {
+    .pf-grid { grid-template-columns: 1fr; }
+    .pf-toolbar { flex-direction: column; align-items: stretch; }
+    .pf-search { max-width: none; }
+}

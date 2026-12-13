@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: localhost:3306
--- Waktu pembuatan: 16 Apr 2025 pada 13.02
--- Versi server: 8.0.40
--- Versi PHP: 8.3.14
+-- Host: localhost
+-- Waktu pembuatan: 13 Des 2026 pada 12.43
+-- Versi server: 9.4.0
+-- Versi PHP: 8.6.0
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `sim_hrm`
+-- Basis data: `sim_hrm`
 --
 
 -- --------------------------------------------------------
@@ -33,8 +33,8 @@ CREATE TABLE `absensi` (
   `tanggal` date DEFAULT NULL,
   `jam_masuk` time DEFAULT NULL,
   `jam_keluar` time DEFAULT NULL,
-  `keterangan` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `nama` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `keterangan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `nama` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -73,12 +73,12 @@ INSERT INTO `absensi` (`id_absensi`, `id_karyawan`, `tanggal`, `jam_masuk`, `jam
 CREATE TABLE `absensi_laporan` (
   `id` int NOT NULL,
   `id_karyawan` int NOT NULL,
-  `nama` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `nama` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `tanggal` date NOT NULL,
   `jam_masuk` time NOT NULL,
   `jam_keluar` time NOT NULL,
-  `keterangan` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
-  `alasan` varchar(255) COLLATE utf8mb4_general_ci NOT NULL
+  `keterangan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `alasan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -110,6 +110,38 @@ INSERT INTO `absensi_laporan` (`id`, `id_karyawan`, `nama`, `tanggal`, `jam_masu
 -- --------------------------------------------------------
 
 --
+-- Struktur dari tabel `blog`
+--
+
+CREATE TABLE `blog` (
+  `id_blog` int UNSIGNED NOT NULL,
+  `judul` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kategori` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `ringkasan` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `konten` longtext COLLATE utf8mb4_unicode_ci NOT NULL,
+  `gambar` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `penulis` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `tags` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `status` enum('published','draft') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'published',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data untuk tabel `blog`
+--
+
+INSERT INTO `blog` (`id_blog`, `judul`, `slug`, `kategori`, `ringkasan`, `konten`, `gambar`, `penulis`, `tags`, `status`, `created_at`, `updated_at`) VALUES
+(1, 'CV. Saksana Antakara Resmi Beroperasi di Kota Metro', 'cv-saksana-antakara-resmi-beroperasi', 'Berita Perusahaan', 'CV. Saksana Antakara hari ini resmi memulai kegiatan operasional di Jalan Pare 24 Metro Timur, Kota Metro, Provinsi Lampung.', 'CV. Saksana Antakara dengan bangga mengumumkan dimulainya kegiatan operasional di Jalan Pare 24 Metro Timur, Kota Metro, Provinsi Lampung.\n\nPerusahaan yang bergerak di bidang jasa ini dibentuk dengan komitmen untuk menghadirkan layanan profesional, tepat waktu, dan berorientasi pada kepuasan pelanggan.\n\n\"Kami percaya bahwa kepercayaan klien dibangun dari konsistensi dan kualitas kerja. Itulah alasan kami memulai langkah ini dengan tim yang solid dan semangat yang tinggi,\" ujar pihak manajemen.\n\nKe depan, CV. Saksana Antakara akan terus mengembangkan layanan serta memperluas jaringan kerja sama di wilayah Lampung dan sekitarnya.', 'blog-1.jpg', 'Admin HRM', 'Perusahaan, Lampung, Kegiatan', 'published', '2025-01-05 09:00:00', '2026-12-13 19:16:03'),
+(2, 'Layanan Kami: Solusi Jasa Profesional untuk Klien', 'layanan-jasa-profesional-untuk-klien', 'Berita Perusahaan', 'Kenali rangkaian layanan yang ditawarkan CV. Saksana Antakara untuk mendukung kebutuhan proyek dan operasional Anda.', 'CV. Saksana Antakara menyediakan berbagai layanan jasa yang dirancang untuk memenuhi kebutuhan klien dari berbagai sektor.\n\nLayanan kami mencakup konsultasi kebutuhan, pelaksanaan pekerjaan dengan standar mutu yang jelas, serta pendampingan hingga proyek selesai. Setiap tahapan dikerjakan oleh tim berpengalaman dengan pengawasan ketat.\n\nKami juga membuka kemitraan jangka panjang bagi klien yang membutuhkan dukungan berkesinambungan. Hubungi kami melalui halaman Kontak untuk diskusi lebih lanjut.', 'blog-2.jpg', 'Admin HRM', 'Layanan, Perusahaan', 'published', '2025-01-12 10:30:00', '2026-12-13 19:16:18'),
+(3, 'Pengumuman: Lowongan Posisi Staff Administrasi', 'lowongan-staff-administrasi', 'Karir & SDM', 'CV. Saksana Antakara membuka lowongan posisi Staff Administrasi. Simak persyaratan dan cara melamar.', 'CV. Saksana Antakara sedang membuka lowongan untuk posisi Staff Administrasi di kantor pusat Kota Metro.\n\nPersyaratan:\n- Minimal lulusan SMK/Sederajat\n- Menguasai Microsoft Office\n- Teliti, komunikatif, dan siap belajar sistem HRM internal\n\nLamaran dikirimkan ke email perusahaan dengan subjek \"Lamaran - Staff Administrasi\" paling lambat 14 hari sejak pengumuman ini.\n\nBergabunglah bersama tim kami dan kembangkan karir Anda di lingkungan kerja yang profesional.', 'blog-3.jpg', 'Bagian SDM', 'Karir, Lowongan, SDM', 'published', '2025-01-20 08:15:00', '2026-12-13 19:16:46'),
+(4, 'Kegiatan Internal: Pelatihan Keselamatan Kerja (K3)', 'pelatihan-keselamatan-kerja-k3', 'Kegiatan', 'Seluruh karyawan mengikuti pelatihan Keselamatan dan Kesehatan Kerja untuk meningkatkan budaya kerja aman.', 'Sebagai bagian dari komitmen perusahaan terhadap keselamatan kerja, CV. Saksana Antakara mengadakan pelatihan Keselamatan dan Kesehatan Kerja (K3) bagi seluruh karyawan.\n\nPelatihan mencakup identifikasi potensi bahaya, penggunaan alat pelindung diri (APD), dan prosedur tanggap darurat di lingkungan kerja.\n\n\"Keselamatan adalah tanggung jawab bersama. Dengan pelatihan ini kami berharap setiap anggota tim memahami perannya dalam menciptakan lingkungan kerja yang aman,\" ujar koordinator pelatihan.\n\nSertifikat kelulusan diberikan kepada seluruh peserta yang menyelesaikan pelatihan.', 'blog-4.jpg', 'Bagian SDM', 'K3, Pelatihan, Kegiatan', 'published', '2025-01-28 13:00:00', '2026-12-13 19:16:52'),
+(5, 'Tips Produktivitas untuk Tim HR', 'tips-produktivitas-untuk-tim-hr', 'Edukasi', 'Beberapa langkah praktis yang dapat diterapkan tim HR untuk meningkatkan produktivitas kerja sehari-hari.', 'Produktivitas tim HR sangat menentukan kelancaran operasional perusahaan. Berikut beberapa tips yang dapat diterapkan:\n\n1. Rapikan administrasi data karyawan secara berkala\n2. Otomatisasi pelaporan absensi dan penggajian\n3. Jadwalkan evaluasi kinerja secara konsisten\n4. Manfaatkan sistem informasi untuk pengambilan keputusan\n\nDengan proses yang rapi dan terstruktur, tim HR dapat fokus pada pengembangan SDM, bukan sekadar urusan administrasi.', 'blog-5.jpg', 'Admin HRM', 'Edukasi, HRM, Produktivitas', 'draft', '2025-02-02 09:00:00', '2026-12-13 19:16:58');
+
+-- --------------------------------------------------------
+
+--
 -- Struktur dari tabel `gaji`
 --
 
@@ -124,7 +156,7 @@ CREATE TABLE `gaji` (
   `jumlah_honor` int NOT NULL,
   `pajak_penghasilan` int NOT NULL,
   `total_gaji` int NOT NULL,
-  `nama` varchar(255) COLLATE utf8mb4_general_ci NOT NULL
+  `nama` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -148,8 +180,8 @@ INSERT INTO `gaji` (`id_gaji`, `id_karyawan`, `bulan`, `tahun`, `gaji_pokok`, `j
 CREATE TABLE `gaji_laporan` (
   `id_gaji` int NOT NULL,
   `id_karyawan` int NOT NULL,
-  `nama` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
-  `bulan` varchar(20) COLLATE utf8mb4_general_ci NOT NULL,
+  `nama` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `bulan` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `tahun` int NOT NULL,
   `gaji_pokok` int NOT NULL,
   `jumlah_absensi` int NOT NULL,
@@ -178,19 +210,55 @@ INSERT INTO `gaji_laporan` (`id_gaji`, `id_karyawan`, `nama`, `bulan`, `tahun`, 
 -- --------------------------------------------------------
 
 --
+-- Struktur dari tabel `galery`
+--
+
+CREATE TABLE `galery` (
+  `id_galery` int UNSIGNED NOT NULL,
+  `judul` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `slug` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kategori` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `klien` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tanggal_proyek` date DEFAULT NULL,
+  `deskripsi` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `gambar` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `urutan` int NOT NULL DEFAULT '0',
+  `status` enum('published','draft') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'published',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data untuk tabel `galery`
+--
+
+INSERT INTO `galery` (`id_galery`, `judul`, `slug`, `kategori`, `klien`, `tanggal_proyek`, `deskripsi`, `gambar`, `urutan`, `status`, `created_at`, `updated_at`) VALUES
+(1, 'Layanan Catering Kantor', 'layanan-catering-kantor', 'Layanan', 'PT Sinar Abadi', '2024-03-01', 'Penyediaan layanan katering untuk acara dan kebutuhan harian perkantoran dengan menu bervariasi dan bergizi.', 'portfolio-1.jpg', 1, 'published', '2024-03-01 09:00:00', '2026-12-13 19:39:08'),
+(2, 'Dokumentasi Kegiatan Perusahaan', 'dokumentasi-kegiatan-perusahaan', 'Kegiatan', 'Internal', '2024-04-15', 'Dokumentasi rangkaian kegiatan internal perusahaan termasuk pertemuan koordinasi dan apresiasi karyawan.', 'portfolio-2.jpg', 2, 'published', '2024-04-15 09:00:00', '2026-12-13 19:39:08'),
+(3, 'Fasilitas Ruang Meeting', 'fasilitas-ruang-meeting', 'Fasilitas', 'Internal', '2024-05-10', 'Ruang meeting modern yang nyaman untuk diskusi tim, presentasi, dan pertemuan dengan klien.', 'portfolio-3.jpg', 3, 'published', '2024-05-10 09:00:00', '2026-12-13 19:39:08'),
+(4, 'Proyek Pelayanan Klien', 'proyek-pelayanan-klien', 'Proyek', 'CV. Barokah Jaya', '2024-06-20', 'Dokumentasi pengerjaan proyek layanan untuk klien korporat hingga serah terima.', 'portfolio-4.jpg', 4, 'published', '2024-06-20 09:00:00', '2026-12-13 19:39:08'),
+(5, 'Layanan Perawatan Fasilitas', 'layanan-perawatan-fasilitas', 'Layanan', 'PT Maju Bersama', '2024-07-05', 'Program perawatan dan pemeliharaan fasilitas untuk menjaga kenyamanan dan keamanan lingkungan kerja.', 'portfolio-5.jpg', 5, 'published', '2024-07-05 09:00:00', '2026-12-13 19:39:08'),
+(6, 'Kegiatan Team Building', 'kegiatan-team-building', 'Kegiatan', 'Internal', '2024-08-12', 'Dokumentasi kegiatan team building untuk mempererat kekompakan dan komunikasi antar tim.', 'portfolio-6.jpg', 6, 'published', '2024-08-12 09:00:00', '2026-12-13 19:39:08'),
+(7, 'Dokumentasi Pelatihan Karyawan', 'dokumentasi-pelatihan-karyawan', 'Dokumentasi', 'Internal', '2024-09-18', 'Foto kegiatan pelatihan pengembangan kompetensi karyawan yang diselenggarakan perusahaan.', 'portfolio-7.jpg', 7, 'published', '2024-09-18 09:00:00', '2026-12-13 19:39:08'),
+(8, 'Proyek Infrastruktur Pendukung', 'proyek-infrastruktur-pendukung', 'Proyek', 'Dinas Pekerjaan Umum', '2024-10-25', 'Dokumentasi proyek penyediaan dukungan infrastruktur dan sarana pendukung kegiatan.', 'portfolio-8.jpg', 8, 'published', '2024-10-25 09:00:00', '2026-12-13 19:39:08'),
+(9, 'Layanan Kebersihan & Sanitasi', 'layanan-kebersihan-sanitasi', 'Layanan', 'RS Sehat Sentosa', '2024-11-08', 'Layanan kebersihan dan sanitasi area dengan standar kebersihan tinggi dan jadwal teratur.', 'portfolio-9.jpg', 9, 'draft', '2024-11-08 09:00:00', '2026-12-13 19:39:08');
+
+-- --------------------------------------------------------
+
+--
 -- Struktur dari tabel `karyawan`
 --
 
 CREATE TABLE `karyawan` (
   `id_karyawan` int NOT NULL,
-  `nama` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `jenis_kelamin` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `nama` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `jenis_kelamin` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `tanggal_lahir` date DEFAULT NULL,
-  `alamat` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `alamat` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `telepon` int DEFAULT NULL,
-  `email` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `status` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `jabatan` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `email` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `status` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `jabatan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `upah` int DEFAULT NULL,
   `gaji_harian` int DEFAULT NULL,
   `foto` blob
@@ -243,7 +311,7 @@ CREATE TABLE `kinerja` (
   `bulan` int DEFAULT NULL,
   `tahun` int DEFAULT NULL,
   `penilaian` int DEFAULT NULL,
-  `kategori_penilaian` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `kategori_penilaian` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -278,12 +346,12 @@ INSERT INTO `kinerja` (`id_kinerja`, `id_karyawan`, `bulan`, `tahun`, `penilaian
 CREATE TABLE `kinerja_laporan` (
   `id_kinerja` int NOT NULL,
   `id_karyawan` int DEFAULT NULL,
-  `nama` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `nama` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
   `bulan` int DEFAULT NULL,
   `tahun` int DEFAULT NULL,
   `penilaian` decimal(5,0) DEFAULT NULL,
-  `kategori_penilaian` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `saran_rekomendasi` text COLLATE utf8mb4_general_ci
+  `kategori_penilaian` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `saran_rekomendasi` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -317,10 +385,10 @@ INSERT INTO `kinerja_laporan` (`id_kinerja`, `id_karyawan`, `nama`, `bulan`, `ta
 
 CREATE TABLE `pelatihan` (
   `id_pelatihan` int NOT NULL,
-  `nama_pelatihan` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
+  `nama_pelatihan` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `tanggal_mulai` date NOT NULL,
   `tanggal_selesai` date NOT NULL,
-  `lokasi` varchar(100) COLLATE utf8mb4_general_ci NOT NULL,
+  `lokasi` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `durasi` int NOT NULL,
   `biaya` decimal(10,0) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -341,9 +409,9 @@ INSERT INTO `pelatihan` (`id_pelatihan`, `nama_pelatihan`, `tanggal_mulai`, `tan
 
 CREATE TABLE `pengguna` (
   `id_karyawan` int NOT NULL,
-  `nama_pengguna` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
-  `password` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
-  `jabatan` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `nama_pengguna` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `password` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
+  `jabatan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -354,10 +422,10 @@ INSERT INTO `pengguna` (`id_karyawan`, `nama_pengguna`, `password`, `jabatan`) V
 (2024001, '2024001', '$2y$10$p5Q/5uRgIse1PDztE9vNkudycSyLiOK0vOWNepy0kRkhQZF7D4Nia', 'karyawan'),
 (2024002, '2024002', '$2y$10$XX8lEO/tljX5ncfIBMpBCeTTykI2.qiUrNvz.SJ2QTmxYwWkTx6z6', 'karyawan'),
 (2024006, '2024006', '$2y$10$BjckGhv.O4Cdb4AyBnZHL.7bKpCiHIhdOEId/X93e7rHlnw/OUKY6', 'karyawan'),
-(2024007, '2024007', '$2y$10$djwONVuU6McN2QCXmU7j3uYgnSCrJ.ocnVWYVPKq0Gr5HGNdS.xFe', 'admin'),
-(2024011, '2024011', '$2y$10$Kemfsw0HEXJdJQRvGnolhudeuPYNiAKf6STgAo7Zv4NYlOsnU8YUa', 'admin'),
+(2024007, '2024007', '$2y$12$g5D.kIzFZgXMWDb2hvbVA.r0k1Cl.MYftT9CCvo7auGUCLgysx4U.', 'admin'),
+(2024011, 'Thomas Shelby', '$2y$12$KJEXoX4iHT1st.JKN.6DTemPQcPaGeLH9AKrxtXOrUyDbLVcvk9SS', 'admin'),
 (2024013, 'user', '$2y$10$l3bDocJvljGwYXCwcLFY2.xOSNSNtirsDSkMFN7o0Ce2htD6cd8ky', 'karyawan'),
-(2024014, 'admin', '$2y$10$Ve/H/uAvGQMVVOVqGksr8uah9H8y6paI814hgjjVWaLpu7zzTRiCO', 'admin'),
+(2024014, 'admin', '$2y$12$rnT/MwyQbn23YeUehm8QWujcN.qxkdSZwz/21VhvmDvKorVGj6vk6', 'admin'),
 (2024015, 'ceo', '$2y$10$VXzWO1CXHsmzL.p18Ar2O.BqmqTnPhfIso1fDhpVznBdVX4Z29hhW', 'ceo');
 
 -- --------------------------------------------------------
@@ -373,8 +441,8 @@ CREATE TABLE `peserta_pelatihan` (
   `biaya` int DEFAULT NULL,
   `nilai` int DEFAULT NULL,
   `honor_pelatihan` int DEFAULT NULL,
-  `nama_peserta` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `nama_pelatihan` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL
+  `nama_peserta` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `nama_pelatihan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -399,7 +467,7 @@ INSERT INTO `peserta_pelatihan` (`id_peserta`, `id_pelatihan`, `id_karyawan`, `b
 
 CREATE TABLE `salary` (
   `id_jabatan` int NOT NULL,
-  `jabatan` varchar(255) COLLATE utf8mb4_general_ci NOT NULL,
+  `jabatan` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL,
   `upah` int NOT NULL,
   `gaji_harian` int NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -430,8 +498,40 @@ INSERT INTO `salary` (`id_jabatan`, `jabatan`, `upah`, `gaji_harian`) VALUES
 (19, 'Staf Pemasaran', 3250000, 125000),
 (20, 'Security', 3000000, 115385);
 
+-- --------------------------------------------------------
+
 --
--- Indexes for dumped tables
+-- Struktur dari tabel `testimonials`
+--
+
+CREATE TABLE `testimonials` (
+  `id_testimoni` int UNSIGNED NOT NULL,
+  `nama` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `jabatan` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `perusahaan` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `isi_testimoni` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `rating` tinyint UNSIGNED NOT NULL DEFAULT '5',
+  `foto` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `urutan` int NOT NULL DEFAULT '0',
+  `status` enum('published','draft') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'published',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data untuk tabel `testimonials`
+--
+
+INSERT INTO `testimonials` (`id_testimoni`, `nama`, `jabatan`, `perusahaan`, `isi_testimoni`, `rating`, `foto`, `urutan`, `status`, `created_at`, `updated_at`) VALUES
+(1, 'Budi Santoso', 'Direktur Operasional', 'PT Sinar Abadi', 'CV. Saksana Antakara sangat profesional dalam pelayanan. Timnya responsif, kerja cepat, dan hasilnya memuaskan. Sangat direkomendasikan untuk kerja sama jangka panjang.', 5, 'testimonials-1.jpg', 1, 'published', '2024-03-10 10:00:00', '2026-12-13 19:39:08'),
+(2, 'Sari Wulandari', 'Kepala Bagian Umum', 'CV. Barokah Jaya', 'Sistem pelayanan yang rapi dan komunikatif. Setiap kebutuhan kami ditangani dengan cepat dan tepat. Partner yang bisa diandalkan.', 5, 'testimonials-2.jpg', 2, 'published', '2024-04-22 10:00:00', '2026-12-13 19:39:08'),
+(3, 'Ahmad Hidayat', 'Manajer HRD', 'PT Maju Bersama', 'Tim yang solid dan berdedikasi. Proses kerja sama berjalan lancar dari awal hingga selesai. Kami puas dengan hasilnya.', 4, 'testimonials-3.jpg', 3, 'published', '2024-05-30 10:00:00', '2026-12-13 19:39:08'),
+(4, 'Rina Kusuma', 'Owner', 'Toko Berkah Jaya', 'Pelayanan yang ramah dan cepat. Masalah kecil pun ditangani dengan serius. Sangat senang bekerja sama.', 5, 'testimonials-4.jpg', 4, 'published', '2024-07-14 10:00:00', '2026-12-13 19:39:08'),
+(5, 'Dedi Prasetyo', 'Kepala Proyek', 'PT Karya Nusa', 'Kualitas kerja konsisten dan tepat waktu. Komunikasi selama proyek berjalan sangat baik.', 4, 'testimonials-5.jpg', 5, 'published', '2024-09-05 10:00:00', '2026-12-13 19:39:08'),
+(6, 'Fitri Handayani', 'Supervisor', 'Dinas Pendidikan', 'Meskipun baru beberapa kali bekerja sama, pelayanan selalu memuaskan. Semoga kerja sama terus berlanjut.', 5, NULL, 6, 'published', '2024-11-20 10:00:00', '2026-12-13 19:39:08');
+
+--
+-- Indeks untuk tabel yang dibuang
 --
 
 --
@@ -449,6 +549,15 @@ ALTER TABLE `absensi_laporan`
   ADD PRIMARY KEY (`id`);
 
 --
+-- Indeks untuk tabel `blog`
+--
+ALTER TABLE `blog`
+  ADD PRIMARY KEY (`id_blog`),
+  ADD UNIQUE KEY `uq_blog_slug` (`slug`),
+  ADD KEY `idx_blog_status` (`status`),
+  ADD KEY `idx_blog_kategori` (`kategori`);
+
+--
 -- Indeks untuk tabel `gaji`
 --
 ALTER TABLE `gaji`
@@ -461,6 +570,15 @@ ALTER TABLE `gaji`
 ALTER TABLE `gaji_laporan`
   ADD PRIMARY KEY (`id_gaji`),
   ADD KEY `id_karyawan` (`id_karyawan`);
+
+--
+-- Indeks untuk tabel `galery`
+--
+ALTER TABLE `galery`
+  ADD PRIMARY KEY (`id_galery`),
+  ADD UNIQUE KEY `uq_galery_slug` (`slug`),
+  ADD KEY `idx_galery_status` (`status`),
+  ADD KEY `idx_galery_kategori` (`kategori`);
 
 --
 -- Indeks untuk tabel `karyawan`
@@ -509,6 +627,13 @@ ALTER TABLE `salary`
   ADD PRIMARY KEY (`id_jabatan`);
 
 --
+-- Indeks untuk tabel `testimonials`
+--
+ALTER TABLE `testimonials`
+  ADD PRIMARY KEY (`id_testimoni`),
+  ADD KEY `idx_testimoni_status` (`status`);
+
+--
 -- AUTO_INCREMENT untuk tabel yang dibuang
 --
 
@@ -525,6 +650,12 @@ ALTER TABLE `absensi_laporan`
   MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=61;
 
 --
+-- AUTO_INCREMENT untuk tabel `blog`
+--
+ALTER TABLE `blog`
+  MODIFY `id_blog` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+
+--
 -- AUTO_INCREMENT untuk tabel `gaji`
 --
 ALTER TABLE `gaji`
@@ -535,6 +666,12 @@ ALTER TABLE `gaji`
 --
 ALTER TABLE `gaji_laporan`
   MODIFY `id_gaji` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+
+--
+-- AUTO_INCREMENT untuk tabel `galery`
+--
+ALTER TABLE `galery`
+  MODIFY `id_galery` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT untuk tabel `kinerja`
@@ -573,6 +710,12 @@ ALTER TABLE `salary`
   MODIFY `id_jabatan` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
 
 --
+-- AUTO_INCREMENT untuk tabel `testimonials`
+--
+ALTER TABLE `testimonials`
+  MODIFY `id_testimoni` int UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
 -- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
 --
 
@@ -605,59 +748,3 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
-
-
-
--- ============================================================
--- Migrasi: Tabel blog untuk SIM HRM — CV. Saksana Antakara
--- Database: sim_hrm
--- Jalankan di phpMyAdmin atau mysql client.
--- ============================================================
-
-CREATE TABLE IF NOT EXISTS `blog` (
-  `id_blog` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `judul` VARCHAR(255) NOT NULL,
-  `slug` VARCHAR(255) NOT NULL,
-  `kategori` VARCHAR(100) NOT NULL,
-  `ringkasan` TEXT NOT NULL,
-  `konten` LONGTEXT NOT NULL,
-  `gambar` VARCHAR(255) NULL,
-  `penulis` VARCHAR(100) NOT NULL,
-  `tags` VARCHAR(255) NULL,
-  `status` ENUM('published','draft') NOT NULL DEFAULT 'published',
-  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id_blog`),
-  UNIQUE KEY `uq_blog_slug` (`slug`),
-  KEY `idx_blog_status` (`status`),
-  KEY `idx_blog_kategori` (`kategori`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ---------------- Seeder: artikel awal ----------------
-
-INSERT INTO `blog` (`judul`, `slug`, `kategori`, `ringkasan`, `konten`, `gambar`, `penulis`, `tags`, `status`, `created_at`) VALUES
-('CV. Saksana Antakara Resmi Beroperasi di Kota Metro', 'cv-saksana-antakara-resmi-beroperasi', 'Berita Perusahaan',
- 'CV. Saksana Antakara hari ini resmi memulai kegiatan operasional di Jalan Pare 24 Metro Timur, Kota Metro, Provinsi Lampung.',
- 'CV. Saksana Antakara dengan bangga mengumumkan dimulainya kegiatan operasional di Jalan Pare 24 Metro Timur, Kota Metro, Provinsi Lampung.\n\nPerusahaan yang bergerak di bidang jasa ini dibentuk dengan komitmen untuk menghadirkan layanan profesional, tepat waktu, dan berorientasi pada kepuasan pelanggan.\n\n"Kami percaya bahwa kepercayaan klien dibangun dari konsistensi dan kualitas kerja. Itulah alasan kami memulai langkah ini dengan tim yang solid dan semangat yang tinggi," ujar pihak manajemen.\n\nKe depan, CV. Saksana Antakara akan terus mengembangkan layanan serta memperluas jaringan kerja sama di wilayah Lampung dan sekitarnya.',
- NULL, 'Admin HRM', 'Perusahaan, Lampung, Kegiatan', 'published', '2025-01-05 09:00:00'),
-
-('Layanan Kami: Solusi Jasa Profesional untuk Klien', 'layanan-jasa-profesional-untuk-klien', 'Berita Perusahaan',
- 'Kenali rangkaian layanan yang ditawarkan CV. Saksana Antakara untuk mendukung kebutuhan proyek dan operasional Anda.',
- 'CV. Saksana Antakara menyediakan berbagai layanan jasa yang dirancang untuk memenuhi kebutuhan klien dari berbagai sektor.\n\nLayanan kami mencakup konsultasi kebutuhan, pelaksanaan pekerjaan dengan standar mutu yang jelas, serta pendampingan hingga proyek selesai. Setiap tahapan dikerjakan oleh tim berpengalaman dengan pengawasan ketat.\n\nKami juga membuka kemitraan jangka panjang bagi klien yang membutuhkan dukungan berkesinambungan. Hubungi kami melalui halaman Kontak untuk diskusi lebih lanjut.',
- NULL, 'Admin HRM', 'Layanan, Perusahaan', 'published', '2025-01-12 10:30:00'),
-
-('Pengumuman: Lowongan Posisi Staff Administrasi', 'lowongan-staff-administrasi', 'Karir & SDM',
- 'CV. Saksana Antakara membuka lowongan posisi Staff Administrasi. Simak persyaratan dan cara melamar.',
- 'CV. Saksana Antakara sedang membuka lowongan untuk posisi Staff Administrasi di kantor pusat Kota Metro.\n\nPersyaratan:\n- Minimal lulusan SMK/Sederajat\n- Menguasai Microsoft Office\n- Teliti, komunikatif, dan siap belajar sistem HRM internal\n\nLamaran dikirimkan ke email perusahaan dengan subjek "Lamaran - Staff Administrasi" paling lambat 14 hari sejak pengumuman ini.\n\nBergabunglah bersama tim kami dan kembangkan karir Anda di lingkungan kerja yang profesional.',
- NULL, 'Bagian SDM', 'Karir, Lowongan, SDM', 'published', '2025-01-20 08:15:00'),
-
-('Kegiatan Internal: Pelatihan Keselamatan Kerja (K3)', 'pelatihan-keselamatan-kerja-k3', 'Kegiatan',
- 'Seluruh karyawan mengikuti pelatihan Keselamatan dan Kesehatan Kerja untuk meningkatkan budaya kerja aman.',
- 'Sebagai bagian dari komitmen perusahaan terhadap keselamatan kerja, CV. Saksana Antakara mengadakan pelatihan Keselamatan dan Kesehatan Kerja (K3) bagi seluruh karyawan.\n\nPelatihan mencakup identifikasi potensi bahaya, penggunaan alat pelindung diri (APD), dan prosedur tanggap darurat di lingkungan kerja.\n\n"Keselamatan adalah tanggung jawab bersama. Dengan pelatihan ini kami berharap setiap anggota tim memahami perannya dalam menciptakan lingkungan kerja yang aman," ujar koordinator pelatihan.\n\nSertifikat kelulusan diberikan kepada seluruh peserta yang menyelesaikan pelatihan.',
- NULL, 'Bagian SDM', 'K3, Pelatihan, Kegiatan', 'published', '2025-01-28 13:00:00'),
-
-('Tips Produktivitas untuk Tim HR', 'tips-produktivitas-untuk-tim-hr', 'Edukasi',
- 'Beberapa langkah praktis yang dapat diterapkan tim HR untuk meningkatkan produktivitas kerja sehari-hari.',
- 'Produktivitas tim HR sangat menentukan kelancaran operasional perusahaan. Berikut beberapa tips yang dapat diterapkan:\n\n1. Rapikan administrasi data karyawan secara berkala\n2. Otomatisasi pelaporan absensi dan penggajian\n3. Jadwalkan evaluasi kinerja secara konsisten\n4. Manfaatkan sistem informasi untuk pengambilan keputusan\n\nDengan proses yang rapi dan terstruktur, tim HR dapat fokus pada pengembangan SDM, bukan sekadar urusan administrasi.',
- NULL, 'Admin HRM', 'Edukasi, HRM, Produktivitas', 'draft', '2025-02-02 09:00:00');
-

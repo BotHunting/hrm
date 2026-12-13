@@ -68,8 +68,17 @@ class Router
             return;
         }
 
-        http_response_code(404);
-        echo '404 - Halaman tidak ditemukan';
+        // Path cocok dengan method lain -> 405 Method Not Allowed
+        foreach ($this->routes as $route) {
+            if ($route['method'] === $method) {
+                continue;
+            }
+            if (preg_match($route['regex'], $path)) {
+                \render_error(405);
+            }
+        }
+
+        \render_error(404);
     }
 
     private function runMiddleware(array $middleware): bool

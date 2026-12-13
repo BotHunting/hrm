@@ -1,9 +1,25 @@
+<?php
+$fotoUrl = static function (array $t): ?string {
+    if (empty($t['foto'])) {
+        return null;
+    }
+    $name = basename($t['foto']);
+    $path = dirname(__DIR__, 3) . '/public/assets/img/testimonials/' . $name;
+    return is_file($path) ? url('assets/img/testimonials/' . $name) : null;
+};
+$stars = static function (int $rating): string {
+    $out = '';
+    for ($i = 1; $i <= 5; $i++) {
+        $out .= '<i class="bx ' . ($i <= $rating ? 'bxs-star' : 'bx-star') . '"></i>';
+    }
+    return $out;
+};
+?>
 <main id="main">
 
     <!-- ======= Breadcrumbs ======= -->
     <section id="breadcrumbs" class="breadcrumbs">
         <div class="container">
-
             <div class="d-flex justify-content-between align-items-center">
                 <h2>Testimonials</h2>
                 <ol>
@@ -11,7 +27,6 @@
                     <li>Testimonials</li>
                 </ol>
             </div>
-
         </div>
     </section><!-- End Breadcrumbs -->
 
@@ -19,86 +34,33 @@
     <section id="testimonials" class="testimonials">
         <div class="container">
 
+            <?php if (empty($items)): ?>
+                <div class="alert alert-secondary text-center">Belum ada testimoni yang dipublikasikan.</div>
+            <?php endif; ?>
+
             <div class="row">
-
+                <?php foreach ($items as $i => $t):
+                    $foto = $fotoUrl($t);
+                    $initial = strtoupper(substr($t['nama'], 0, 1));
+                ?>
                 <div class="col-lg-6">
-                    <div class="testimonial-item">
-                        <img src="<?= asset('img/testimonials/testimonials-1.jpg') ?>" class="testimonial-img" alt="">
-                        <h3>Saul Goodman</h3>
-                        <h4>Ceo &amp; Founder</h4>
+                    <div class="testimonial-item<?= $i % 2 === 1 ? ' mt-4 mt-lg-0' : ($i > 0 ? ' mt-4' : '') ?>">
+                        <?php if ($foto): ?>
+                            <img src="<?= e($foto) ?>" class="testimonial-img" alt="<?= e($t['nama']) ?>">
+                        <?php else: ?>
+                            <div class="testimonial-img d-flex align-items-center justify-content-center" style="background:#ffcc00;color:#1e2a38;font-weight:700;font-size:2rem;width:90px;height:90px;border-radius:50%;margin:0 auto 15px;"><?= e($initial) ?></div>
+                        <?php endif; ?>
+                        <h3><?= e($t['nama']) ?></h3>
+                        <h4><?= e(trim($t['jabatan'] . ($t['perusahaan'] ? ' — ' . $t['perusahaan'] : ''))) ?></h4>
+                        <div class="mb-2" style="color:#f5b301;font-size:1.1rem;"><?= $stars((int) $t['rating']) ?></div>
                         <p>
                             <i class="bx bxs-quote-alt-left quote-icon-left"></i>
-                            Proin iaculis purus consequat sem cure digni ssim donec porttitora entum suscipit rhoncus. Accusantium quam, ultricies eget id, aliquam eget nibh et. Maecen aliquam, risus at semper.
+                            <?= nl2br(e($t['isi_testimoni'])) ?>
                             <i class="bx bxs-quote-alt-right quote-icon-right"></i>
                         </p>
                     </div>
                 </div>
-
-                <div class="col-lg-6">
-                    <div class="testimonial-item mt-4 mt-lg-0">
-                        <img src="<?= asset('img/testimonials/testimonials-2.jpg') ?>" class="testimonial-img" alt="">
-                        <h3>Sara Wilsson</h3>
-                        <h4>Designer</h4>
-                        <p>
-                            <i class="bx bxs-quote-alt-left quote-icon-left"></i>
-                            Export tempor illum tamen malis malis eram quae irure esse labore quem cillum quid cillum eram malis quorum velit fore eram velit sunt aliqua noster fugiat irure amet legam anim culpa.
-                            <i class="bx bxs-quote-alt-right quote-icon-right"></i>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="testimonial-item mt-4">
-                        <img src="<?= asset('img/testimonials/testimonials-3.jpg') ?>" class="testimonial-img" alt="">
-                        <h3>Jena Karlis</h3>
-                        <h4>Store Owner</h4>
-                        <p>
-                            <i class="bx bxs-quote-alt-left quote-icon-left"></i>
-                            Enim nisi quem export duis labore cillum quae magna enim sint quorum nulla quem veniam duis minim tempor labore quem eram duis noster aute amet eram fore quis sint minim.
-                            <i class="bx bxs-quote-alt-right quote-icon-right"></i>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="testimonial-item mt-4">
-                        <img src="<?= asset('img/testimonials/testimonials-4.jpg') ?>" class="testimonial-img" alt="">
-                        <h3>Matt Brandon</h3>
-                        <h4>Freelancer</h4>
-                        <p>
-                            <i class="bx bxs-quote-alt-left quote-icon-left"></i>
-                            Fugiat enim eram quae cillum dolore dolor amet nulla culpa multos export minim fugiat minim velit minim dolor enim duis veniam ipsum anim magna sunt elit fore quem dolore labore illum veniam.
-                            <i class="bx bxs-quote-alt-right quote-icon-right"></i>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="testimonial-item mt-4">
-                        <img src="<?= asset('img/testimonials/testimonials-5.jpg') ?>" class="testimonial-img" alt="">
-                        <h3>John Larson</h3>
-                        <h4>Entrepreneur</h4>
-                        <p>
-                            <i class="bx bxs-quote-alt-left quote-icon-left"></i>
-                            Quis quorum aliqua sint quem legam fore sunt eram irure aliqua veniam tempor noster veniam enim culpa labore duis sunt culpa nulla illum cillum fugiat legam esse veniam culpa fore nisi cillum quid.
-                            <i class="bx bxs-quote-alt-right quote-icon-right"></i>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-lg-6">
-                    <div class="testimonial-item mt-4">
-                        <img src="<?= asset('img/testimonials/testimonials-6.jpg') ?>" class="testimonial-img" alt="">
-                        <h3>Emily Harison</h3>
-                        <h4>Store Owner</h4>
-                        <p>
-                            <i class="bx bxs-quote-alt-left quote-icon-left"></i>
-                            Eius ipsam praesentium dolor quaerat inventore rerum odio. Quos laudantium adipisci eius. Accusamus qui iste cupiditate sed temporibus est aspernatur. Sequi officiis ea et quia quidem.
-                            <i class="bx bxs-quote-alt-right quote-icon-right"></i>
-                        </p>
-                    </div>
-                </div>
-
+                <?php endforeach; ?>
             </div>
 
         </div>

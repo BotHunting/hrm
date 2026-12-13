@@ -1,5 +1,5 @@
 {
-    "php.version": "8.3",
+    "php.version": "8.6",
     "devin.defaultModel": "adaptive",
     "devin.defaultThoughtLevel": "",
     "devin.defaultSpeed": "standard",

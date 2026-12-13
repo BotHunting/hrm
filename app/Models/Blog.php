@@ -9,9 +9,30 @@ class Blog
 {
     public const PER_PAGE = 6;
 
+    private static ?bool $tableExists = null;
+
+    /** Cegah 500 bila migrasi tabel blog belum dijalankan. */
+    private static function ready(): bool
+    {
+        if (self::$tableExists === null) {
+            try {
+                self::$tableExists = (int) Database::query(
+                    "SELECT COUNT(*) FROM information_schema.TABLES
+                     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'blog'"
+                )->fetchColumn() > 0;
+            } catch (\Throwable) {
+                self::$tableExists = false;
+            }
+        }
+        return self::$tableExists;
+    }
+
     /** Semua artikel published dengan filter opsional. */
     public static function searchAndFilter(?string $keyword = null, ?string $kategori = null, ?string $tag = null): array
     {
+        if (!self::ready()) {
+            return [];
+        }
         $where = ["status = 'published'"];
         $params = [];
 
@@ -41,6 +62,9 @@ class Blog
     /** Cari artikel published berdasarkan slug atau id_blog. */
     public static function findBySlugOrId(string $slugOrId): ?array
     {
+        if (!self::ready()) {
+            return null;
+        }
         $stmt = Database::query(
             "SELECT * FROM blog WHERE status = 'published' AND (slug = ? OR id_blog = ?) ORDER BY id_blog DESC LIMIT 1",
             [$slugOrId, ctype_digit($slugOrId) ? (int) $slugOrId : 0]
@@ -52,6 +76,9 @@ class Blog
     /** Kategori beserta jumlah artikel published. */
     public static function getCategoriesWithCount(): array
     {
+        if (!self::ready()) {
+            return [];
+        }
         return Database::query(
             "SELECT kategori, COUNT(*) AS jumlah FROM blog WHERE status = 'published' GROUP BY kategori ORDER BY kategori"
         )->fetchAll();
@@ -59,6 +86,9 @@ class Blog
 
     public static function getRecentPosts(int $limit = 5): array
     {
+        if (!self::ready()) {
+            return [];
+        }
         $stmt = Database::query(
             "SELECT * FROM blog WHERE status = 'published' ORDER BY created_at DESC LIMIT " . (int) $limit
         );
@@ -68,6 +98,9 @@ class Blog
     /** Semua tag unik dari artikel published. */
     public static function getAllTags(): array
     {
+        if (!self::ready()) {
+            return [];
+        }
         $rows = Database::query(
             "SELECT tags FROM blog WHERE status = 'published' AND tags IS NOT NULL AND tags != ''"
         )->fetchAll();
@@ -89,11 +122,17 @@ class Blog
 
     public static function allAdmin(): array
     {
+        if (!self::ready()) {
+            return [];
+        }
         return Database::query('SELECT * FROM blog ORDER BY created_at DESC')->fetchAll();
     }
 
     public static function find(int $id): ?array
     {
+        if (!self::ready()) {
+            return null;
+        }
         $stmt = Database::query('SELECT * FROM blog WHERE id_blog = ?', [$id]);
         $row = $stmt->fetch();
         return $row === false ? null : $row;
@@ -101,6 +140,9 @@ class Blog
 
     public static function create(array $d): int
     {
+        if (!self::ready()) {
+            return 0;
+        }
         Database::query(
             'INSERT INTO blog (judul, slug, kategori, ringkasan, konten, gambar, penulis, tags, status)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',

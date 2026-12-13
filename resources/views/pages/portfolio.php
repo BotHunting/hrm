@@ -1,162 +1,89 @@
+<?php
+$img = static function (array $p): string {
+    if (!empty($p['gambar'])) {
+        $path = dirname(__DIR__, 3) . '/public/assets/img/portfolio/' . basename($p['gambar']);
+        if (is_file($path)) {
+            return url('assets/img/portfolio/' . basename($p['gambar']));
+        }
+    }
+    return asset('img/portfolio/portfolio-1.jpg');
+};
+$total = count($items);
+?>
+<link rel="stylesheet" href="<?= url('assets/css/portfolio.css') ?>">
+
 <main id="main">
 
     <!-- ======= Breadcrumbs ======= -->
     <section id="breadcrumbs" class="breadcrumbs">
         <div class="container">
-
             <div class="d-flex justify-content-between align-items-center">
-                <h2>Portolio</h2>
+                <h2>Portofolio</h2>
                 <ol>
                     <li><a href="<?= url('/') ?>">Home</a></li>
-                    <li>Portolio</li>
+                    <li>Portofolio</li>
                 </ol>
             </div>
-
         </div>
     </section><!-- End Breadcrumbs -->
 
     <!-- ======= Portfolio Section ======= -->
-    <section id="portfolio" class="portfolio">
+    <section id="portfolio" class="portfolio" style="padding-top:30px;">
         <div class="container">
 
-            <div class="row">
-                <div class="col-lg-12 d-flex justify-content-center">
-                    <ul id="portfolio-flters">
-                        <li data-filter="*" class="filter-active">All</li>
-                        <li data-filter=".filter-app">Cook</li>
-                        <li data-filter=".filter-card">Tools</li>
-                        <li data-filter=".filter-web">Kitchen</li>
-                    </ul>
+            <?php if (!empty($pesan)): ?>
+                <div class="alert alert-info"><?= e($pesan) ?></div>
+            <?php endif; ?>
+
+            <?php if ($total > 0 || !empty($kategori)): ?>
+            <div class="pf-toolbar">
+                <div class="pf-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="pfSearch" placeholder="Cari portofolio (judul, kategori, klien)..." autocomplete="off">
                 </div>
+                <ul class="pf-filters" id="pfFilters">
+                    <li><button type="button" class="active" data-filter="all">Semua<span class="count">(<?= $total ?>)</span></button></li>
+                    <?php foreach ($kategori as $k): ?>
+                    <li><button type="button" data-filter="<?= e(\App\Models\Blog::slugify($k)) ?>"><?= e($k) ?><span class="count">(<?= (int) ($counts[$k] ?? 0) ?>)</span></button></li>
+                    <?php endforeach; ?>
+                </ul>
             </div>
+            <?php endif; ?>
 
-            <div class="row portfolio-container">
+            <div class="pf-grid" id="pfGrid">
 
-                <div class="col-lg-4 col-md-6 portfolio-item filter-app">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-1.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>App 1</h4>
-                            <p>App</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-1.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="App 1"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
+                <?php if (empty($items)): ?>
+                    <div class="pf-empty">Belum ada item portofolio yang dipublikasikan.</div>
+                <?php endif; ?>
+
+                <?php foreach ($items as $item):
+                    $filterKey = \App\Models\Blog::slugify((string) $item['kategori']);
+                    $detailUrl = url('portfolio/details/' . urlencode($item['slug']) . '?modal=1');
+                    $fullUrl = url('portfolio/details/' . urlencode($item['slug']));
+                ?>
+                <article class="pf-card" data-category="<?= e($filterKey) ?>"
+                         data-search="<?= e(strtolower($item['judul'] . ' ' . $item['kategori'] . ' ' . ($item['klien'] ?? '') . ' ' . $item['deskripsi'])) ?>">
+                    <div class="pf-thumb">
+                        <a href="<?= e($img($item)) ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="<?= e($item['judul']) ?>">
+                            <img src="<?= e($img($item)) ?>" alt="<?= e($item['judul']) ?>" loading="lazy" decoding="async">
+                        </a>
+                        <div class="pf-overlay">
+                            <a href="<?= e($img($item)) ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="Perbesar Foto <?= e($item['judul']) ?>" aria-label="Perbesar foto"><i class="bx bx-expand-alt"></i></a>
+                            <a href="<?= e($detailUrl) ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Lihat Detail" aria-label="Lihat detail"><i class="bx bx-link"></i></a>
                         </div>
                     </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 portfolio-item filter-web">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-2.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>Web 3</h4>
-                            <p>Web</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-2.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="Web 3"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
+                    <div class="pf-body">
+                        <span class="pf-cat"><?= e($item['kategori']) ?></span>
+                        <h3><a href="<?= e($fullUrl) ?>"><?= e($item['judul']) ?></a></h3>
+                        <div class="pf-meta">
+                            <?php if (!empty($item['klien'])): ?><span><i class="bi bi-building"></i> <?= e($item['klien']) ?></span><?php endif; ?>
+                            <?php if (!empty($item['tanggal_proyek'])): ?><span><i class="bi bi-calendar3"></i> <?= e(date('d M Y', strtotime($item['tanggal_proyek']))) ?></span><?php endif; ?>
                         </div>
                     </div>
-                </div>
+                </article>
+                <?php endforeach; ?>
 
-                <div class="col-lg-4 col-md-6 portfolio-item filter-app">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-3.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>App 2</h4>
-                            <p>App</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-3.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="App 2"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 portfolio-item filter-card">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-4.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>Card 2</h4>
-                            <p>Card</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-4.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="Card 2"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 portfolio-item filter-web">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-5.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>Web 2</h4>
-                            <p>Web</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-5.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="Web 2"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 portfolio-item filter-app">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-6.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>App 3</h4>
-                            <p>App</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-6.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="App 3"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 portfolio-item filter-card">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-7.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>Card 1</h4>
-                            <p>Card</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-7.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="Card 1"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 portfolio-item filter-card">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-8.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>Card 3</h4>
-                            <p>Card</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-8.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="Card 3"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-lg-4 col-md-6 portfolio-item filter-web">
-                    <div class="portfolio-wrap">
-                        <img src="<?= asset('img/portfolio/portfolio-9.jpg') ?>" class="img-fluid" alt="">
-                        <div class="portfolio-info">
-                            <h4>Web 3</h4>
-                            <p>Web</p>
-                            <div class="portfolio-links">
-                                <a href="<?= asset('img/portfolio/portfolio-9.jpg') ?>" data-gallery="portfolioGallery" class="portfolio-lightbox" title="Web 3"><i class="bx bx-plus"></i></a>
-                                <a href="<?= url('portfolio/details') ?>" class="portfolio-details-lightbox" data-glightbox="type: external" title="Portfolio Details"><i class="bx bx-link"></i></a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <div class="pf-empty" id="pfNoResult" hidden>Tidak ada portofolio yang cocok dengan pencarian/filter Anda.</div>
 
             </div>
 
@@ -164,3 +91,46 @@
     </section><!-- End Portfolio Section -->
 
 </main><!-- End #main -->
+
+<script>
+(function () {
+    var search = document.getElementById('pfSearch');
+    var filters = document.getElementById('pfFilters');
+    var grid = document.getElementById('pfGrid');
+    if (!grid) return;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.pf-card'));
+    var noResult = document.getElementById('pfNoResult');
+    var activeFilter = 'all';
+    var query = '';
+
+    function apply() {
+        var visible = 0;
+        cards.forEach(function (card) {
+            var catOk = activeFilter === 'all' || card.dataset.category === activeFilter;
+            var q = query.trim().toLowerCase();
+            var textOk = q === '' || (card.dataset.search || '').indexOf(q) !== -1;
+            var show = catOk && textOk;
+            card.hidden = !show;
+            if (show) visible++;
+        });
+        if (noResult) noResult.hidden = visible > 0;
+    }
+
+    if (search) {
+        search.addEventListener('input', function () {
+            query = search.value;
+            apply();
+        });
+    }
+    if (filters) {
+        filters.addEventListener('click', function (e) {
+            var btn = e.target.closest('button[data-filter]');
+            if (!btn) return;
+            filters.querySelectorAll('button').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            activeFilter = btn.dataset.filter;
+            apply();
+        });
+    }
+})();
+</script>

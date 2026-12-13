@@ -22,6 +22,8 @@ $icons = [
     'laporan'   => 'bi bi-file-earmark-text',
     'profil'    => 'bi bi-person-circle',
     'kelola-blog' => 'bi bi-newspaper',
+    'kelola-galery' => 'bi bi-images',
+    'kelola-testimoni' => 'bi bi-chat-quote',
 ];
 ?>
 <!DOCTYPE html>

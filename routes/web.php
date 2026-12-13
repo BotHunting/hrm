@@ -25,6 +25,7 @@ $router->get('/testimonials', [\App\Http\Controllers\PageController::class, 'tes
 $router->get('/portfolio', [\App\Http\Controllers\PageController::class, 'portfolio']);
 $router->get('/galery', [\App\Http\Controllers\PageController::class, 'portfolio']);
 $router->get('/portfolio/details', [\App\Http\Controllers\PageController::class, 'portfolioDetails']);
+$router->get('/portfolio/details/{slug}', [\App\Http\Controllers\PageController::class, 'portfolioDetails']);
 $router->get('/blog', [\App\Http\Controllers\PageController::class, 'blog']);
 $router->get('/blog/{slug}', [\App\Http\Controllers\PageController::class, 'blogSingle']);
 $router->get('/contact', [ContactController::class, 'index']);
@@ -131,5 +132,22 @@ $router->get('/kelola-blog/edit/{id}', [\App\Http\Controllers\BlogController::cl
 $router->post('/kelola-blog/update/{id}', [\App\Http\Controllers\BlogController::class, 'update'], ['auth', 'role:admin,ceo']);
 $router->get('/kelola-blog/hapus/{id}', [\App\Http\Controllers\BlogController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
 $router->post('/kelola-blog/hapus/{id}', [\App\Http\Controllers\BlogController::class, 'destroy'], ['auth', 'role:admin,ceo']);
+
+// --- Galery & Testimoni admin (admin, ceo) ---
+$router->get('/kelola-galery', [\App\Http\Controllers\GaleryController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-galery/tambah', [\App\Http\Controllers\GaleryController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-galery', [\App\Http\Controllers\GaleryController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-galery/edit/{id}', [\App\Http\Controllers\GaleryController::class, 'edit'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-galery/update/{id}', [\App\Http\Controllers\GaleryController::class, 'update'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-galery/hapus/{id}', [\App\Http\Controllers\GaleryController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-galery/hapus/{id}', [\App\Http\Controllers\GaleryController::class, 'destroy'], ['auth', 'role:admin,ceo']);
+
+$router->get('/kelola-testimoni', [\App\Http\Controllers\TestimoniController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-testimoni/tambah', [\App\Http\Controllers\TestimoniController::class, 'create'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-testimoni', [\App\Http\Controllers\TestimoniController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-testimoni/edit/{id}', [\App\Http\Controllers\TestimoniController::class, 'edit'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-testimoni/update/{id}', [\App\Http\Controllers\TestimoniController::class, 'update'], ['auth', 'role:admin,ceo']);
+$router->get('/kelola-testimoni/hapus/{id}', [\App\Http\Controllers\TestimoniController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
+$router->post('/kelola-testimoni/hapus/{id}', [\App\Http\Controllers\TestimoniController::class, 'destroy'], ['auth', 'role:admin,ceo']);
 
 // --- Halaman template lama kini publik (lihat blok "Publik" di atas) ---

@@ -40,6 +40,7 @@ if (basename($basePath) === 'public') {
 }
 $basePath = ($basePath === '.' || $basePath === '/' || $basePath === '\\') ? '' : $basePath;
 $GLOBALS['base_path'] = $basePath;
+$GLOBALS['app_debug'] = !empty($appConfig['debug']);
 
 session_start();
 
@@ -57,10 +58,5 @@ try {
     $router->dispatch($method, $uri);
 } catch (\Throwable $e) {
     error_log('[SIM-HRM] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
-    http_response_code(500);
-    if (!empty($appConfig['debug'])) {
-        echo '<h1>Application Error</h1><pre>' . e($e->getMessage()) . "\n" . e($e->getTraceAsString()) . '</pre>';
-    } else {
-        echo '500 - Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.';
-    }
+    \render_error(500, null, $e);
 }
