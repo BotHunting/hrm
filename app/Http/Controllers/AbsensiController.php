@@ -12,6 +12,45 @@ class AbsensiController extends Controller
     protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
+        $jabatan = (string) ($_SESSION['jabatan'] ?? 'karyawan');
+
+        // Role karyawan: rekap 12 bulan per tahun milik sendiri saja.
+        if ($jabatan === 'karyawan') {
+            $myId = $this->myIdKaryawan();
+            $tahunSekarang = (int) date('Y');
+            $tahunOptions = [];
+            $tahunTerpilih = $tahunSekarang;
+            if ($myId) {
+                [$tahunAwal, $tahunAkhir] = Absensi::tahunRentang($myId);
+                for ($t = $tahunAkhir; $t >= $tahunAwal; $t--) {
+                    $tahunOptions[] = $t;
+                }
+                $req = (int) ($_GET['tahun'] ?? 0);
+                if ($req >= $tahunAwal && $req <= $tahunAkhir) {
+                    $tahunTerpilih = $req;
+                }
+            }
+            $bulanan = $myId ? Absensi::rekapTahun($myId, $tahunTerpilih) : [];
+            $details = [];
+            foreach ($bulanan as $b) {
+                $details[$b['key']] = Absensi::detailBulanan($myId, (int) $b['bulan'], (int) $b['tahun']);
+            }
+            $this->view('absensi/index', [
+                'title' => 'Absensi',
+                'active' => 'absensi',
+                'jabatan' => $jabatan,
+                'modeKaryawan' => true,
+                'namaSendiri' => $myId ? (Karyawan::find($myId)['nama'] ?? '') : '',
+                'bulanan' => $bulanan,
+                'tahunTerpilih' => $tahunTerpilih,
+                'tahunOptions' => $tahunOptions,
+                'detailsJson' => json_encode($details, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
+                'pesan' => $_SESSION['pesan'] ?? '',
+            ]);
+            unset($_SESSION['pesan']);
+            return;
+        }
+
         $karyawan = Karyawan::all();
         $ids = array_map(fn($k) => (string) $k['id_karyawan'], $karyawan);
         $terakhir = Absensi::lastPerKaryawan($ids);
@@ -21,7 +60,8 @@ class AbsensiController extends Controller
             'active' => 'absensi',
             'karyawan' => $karyawan,
             'terakhir' => $terakhir,
-            'jabatan' => $_SESSION['jabatan'] ?? 'karyawan',
+            'jabatan' => $jabatan,
+            'modeKaryawan' => false,
             'pesan' => $_SESSION['pesan'] ?? '',
         ]);
         unset($_SESSION['pesan']);

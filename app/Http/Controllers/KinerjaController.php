@@ -12,12 +12,48 @@ class KinerjaController extends Controller
     protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
+        $jabatan = (string) ($_SESSION['jabatan'] ?? 'karyawan');
+
+        // Role karyawan: rekap 12 bulan penilaian milik sendiri per tahun.
+        if ($jabatan === 'karyawan') {
+            $myId = $this->myIdKaryawan();
+            $tahunSekarang = (int) date('Y');
+            $tahunOptions = [];
+            $tahunTerpilih = $tahunSekarang;
+            if ($myId) {
+                [$tahunAwal, $tahunAkhir] = Kinerja::tahunRentang($myId);
+                for ($t = $tahunAkhir; $t >= $tahunAwal; $t--) {
+                    $tahunOptions[] = $t;
+                }
+                $req = (int) ($_GET['tahun'] ?? 0);
+                if ($req >= $tahunAwal && $req <= $tahunAkhir) {
+                    $tahunTerpilih = $req;
+                }
+            }
+            $bulanan = $myId ? Kinerja::rekapTahun($myId, $tahunTerpilih) : [];
+
+            $this->view('kinerja/index', [
+                'title' => 'Kinerja',
+                'active' => 'kinerja',
+                'jabatan' => $jabatan,
+                'modeKaryawan' => true,
+                'namaSendiri' => $myId ? (Karyawan::find($myId)['nama'] ?? '') : '',
+                'bulanan' => $bulanan,
+                'tahunTerpilih' => $tahunTerpilih,
+                'tahunOptions' => $tahunOptions,
+                'pesan' => $_SESSION['pesan'] ?? '',
+            ]);
+            unset($_SESSION['pesan']);
+            return;
+        }
+
         $this->view('kinerja/index', [
             'title' => 'Kinerja',
             'active' => 'kinerja',
             'rows' => Kinerja::lastPerKaryawan(),
             'bulan_options' => Kinerja::BULAN,
-            'jabatan' => $_SESSION['jabatan'] ?? 'karyawan',
+            'jabatan' => $jabatan,
+            'modeKaryawan' => false,
             'pesan' => $_SESSION['pesan'] ?? '',
         ]);
         unset($_SESSION['pesan']);
@@ -56,6 +92,12 @@ class KinerjaController extends Controller
         );
         $_SESSION['pesan'] = 'Penilaian kinerja berhasil disimpan!';
         $this->redirect('/kinerja/tambah');
+    }
+
+    private function myIdKaryawan(): ?string
+    {
+        $username = (string) ($_SESSION['username'] ?? '');
+        return $username !== '' ? Karyawan::idByUsername($username) : null;
     }
 
     /** API: GET /api/kinerja?id_karyawan=...&bulan=... (get_performance.php lama) */

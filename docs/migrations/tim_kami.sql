@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS `tim_kami` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT INTO `tim_kami` (`nama_divisi`, `peran_singkat`, `deskripsi`, `foto`, `urutan`, `status`) VALUES
-('Manajemen', 'Perencanaan & Strategi', 'Memimpin perencanaan strategis, koordinasi antar divisi, dan pengambilan keputusan untuk menjaga arah perusahaan tetap tepat sasaran.', NULL, 1, 'published'),
-('Operasional', 'Pelaksanaan Layanan', 'Menjalankan seluruh aktivitas layanan sehari-hari dengan disiplin, tanggap, dan mengutamakan ketepatan hasil kerja.', NULL, 2, 'published'),
-('Kualitas', 'Standar & Kontrol Mutu', 'Menetapkan dan mengawasi standar mutu agar setiap hasil kerja konsisten, terukur, dan sesuai harapan klien.', NULL, 3, 'published'),
-('HR & Umum', 'Dukungan Internal', 'Mengelola administrasi internal, pengembangan SDM, dan kebutuhan operasional perusahaan secara efisien.', NULL, 4, 'published');
+('Manajemen', 'Perencanaan & Strategi', 'Memimpin perencanaan strategis, koordinasi antar divisi, dan pengambilan keputusan untuk menjaga arah perusahaan tetap tepat sasaran.', 'team-1.jpg', 1, 'published'),
+('Operasional', 'Pelaksanaan Layanan', 'Menjalankan seluruh aktivitas layanan sehari-hari dengan disiplin, tanggap, dan mengutamakan ketepatan hasil kerja.', 'team-2.jpg', 2, 'published'),
+('Kualitas', 'Standar & Kontrol Mutu', 'Menetapkan dan mengawasi standar mutu agar setiap hasil kerja konsisten, terukur, dan sesuai harapan klien.', 'team-3.jpg', 3, 'published'),
+('HR & Umum', 'Dukungan Internal', 'Mengelola administrasi internal, pengembangan SDM, dan kebutuhan operasional perusahaan secara efisien.', 'team-4.jpg', 4, 'published');

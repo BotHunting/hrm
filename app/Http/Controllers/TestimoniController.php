@@ -37,12 +37,14 @@ class TestimoniController extends Controller
         [$data, $error] = $this->validateInput();
         if ($error !== null) {
             $_SESSION['testimoni_error'] = $error;
+            flash_old_input();
             $this->redirect('/kelola-testimoni/tambah');
         }
 
         $foto = $this->handleUpload();
         if (is_string($foto) && str_starts_with($foto, 'ERR:')) {
             $_SESSION['testimoni_error'] = substr($foto, 4);
+            flash_old_input();
             $this->redirect('/kelola-testimoni/tambah');
         }
 
@@ -70,12 +72,14 @@ class TestimoniController extends Controller
         [$data, $error] = $this->validateInput();
         if ($error !== null) {
             $_SESSION['testimoni_error'] = $error;
+            flash_old_input();
             $this->redirect('/kelola-testimoni/edit/' . $id);
         }
 
         $foto = $this->handleUpload();
         if (is_string($foto) && str_starts_with($foto, 'ERR:')) {
             $_SESSION['testimoni_error'] = substr($foto, 4);
+            flash_old_input();
             $this->redirect('/kelola-testimoni/edit/' . $id);
         }
         $data['foto'] = is_string($foto) ? $foto : ($item['foto'] ?? null);
@@ -126,13 +130,13 @@ class TestimoniController extends Controller
             'active' => 'kelola-testimoni',
             'item' => $item,
             'error' => $error,
-            'nama' => $a['nama'] ?? '',
-            'jabatan' => $a['jabatan'] ?? '',
-            'perusahaan' => $a['perusahaan'] ?? '',
-            'isi_testimoni' => $a['isi_testimoni'] ?? '',
-            'rating' => $a['rating'] ?? 5,
-            'urutan' => $a['urutan'] ?? 0,
-            'status' => $a['status'] ?? 'published',
+            'nama' => old('nama', $a['nama'] ?? ''),
+            'jabatan' => old('jabatan', $a['jabatan'] ?? ''),
+            'perusahaan' => old('perusahaan', $a['perusahaan'] ?? ''),
+            'isi_testimoni' => old('isi_testimoni', $a['isi_testimoni'] ?? ''),
+            'rating' => old('rating', $a['rating'] ?? 5),
+            'urutan' => old('urutan', $a['urutan'] ?? 0),
+            'status' => old('status', $a['status'] ?? 'published'),
         ];
     }
 

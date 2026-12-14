@@ -8,7 +8,9 @@ use App\Models\TimKami;
 
 class TimKamiController extends Controller
 {
-    private const UPLOAD_DIR = 'assets/img/tim/';
+    private const UPLOAD_DIR = 'assets/img/team/';
+    /** File bawaan yang tidak boleh dihapus saat ganti/hapus data tim. */
+    private const PROTECTED_FILES = ['team-1.jpg', 'team-2.jpg', 'team-3.jpg', 'team-4.jpg'];
     private const MAX_SIZE = 2 * 1024 * 1024; // 2 MB
     private const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'webp'];
 
@@ -37,12 +39,14 @@ class TimKamiController extends Controller
         [$data, $error] = $this->validateInput();
         if ($error !== null) {
             $_SESSION['tim_error'] = $error;
+            flash_old_input();
             $this->redirect('/kelola-tim/tambah');
         }
 
         $foto = $this->handleUpload();
         if (is_string($foto) && str_starts_with($foto, 'ERR:')) {
             $_SESSION['tim_error'] = substr($foto, 4);
+            flash_old_input();
             $this->redirect('/kelola-tim/tambah');
         }
 
@@ -70,12 +74,14 @@ class TimKamiController extends Controller
         [$data, $error] = $this->validateInput();
         if ($error !== null) {
             $_SESSION['tim_error'] = $error;
+            flash_old_input();
             $this->redirect('/kelola-tim/edit/' . $id);
         }
 
         $foto = $this->handleUpload();
         if (is_string($foto) && str_starts_with($foto, 'ERR:')) {
             $_SESSION['tim_error'] = substr($foto, 4);
+            flash_old_input();
             $this->redirect('/kelola-tim/edit/' . $id);
         }
         $data['foto'] = is_string($foto) ? $foto : ($item['foto'] ?? null);
@@ -126,11 +132,11 @@ class TimKamiController extends Controller
             'active' => 'kelola-tim',
             'item' => $item,
             'error' => $error,
-            'nama_divisi' => $a['nama_divisi'] ?? '',
-            'peran_singkat' => $a['peran_singkat'] ?? '',
-            'deskripsi' => $a['deskripsi'] ?? '',
-            'urutan' => $a['urutan'] ?? 0,
-            'status' => $a['status'] ?? 'published',
+            'nama_divisi' => old('nama_divisi', $a['nama_divisi'] ?? ''),
+            'peran_singkat' => old('peran_singkat', $a['peran_singkat'] ?? ''),
+            'deskripsi' => old('deskripsi', $a['deskripsi'] ?? ''),
+            'urutan' => old('urutan', $a['urutan'] ?? 0),
+            'status' => old('status', $a['status'] ?? 'published'),
         ];
     }
 
@@ -191,6 +197,9 @@ class TimKamiController extends Controller
     private function deleteFile(string $name): void
     {
         $name = basename($name);
+        if (in_array(strtolower($name), self::PROTECTED_FILES, true)) {
+            return;
+        }
         $path = dirname(__DIR__, 3) . '/public/' . self::UPLOAD_DIR . $name;
         if (is_file($path)) {
             @unlink($path);

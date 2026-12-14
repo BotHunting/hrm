@@ -32,12 +32,12 @@ $router->get('/contact', [ContactController::class, 'index']);
 $router->post('/contact', [ContactController::class, 'send']);
 
 // --- API JSON (wajib login) ---
-$router->get('/api/karyawan/{id}/nama', [KaryawanController::class, 'apiNama'], ['auth']);
-$router->get('/api/karyawan/{id}/gaji-harian', [GajiController::class, 'apiGajiHarian'], ['auth']);
-$router->get('/api/gaji-by-jabatan', [GajiController::class, 'apiByJabatan'], ['auth']);
-$router->get('/api/kinerja', [KinerjaController::class, 'apiGet'], ['auth']);
-$router->get('/api/pelatihan-list', [PelatihanController::class, 'apiList'], ['auth']);
-$router->get('/api/peserta-list', [PelatihanController::class, 'apiPeserta'], ['auth']);
+$router->get('/api/karyawan/{id}/nama', [KaryawanController::class, 'apiNama'], ['auth', 'role:admin,ceo']);
+$router->get('/api/karyawan/{id}/gaji-harian', [GajiController::class, 'apiGajiHarian'], ['auth', 'role:admin,ceo']);
+$router->get('/api/gaji-by-jabatan', [GajiController::class, 'apiByJabatan'], ['auth', 'role:admin,ceo']);
+$router->get('/api/kinerja', [KinerjaController::class, 'apiGet'], ['auth', 'role:admin,ceo']);
+$router->get('/api/pelatihan-list', [PelatihanController::class, 'apiList'], ['auth', 'role:admin,ceo']);
+$router->get('/api/peserta-list', [PelatihanController::class, 'apiPeserta'], ['auth', 'role:admin,ceo']);
 
 // --- Dashboard internal (wajib login) ---
 $router->get('/dashboard', [DashboardController::class, 'index'], ['auth']);
@@ -46,6 +46,7 @@ $router->get('/dashboard', [DashboardController::class, 'index'], ['auth']);
 $router->get('/profil', [ProfilController::class, 'index'], ['auth']);
 $router->get('/profil/edit', [ProfilController::class, 'editForm'], ['auth']);
 $router->post('/profil', [ProfilController::class, 'update'], ['auth']);
+$router->post('/profil/password', [ProfilController::class, 'password'], ['auth']);
 
 // --- Pengguna (admin, ceo) ---
 $router->get('/pengguna', [PenggunaController::class, 'index'], ['auth', 'role:admin,ceo']);
@@ -85,8 +86,8 @@ $router->get('/absensi/izin', [AbsensiController::class, 'izinForm'], ['auth']);
 $router->post('/absensi/izin', [AbsensiController::class, 'izin'], ['auth']);
 $router->get('/absensi/sakit', [AbsensiController::class, 'sakitForm'], ['auth']);
 $router->post('/absensi/sakit', [AbsensiController::class, 'sakit'], ['auth']);
-$router->get('/absensi/bolos', [AbsensiController::class, 'bolosForm'], ['auth']);
-$router->post('/absensi/bolos', [AbsensiController::class, 'bolos'], ['auth']);
+$router->get('/absensi/bolos', [AbsensiController::class, 'bolosForm'], ['auth', 'role:admin,ceo']);
+$router->post('/absensi/bolos', [AbsensiController::class, 'bolos'], ['auth', 'role:admin,ceo']);
 
 // --- Kinerja ---
 $router->get('/kinerja', [KinerjaController::class, 'index'], ['auth']);
@@ -101,8 +102,8 @@ $router->get('/pelatihan/edit/{id}', [PelatihanController::class, 'edit'], ['aut
 $router->post('/pelatihan/update/{id}', [PelatihanController::class, 'update'], ['auth', 'role:admin,ceo']);
 $router->get('/pelatihan/hapus/{id}', [PelatihanController::class, 'confirmDelete'], ['auth', 'role:admin,ceo']);
 $router->post('/pelatihan/hapus/{id}', [PelatihanController::class, 'destroy'], ['auth', 'role:admin,ceo']);
-$router->get('/pelatihan/ikuti/{id}', [PelatihanController::class, 'ikutiForm'], ['auth']);
-$router->post('/pelatihan/ikuti/{id}', [PelatihanController::class, 'ikuti'], ['auth']);
+$router->get('/pelatihan/ikuti/{id}', [PelatihanController::class, 'ikutiForm'], ['auth', 'role:admin,ceo']);
+$router->post('/pelatihan/ikuti/{id}', [PelatihanController::class, 'ikuti'], ['auth', 'role:admin,ceo']);
 $router->get('/pelatihan/penilaian', [PelatihanController::class, 'penilaianForm'], ['auth', 'role:admin,ceo']);
 $router->get('/pelatihan/penilaian/aksi/{id}', [PelatihanController::class, 'nilaiForm'], ['auth', 'role:admin,ceo']);
 $router->post('/pelatihan/penilaian/aksi/{id}', [PelatihanController::class, 'nilaiStore'], ['auth', 'role:admin,ceo']);
@@ -113,6 +114,8 @@ $router->get('/gaji', [GajiController::class, 'index'], ['auth', 'role:admin,ceo
 $router->get('/gaji/tambah', [GajiController::class, 'create'], ['auth', 'role:admin,ceo']);
 $router->post('/gaji', [GajiController::class, 'store'], ['auth', 'role:admin,ceo']);
 $router->get('/gaji/besaran', [GajiController::class, 'besaran'], ['auth', 'role:admin,ceo']);
+$router->get('/gaji/kalkulasi', [GajiController::class, 'kalkulasi'], ['auth', 'role:admin,ceo']);
+$router->get('/gaji/slip/{id}', [GajiController::class, 'slip'], ['auth', 'role:admin,ceo']);
 
 // --- Laporan (admin, ceo) ---
 $router->get('/laporan', [LaporanController::class, 'index'], ['auth', 'role:admin,ceo']);

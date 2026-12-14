@@ -38,16 +38,19 @@ class GaleryController extends Controller
         [$data, $error] = $this->validateInput();
         if ($error !== null) {
             $_SESSION['galery_error'] = $error;
+            flash_old_input();
             $this->redirect('/kelola-galery/tambah');
         }
 
         $gambar = $this->handleUpload();
         if (is_string($gambar) && str_starts_with($gambar, 'ERR:')) {
             $_SESSION['galery_error'] = substr($gambar, 4);
+            flash_old_input();
             $this->redirect('/kelola-galery/tambah');
         }
         if (!is_string($gambar)) {
             $_SESSION['galery_error'] = 'Gambar wajib diunggah.';
+            flash_old_input();
             $this->redirect('/kelola-galery/tambah');
         }
 
@@ -75,12 +78,14 @@ class GaleryController extends Controller
         [$data, $error] = $this->validateInput((int) $id);
         if ($error !== null) {
             $_SESSION['galery_error'] = $error;
+            flash_old_input();
             $this->redirect('/kelola-galery/edit/' . $id);
         }
 
         $gambar = $this->handleUpload();
         if (is_string($gambar) && str_starts_with($gambar, 'ERR:')) {
             $_SESSION['galery_error'] = substr($gambar, 4);
+            flash_old_input();
             $this->redirect('/kelola-galery/edit/' . $id);
         }
         $data['gambar'] = is_string($gambar) ? $gambar : ($item['gambar'] ?? '');
@@ -132,13 +137,13 @@ class GaleryController extends Controller
             'item' => $item,
             'kategoriList' => self::KATEGORI,
             'error' => $error,
-            'judul' => $a['judul'] ?? '',
-            'kategori' => $a['kategori'] ?? '',
-            'klien' => $a['klien'] ?? '',
-            'tanggal_proyek' => $a['tanggal_proyek'] ?? '',
-            'deskripsi' => $a['deskripsi'] ?? '',
-            'urutan' => $a['urutan'] ?? 0,
-            'status' => $a['status'] ?? 'published',
+            'judul' => old('judul', $a['judul'] ?? ''),
+            'kategori' => old('kategori', $a['kategori'] ?? ''),
+            'klien' => old('klien', $a['klien'] ?? ''),
+            'tanggal_proyek' => old('tanggal_proyek', $a['tanggal_proyek'] ?? ''),
+            'deskripsi' => old('deskripsi', $a['deskripsi'] ?? ''),
+            'urutan' => old('urutan', $a['urutan'] ?? 0),
+            'status' => old('status', $a['status'] ?? 'published'),
         ];
     }
 

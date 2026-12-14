@@ -38,12 +38,14 @@ class BlogController extends Controller
         [$data, $error] = $this->validateInput();
         if ($error !== null) {
             $_SESSION['blog_error'] = $error;
+            flash_old_input();
             $this->redirect('/kelola-blog/tambah');
         }
 
         $gambar = $this->handleUpload();
         if (is_string($gambar) && str_starts_with($gambar, 'ERR:')) {
             $_SESSION['blog_error'] = substr($gambar, 4);
+            flash_old_input();
             $this->redirect('/kelola-blog/tambah');
         }
 
@@ -71,6 +73,7 @@ class BlogController extends Controller
         [$data, $error] = $this->validateInput((int) $id);
         if ($error !== null) {
             $_SESSION['blog_error'] = $error;
+            flash_old_input();
             $this->redirect('/kelola-blog/edit/' . $id);
         }
 
@@ -78,6 +81,7 @@ class BlogController extends Controller
         $gambar = $this->handleUpload();
         if (is_string($gambar) && str_starts_with($gambar, 'ERR:')) {
             $_SESSION['blog_error'] = substr($gambar, 4);
+            flash_old_input();
             $this->redirect('/kelola-blog/edit/' . $id);
         }
         $data['gambar'] = is_string($gambar) ? $gambar : ($artikel['gambar'] ?? null);
@@ -130,13 +134,13 @@ class BlogController extends Controller
             'artikel' => $artikel,
             'kategoriList' => self::KATEGORI,
             'error' => $error,
-            'judul' => $a['judul'] ?? '',
-            'kategori' => $a['kategori'] ?? '',
-            'ringkasan' => $a['ringkasan'] ?? '',
-            'konten' => $a['konten'] ?? '',
-            'penulis' => $a['penulis'] ?? '',
-            'tags' => $a['tags'] ?? '',
-            'status' => $a['status'] ?? 'published',
+            'judul' => old('judul', $a['judul'] ?? ''),
+            'kategori' => old('kategori', $a['kategori'] ?? ''),
+            'ringkasan' => old('ringkasan', $a['ringkasan'] ?? ''),
+            'konten' => old('konten', $a['konten'] ?? ''),
+            'penulis' => old('penulis', $a['penulis'] ?? ''),
+            'tags' => old('tags', $a['tags'] ?? ''),
+            'status' => old('status', $a['status'] ?? 'published'),
         ];
     }
 

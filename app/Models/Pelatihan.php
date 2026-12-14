@@ -44,7 +44,7 @@ class Pelatihan
     public static function pesertaPerPelatihan(): array
     {
         $rows = Database::query(
-            'SELECT peserta_pelatihan.id_pelatihan, karyawan.id_karyawan, karyawan.nama
+            'SELECT peserta_pelatihan.id_pelatihan, peserta_pelatihan.nilai, karyawan.id_karyawan, karyawan.nama
              FROM peserta_pelatihan
              INNER JOIN karyawan ON karyawan.id_karyawan = peserta_pelatihan.id_karyawan'
         )->fetchAll();

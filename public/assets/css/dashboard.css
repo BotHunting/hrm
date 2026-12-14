@@ -303,6 +303,10 @@ body {
     box-shadow: var(--hrm-shadow);
     background: var(--hrm-card);
 }
+/* Ikon kartu laporan — emas tema publik terlalu pucat di latar dashboard */
+.hrm-content .services .icon-box i {
+    color: #b8860b;
+}
 
 /* Tabel modern */
 .hrm-content .table {
@@ -385,6 +389,63 @@ body {
 .hrm-content .btn-outline-primary:hover {
     background: var(--hrm-brand);
     color: var(--hrm-ink);
+}
+
+/* Varian tombol lain — kontras teks/latar selalu terbaca */
+.hrm-content .btn-sm { padding: .35rem .7rem; font-size: .8rem; }
+.hrm-content .btn-secondary {
+    background: #475467; border-color: #475467; color: #fff;
+}
+.hrm-content .btn-secondary:hover, .hrm-content .btn-secondary:focus {
+    background: #344054; border-color: #344054; color: #fff;
+}
+.hrm-content .btn-outline-secondary {
+    color: #344054; border-color: #98a2b3; background: transparent;
+}
+.hrm-content .btn-outline-secondary:hover, .hrm-content .btn-outline-secondary:focus {
+    background: #344054; border-color: #344054; color: #fff;
+}
+.hrm-content .btn-success {
+    background: var(--hrm-success); border-color: var(--hrm-success); color: #fff;
+}
+.hrm-content .btn-success:hover, .hrm-content .btn-success:focus {
+    background: #039855; border-color: #039855; color: #fff;
+}
+.hrm-content .btn-outline-success {
+    color: var(--hrm-success); border-color: var(--hrm-success); background: transparent;
+}
+.hrm-content .btn-outline-success:hover, .hrm-content .btn-outline-success:focus {
+    background: var(--hrm-success); border-color: var(--hrm-success); color: #fff;
+}
+.hrm-content .btn-info {
+    background: var(--hrm-info); border-color: var(--hrm-info); color: #fff;
+}
+.hrm-content .btn-info:hover, .hrm-content .btn-info:focus {
+    background: #1570ef; border-color: #1570ef; color: #fff;
+}
+.hrm-content .btn-danger {
+    background: var(--hrm-danger); border-color: var(--hrm-danger); color: #fff;
+}
+.hrm-content .btn-danger:hover, .hrm-content .btn-danger:focus {
+    background: #d92d20; border-color: #d92d20; color: #fff;
+}
+.hrm-content .btn-outline-danger {
+    color: var(--hrm-danger); border-color: var(--hrm-danger); background: transparent;
+}
+.hrm-content .btn-outline-danger:hover, .hrm-content .btn-outline-danger:focus {
+    background: var(--hrm-danger); border-color: var(--hrm-danger); color: #fff;
+}
+.hrm-content .btn-warning {
+    background: var(--hrm-warning); border-color: var(--hrm-warning); color: var(--hrm-ink);
+}
+.hrm-content .btn-warning:hover, .hrm-content .btn-warning:focus {
+    background: #dc6803; border-color: #dc6803; color: #fff;
+}
+.hrm-content .btn-light {
+    background: #f9fafb; border-color: var(--hrm-line); color: var(--hrm-ink);
+}
+.hrm-content .btn-light:hover, .hrm-content .btn-light:focus {
+    background: #f2f4f7; border-color: #d0d5dd; color: var(--hrm-ink);
 }
 
 /* Alert konsisten */

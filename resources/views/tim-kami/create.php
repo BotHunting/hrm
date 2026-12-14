@@ -49,7 +49,7 @@
             <small class="text-muted">Maks 2 MB. Kosongkan untuk memakai gambar tim bawaan.</small>
             <?php if (!empty($item['foto'])): ?>
                 <div class="mt-2">
-                    <img src="<?= url('assets/img/tim/' . basename($item['foto'])) ?>" alt="" style="width:96px;height:96px;object-fit:cover;object-position:top;border-radius:8px;">
+                    <img src="<?= asset('img/team/' . basename($item['foto'])) ?>" alt="" style="width:96px;height:96px;object-fit:cover;object-position:top;border-radius:8px;">
                     <div><small class="text-muted">Foto saat ini: <?= e($item['foto']) ?> (dipertahankan bila tidak upload baru)</small></div>
                 </div>
             <?php endif; ?>

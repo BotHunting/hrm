@@ -8,8 +8,7 @@
 </section>
 
 <div class="container action-bar d-flex flex-wrap gap-2 mb-3">
-    <a href="<?= url('dashboard') ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>Kembali ke Dashboard</a>
-    <a href="<?= url('laporan/cetak/absensi') ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm"><i class="bi bi-printer me-1"></i>Cetak Laporan Absensi</a>
+    <a href="<?= url('laporan/cetak/absensi') ?>" target="_blank" rel="noopener" class="btn btn-success"><i class="bi bi-printer me-1"></i>Cetak Laporan Absensi</a>
 </div>
 
 <section id="services" class="services">
@@ -22,7 +21,7 @@
                 ['bi-bar-chart', 'Laporan Kinerja', 'laporan/kinerja', 'Laporan tentang kinerja karyawan berdasarkan penilaian atau evaluasi.'],
                 ['bi-binoculars', 'Laporan Pelatihan', 'laporan/pelatihan', 'Laporan tentang pelatihan yang diikuti oleh karyawan dan hasilnya.'],
                 ['bi-brightness-high', 'Laporan Gaji', 'laporan/gaji', 'Laporan tentang pembayaran gaji kepada karyawan, termasuk detail komponen gaji.'],
-                ['bi-calendar4-week', 'Besaran Gaji', 'besaran-gaji', 'Informasi tentang besaran gaji yang berlaku di perusahaan untuk setiap jabatan atau level.'],
+                ['bi-calendar4-week', 'Besaran Gaji', 'gaji/besaran', 'Informasi tentang besaran gaji yang berlaku di perusahaan untuk setiap jabatan atau level.'],
             ];
             foreach ($kartu as [$icon, $judul, $href, $desc]): ?>
             <div class="col-md-6 mt-4 mt-md-0">

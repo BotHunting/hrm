@@ -54,10 +54,29 @@ if (!function_exists('redirect')) {
 }
 
 if (!function_exists('old')) {
-    /** Ambil input POST terakhir untuk repopulate form. */
+    /** Ambil input POST terakhir untuk repopulate form (bertahan 1 redirect). */
     function old(string $key, $default = '')
     {
+        $old = $_SESSION['_old'] ?? null;
+        if (is_array($old) && ($old['_exp'] ?? 0) > time() && array_key_exists($key, $old)) {
+            return $old[$key];
+        }
         return $_POST[$key] ?? $default;
+    }
+}
+
+if (!function_exists('flash_old_input')) {
+    /** Simpan $_POST (tanpa field sensitif) ke sesi untuk old(). */
+    function flash_old_input(): void
+    {
+        $data = $_POST;
+        foreach (array_keys($data) as $k) {
+            if (preg_match('/pass|token|csrf|secret/i', (string) $k)) {
+                unset($data[$k]);
+            }
+        }
+        $data['_exp'] = time() + 60; // berlaku 1 menit — hanya untuk redirect validasi-gagal
+        $_SESSION['_old'] = $data;
     }
 }
 

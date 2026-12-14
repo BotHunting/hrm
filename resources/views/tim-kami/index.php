@@ -43,7 +43,7 @@
                 <tr><td colspan="7" class="text-center text-muted">Belum ada data tim. <a href="<?= url('kelola-tim/tambah') ?>">Tambah tim pertama</a>.</td></tr>
                 <?php endif; ?>
                 <?php foreach ($items as $a):
-                    $thumb = !empty($a['foto']) ? url('assets/img/tim/' . basename($a['foto'])) : asset('img/team/team-' . (((int) $a['id_tim']) % 4 + 1) . '.jpg');
+                    $thumb = !empty($a['foto']) ? asset('img/team/' . basename($a['foto'])) : asset('img/team/team-' . (((int) $a['id_tim']) % 4 + 1) . '.jpg');
                 ?>
                 <tr>
                     <td><img src="<?= e($thumb) ?>" alt="" loading="lazy" onerror="this.onerror=null;this.src='<?= e(asset('img/team/team-1.jpg')) ?>'" style="width:56px;height:56px;object-fit:cover;object-position:top;border-radius:8px;"></td>

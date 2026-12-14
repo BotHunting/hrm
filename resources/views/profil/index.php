@@ -13,6 +13,9 @@
         <?php if (!empty($pesan)): ?>
             <div class="alert alert-info text-center"><?= e($pesan) ?></div>
         <?php endif; ?>
+        <?php if (!empty($error)): ?>
+            <div class="alert alert-danger text-center"><?= e($error) ?></div>
+        <?php endif; ?>
         <?php if ($karyawan): ?>
         <div class="card profile-card">
             <img src="<?= url($foto) ?>" class="card-img-top img-fluid mx-auto d-block" alt="Foto profil" style="max-width: 300px;">
@@ -35,5 +38,52 @@
         </div>
         <a href="<?= url('profil/edit') ?>" class="btn btn-primary mt-3">Edit Profil</a>
         <?php endif; ?>
+
+        <section class="card profile-card mt-4">
+            <div class="card-body">
+                <h2 class="card-title"><i class="bi bi-shield-lock me-2"></i>Keamanan Akun — Ubah Password</h2>
+                <p class="text-muted small">Password baru minimal 8 karakter dan tidak boleh sama dengan password saat ini.</p>
+                <form action="<?= url('profil/password') ?>" method="post" class="row g-3" style="max-width: 560px;">
+                    <?= csrf_field() ?>
+                    <div class="col-md-4">
+                        <label for="password_lama" class="form-label">Password Saat Ini</label>
+                        <div class="input-group">
+                            <input type="password" id="password_lama" name="password_lama" class="form-control" required autocomplete="current-password">
+                            <button type="button" class="btn btn-outline-secondary pw-toggle" data-target="password_lama" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="password_baru" class="form-label">Password Baru</label>
+                        <div class="input-group">
+                            <input type="password" id="password_baru" name="password_baru" class="form-control" required minlength="8" autocomplete="new-password">
+                            <button type="button" class="btn btn-outline-secondary pw-toggle" data-target="password_baru" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="konfirmasi_password" class="form-label">Konfirmasi Password Baru</label>
+                        <div class="input-group">
+                            <input type="password" id="konfirmasi_password" name="konfirmasi_password" class="form-control" required minlength="8" autocomplete="new-password">
+                            <button type="button" class="btn btn-outline-secondary pw-toggle" data-target="konfirmasi_password" aria-label="Tampilkan password"><i class="bi bi-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-key me-1"></i>Ubah Password</button>
+                    </div>
+                </form>
+            </div>
+        </section>
     </section>
 </main>
+
+<script>
+document.querySelectorAll('.pw-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var input = document.getElementById(btn.getAttribute('data-target'));
+        var icon = btn.querySelector('i');
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        icon.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+        btn.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+    });
+});
+</script>

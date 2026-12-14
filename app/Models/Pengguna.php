@@ -42,6 +42,15 @@ class Pengguna
         )->rowCount() >= 0;
     }
 
+    /** Ubah password mandiri — hash baru sudah di-hash oleh caller? Tidak: hash di sini. */
+    public static function updatePassword(string $idKaryawan, string $passwordBaru): bool
+    {
+        return Database::query(
+            'UPDATE pengguna SET password = ? WHERE id_karyawan = ?',
+            [password_hash($passwordBaru, PASSWORD_DEFAULT), $idKaryawan]
+        )->rowCount() >= 0;
+    }
+
     public static function delete(string $idKaryawan): bool
     {
         return Database::query('DELETE FROM pengguna WHERE id_karyawan = ?', [$idKaryawan])->rowCount() > 0;

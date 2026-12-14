@@ -86,6 +86,51 @@ class Kinerja
         }
     }
 
+    /** Rentang tahun penilaian karyawan: [tahun_pertama, tahun_sekarang]. */
+    public static function tahunRentang(string $idKaryawan): array
+    {
+        $min = Database::query(
+            'SELECT MIN(tahun) FROM kinerja WHERE id_karyawan = ?',
+            [$idKaryawan]
+        )->fetchColumn();
+        $awal = $min ? (int) $min : (int) date('Y');
+        return [$awal, (int) date('Y')];
+    }
+
+    /**
+     * Rekap 12 bulan (Januari–Desember) penilaian satu karyawan pada tahun tsb.
+     * Gabung saran_rekomendasi dari kinerja_laporan untuk modal detail.
+     */
+    public static function rekapTahun(string $idKaryawan, int $tahun): array
+    {
+        $stmt = Database::query(
+            'SELECT k.bulan, k.penilaian, k.kategori_penilaian, l.saran_rekomendasi
+             FROM kinerja k
+             LEFT JOIN kinerja_laporan l
+               ON l.id_karyawan = k.id_karyawan AND l.bulan = k.bulan AND l.tahun = k.tahun
+             WHERE k.id_karyawan = ? AND k.tahun = ?',
+            [$idKaryawan, $tahun]
+        );
+        $map = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $map[(int) $row['bulan']] = $row;
+        }
+        $hasil = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $r = $map[$m] ?? null;
+            $hasil[] = [
+                'key'        => $tahun . '-' . str_pad((string) $m, 2, '0', STR_PAD_LEFT),
+                'tahun'      => $tahun,
+                'bulan'      => $m,
+                'penilaian'  => $r ? (float) $r['penilaian'] : null,
+                'kategori'   => $r['kategori_penilaian'] ?? '',
+                'saran'      => $r['saran_rekomendasi'] ?? '',
+                'ada'        => $r !== null,
+            ];
+        }
+        return $hasil;
+    }
+
     /** API get_performance.php lama: penilaian dari kinerja_laporan per bulan. */
     public static function penilaianByBulan(string $idKaryawan, int $bulan): ?array
     {

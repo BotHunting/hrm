@@ -39,6 +39,7 @@
                         <th>Honor Pelatihan</th>
                         <th>Pajak Penghasilan</th>
                         <th>Total Gaji</th>
+                        <th class="text-end">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -54,10 +55,13 @@
                         <td>Rp <?= e(number_format((float) $g['jumlah_honor'], 0, ',', '.')) ?></td>
                         <td>Rp <?= e(number_format((float) $g['pajak_penghasilan'], 0, ',', '.')) ?></td>
                         <td>Rp <?= e(number_format((float) $g['total_gaji'], 0, ',', '.')) ?></td>
+                        <td class="col-action text-end">
+                            <a href="<?= url('gaji/slip/' . (int) $g['id_gaji']) ?>" target="_blank" rel="noopener" class="btn btn-success btn-sm" title="Cetak Slip Gaji" aria-label="Cetak Slip Gaji"><i class="bi bi-printer"></i> Slip</a>
+                        </td>
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($gaji)): ?>
-                        <tr><td colspan="10" class="text-center">Tidak ada data gaji</td></tr>
+                        <tr><td colspan="11" class="text-center text-muted">Belum ada data gaji.</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>

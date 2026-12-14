@@ -22,6 +22,147 @@ class Absensi
         return $result;
     }
 
+    /**
+     * Rekap bulanan satu karyawan: per (tahun,bulan) hitung Hadir/Izin/Sakit/Alpha/Lainnya
+     * + total hari tercatat + persentase presensi. Urut terbaru dulu.
+     */
+    public static function rekapBulanan(string $idKaryawan): array
+    {
+        $stmt = Database::query(
+            'SELECT YEAR(tanggal) AS tahun, MONTH(tanggal) AS bulan, keterangan, COUNT(*) AS jml
+             FROM absensi WHERE id_karyawan = ?
+             GROUP BY YEAR(tanggal), MONTH(tanggal), keterangan
+             ORDER BY tahun DESC, bulan DESC',
+            [$idKaryawan]
+        );
+        $map = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $key = $row['tahun'] . '-' . str_pad((string) $row['bulan'], 2, '0', STR_PAD_LEFT);
+            if (!isset($map[$key])) {
+                $map[$key] = [
+                    'key' => $key, 'tahun' => (int) $row['tahun'], 'bulan' => (int) $row['bulan'],
+                    'hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpha' => 0, 'lainnya' => 0, 'total' => 0,
+                ];
+            }
+            $ket = strtolower(trim((string) ($row['keterangan'] ?? '')));
+            $jml = (int) $row['jml'];
+            $map[$key]['total'] += $jml;
+            match (true) {
+                $ket === 'hadir'           => $map[$key]['hadir']   += $jml,
+                $ket === 'izin'            => $map[$key]['izin']    += $jml,
+                $ket === 'sakit'           => $map[$key]['sakit']   += $jml,
+                $ket === 'alpha', $ket === '' => $map[$key]['alpha'] += $jml,
+                default                    => $map[$key]['lainnya'] += $jml,
+            };
+        }
+        foreach ($map as &$b) {
+            $b['persen'] = $b['total'] > 0 ? round(($b['hadir'] / $b['total']) * 100, 1) : 0.0;
+        }
+        unset($b);
+        return array_values($map);
+    }
+
+    /** Rentang tahun absensi karyawan: [tahun_pertama, tahun_sekarang]. */
+    public static function tahunRentang(string $idKaryawan): array
+    {
+        $min = Database::query(
+            'SELECT MIN(YEAR(tanggal)) FROM absensi WHERE id_karyawan = ?',
+            [$idKaryawan]
+        )->fetchColumn();
+        $awal = $min ? (int) $min : (int) date('Y');
+        return [$awal, (int) date('Y')];
+    }
+
+    /**
+     * Jumlah hari kerja (Senin–Sabtu) efektif pada bulan tsb.
+     * Bulan berjalan hanya menghitung sampai hari ini; bulan depan = 0.
+     */
+    private static function hariKerjaBulan(int $tahun, int $bulan, \DateTimeImmutable $today): int
+    {
+        $last = (int) date('t', mktime(0, 0, 0, $bulan, 1, $tahun));
+        $count = 0;
+        for ($d = 1; $d <= $last; $d++) {
+            $date = new \DateTimeImmutable(sprintf('%04d-%02d-%02d', $tahun, $bulan, $d));
+            if ($date->format('N') === '7') { // Minggu libur
+                continue;
+            }
+            if ($date > $today) {
+                break;
+            }
+            $count++;
+        }
+        return $count;
+    }
+
+    /**
+     * Rekap 12 bulan (Januari–Desember) untuk satu tahun.
+     * Persentase = hadir / hari kerja efektif bulan tsb (bukan jumlah catatan).
+     * Alpha = catatan Alpha + hari kerja yang belum tercatat (untuk bulan berjalan/masa lalu).
+     */
+    public static function rekapTahun(string $idKaryawan, int $tahun): array
+    {
+        $stmt = Database::query(
+            'SELECT MONTH(tanggal) AS bulan, keterangan, COUNT(*) AS jml
+             FROM absensi WHERE id_karyawan = ? AND YEAR(tanggal) = ?
+             GROUP BY MONTH(tanggal), keterangan',
+            [$idKaryawan, $tahun]
+        );
+        $counts = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $m = (int) $row['bulan'];
+            if (!isset($counts[$m])) {
+                $counts[$m] = ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpha' => 0, 'lainnya' => 0];
+            }
+            $ket = strtolower(trim((string) ($row['keterangan'] ?? '')));
+            $jml = (int) $row['jml'];
+            match (true) {
+                $ket === 'hadir'             => $counts[$m]['hadir']    += $jml,
+                $ket === 'izin'              => $counts[$m]['izin']     += $jml,
+                $ket === 'sakit'             => $counts[$m]['sakit']    += $jml,
+                $ket === 'alpha', $ket === '' => $counts[$m]['alpha']    += $jml,
+                default                      => $counts[$m]['lainnya'] += $jml,
+            };
+        }
+
+        $today = new \DateTimeImmutable('today');
+        $hasil = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $c = $counts[$m] ?? ['hadir' => 0, 'izin' => 0, 'sakit' => 0, 'alpha' => 0, 'lainnya' => 0];
+            $hariKerja = self::hariKerjaBulan($tahun, $m, $today);
+            $tercatat = $c['hadir'] + $c['izin'] + $c['sakit'] + $c['alpha'] + $c['lainnya'];
+            // Hari kerja tanpa catatan apa pun dihitung Alpha (bulan lalu & berjalan)
+            $c['alpha'] += max(0, $hariKerja - $tercatat);
+            $hasil[] = [
+                'key'        => $tahun . '-' . str_pad((string) $m, 2, '0', STR_PAD_LEFT),
+                'tahun'      => $tahun,
+                'bulan'      => $m,
+                'hadir'      => $c['hadir'],
+                'izin'       => $c['izin'],
+                'sakit'      => $c['sakit'],
+                'alpha'      => $c['alpha'],
+                'lainnya'    => $c['lainnya'],
+                'hari_kerja' => $hariKerja,
+                'persen'     => $hariKerja > 0 ? min(100, round(($c['hadir'] / $hariKerja) * 100, 1)) : 0.0,
+            ];
+        }
+        return $hasil;
+    }
+
+    /** Detail harian absensi satu karyawan pada bulan/tahun tertentu (dengan alasan bila ada). */
+    public static function detailBulanan(string $idKaryawan, int $bulan, int $tahun): array
+    {
+        return Database::query(
+            'SELECT a.tanggal, a.jam_masuk, a.jam_keluar, a.keterangan,
+                    (SELECT l.alasan FROM absensi_laporan l
+                     WHERE l.id_karyawan = a.id_karyawan AND l.tanggal = a.tanggal
+                     LIMIT 1) AS alasan
+             FROM absensi a
+             WHERE a.id_karyawan = ? AND MONTH(a.tanggal) = ? AND YEAR(a.tanggal) = ?
+             ORDER BY a.tanggal ASC, a.id_absensi ASC',
+            [$idKaryawan, $bulan, $tahun]
+        )->fetchAll();
+    }
+
     public static function today(string $idKaryawan): ?array
     {
         $stmt = Database::query(

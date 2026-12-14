@@ -48,7 +48,7 @@
             <small class="text-muted">Maks 2 MB. Kosongkan untuk mempertahankan foto lama.</small>
             <?php
                 $fotoLama = !empty($item['foto'])
-                    ? url('assets/img/tim/' . basename($item['foto']))
+                    ? asset('img/team/' . basename($item['foto']))
                     : asset('img/team/team-' . (((int) $item['id_tim']) % 4 + 1) . '.jpg');
             ?>
             <div class="mt-2">

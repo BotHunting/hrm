@@ -78,9 +78,16 @@
             <?php else: ?>
             <div class="row">
                 <?php foreach ($tim as $i => $member):
-                    $foto = !empty($member['foto'])
-                        ? url('assets/img/tim/' . basename($member['foto']))
-                        : asset('img/team/team-' . ($i % 4 + 1) . '.jpg');
+                    $foto = '';
+                    if (!empty($member['foto'])) {
+                        $fotoFile = basename($member['foto']);
+                        if (is_file(dirname(__DIR__, 3) . '/public/assets/img/team/' . $fotoFile)) {
+                            $foto = asset('img/team/' . $fotoFile);
+                        }
+                    }
+                    if ($foto === '') {
+                        $foto = asset('img/team/team-' . ($i % 4 + 1) . '.jpg');
+                    }
                 ?>
                 <div class="col-lg-3 col-md-6">
                     <div class="member">
