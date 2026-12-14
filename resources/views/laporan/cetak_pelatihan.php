@@ -1,4 +1,4 @@
-<?php $periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun; $kopJudul = 'Laporan Pelatihan'; ?>
+<?php $periodeLabel = periode_label($bulan, $tahun); $kopJudul = 'Laporan Pelatihan'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

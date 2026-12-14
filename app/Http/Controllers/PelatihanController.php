@@ -14,12 +14,52 @@ class PelatihanController extends Controller
     protected ?string $layout = 'layouts/dashboard';
     public function index(): void
     {
+        $jabatan = (string) ($_SESSION['jabatan'] ?? 'karyawan');
+
+        // Role karyawan: hanya riwayat pelatihan yang diikuti sendiri, filter tahun.
+        if ($jabatan === 'karyawan') {
+            $myId = $this->myIdKaryawan();
+            $tahunSekarang = (int) date('Y');
+            $tahunAwal = $tahunSekarang;
+            $tahunAkhir = $tahunSekarang;
+            if ($myId) {
+                [$tahunAwal, $tahunAkhir] = PesertaPelatihan::tahunRentangKaryawan($myId);
+            }
+            $tahunOptions = [];
+            for ($t = $tahunAkhir; $t >= $tahunAwal; $t--) {
+                $tahunOptions[] = $t;
+            }
+            $req = (int) ($_GET['tahun'] ?? $tahunAkhir);
+            $tahunTerpilih = null; // null = semua tahun
+            if ($req !== 0 && $req >= $tahunAwal && $req <= $tahunAkhir) {
+                $tahunTerpilih = $req;
+            } elseif ($req !== 0) {
+                $tahunTerpilih = $tahunAkhir;
+            }
+            $riwayat = $myId ? PesertaPelatihan::riwayatKaryawan($myId, $tahunTerpilih) : [];
+
+            $this->view('pelatihan/index', [
+                'title' => 'Pelatihan',
+                'active' => 'pelatihan',
+                'jabatan' => $jabatan,
+                'modeKaryawan' => true,
+                'namaSendiri' => $myId ? (Karyawan::find($myId)['nama'] ?? '') : '',
+                'riwayat' => $riwayat,
+                'tahunTerpilih' => $tahunTerpilih,
+                'tahunOptions' => $tahunOptions,
+                'pesan' => $_SESSION['pesan'] ?? '',
+            ]);
+            unset($_SESSION['pesan']);
+            return;
+        }
+
         $this->view('pelatihan/index', [
             'title' => 'Pelatihan',
             'active' => 'pelatihan',
             'pelatihan' => Pelatihan::all(),
             'pesertaMap' => Pelatihan::pesertaPerPelatihan(),
-            'jabatan' => $_SESSION['jabatan'] ?? 'karyawan',
+            'jabatan' => $jabatan,
+            'modeKaryawan' => false,
             'pesan' => $_SESSION['pesan'] ?? '',
         ]);
         unset($_SESSION['pesan']);
@@ -188,6 +228,12 @@ class PelatihanController extends Controller
         $id = (int) ($_GET['id_pelatihan'] ?? 0);
         $stmt = Database::query('SELECT * FROM peserta_pelatihan WHERE id_pelatihan = ? ORDER BY id_peserta', [$id]);
         $this->json($stmt->fetchAll());
+    }
+
+    private function myIdKaryawan(): ?string
+    {
+        $username = (string) ($_SESSION['username'] ?? '');
+        return $username !== '' ? Karyawan::idByUsername($username) : null;
     }
 
     private function readForm(): array

@@ -132,6 +132,65 @@ if (!function_exists('is_valid_image')) {
     }
 }
 
+if (!function_exists('bulan_ke_int')) {
+    /**
+     * Normalisasi bulan ke int 1-12.
+     * Menerima int/string angka ('3'), nama Indonesia ('Januari'..'Desember'),
+     * nama Inggris ('January'..'December'), atau singkatan ('Jan','Feb', dst).
+     * Return 0 bila tidak dikenali.
+     */
+    function bulan_ke_int($bulan): int
+    {
+        if (is_int($bulan) || (is_string($bulan) && ctype_digit($bulan))) {
+            $n = (int) $bulan;
+            return ($n >= 1 && $n <= 12) ? $n : 0;
+        }
+        $nama = strtolower(trim((string) $bulan));
+        if ($nama === '') {
+            return 0;
+        }
+        $id = ['januari','februari','maret','april','mei','juni','juli','agustus','september','oktober','november','desember'];
+        $en = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+        $idSingkat = ['jan','feb','mar','apr','mei','jun','jul','agu','ags','sep','okt','nov','des'];
+        $enSingkat = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+        foreach ([$id, $en] as $i => $list) {
+            $pos = array_search($nama, $list, true);
+            if ($pos !== false) {
+                return $pos + 1;
+            }
+        }
+        foreach ([$idSingkat, $enSingkat] as $list) {
+            $pos = array_search($nama, $list, true);
+            if ($pos !== false) {
+                return $pos + 1;
+            }
+        }
+        return 0;
+    }
+}
+
+if (!function_exists('bulan_label')) {
+    /** Nama bulan Bahasa Indonesia untuk int/nama bulan apa pun. */
+    function bulan_label($bulan): string
+    {
+        static $nama = [
+            1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April',
+            5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus',
+            9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember',
+        ];
+        $n = bulan_ke_int($bulan);
+        return $n > 0 ? $nama[$n] : (string) $bulan;
+    }
+}
+
+if (!function_exists('periode_label')) {
+    /** Label periode "Januari 2024" yang tahan terhadap penyimpanan bulan campuran. */
+    function periode_label($bulan, $tahun): string
+    {
+        return bulan_label($bulan) . ' ' . (int) $tahun;
+    }
+}
+
 if (!function_exists('nav_tabs')) {
     /** Daftar menu yang boleh diakses jabatan session saat ini. */
     function nav_tabs(): array

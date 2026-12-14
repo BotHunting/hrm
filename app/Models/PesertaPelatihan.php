@@ -59,4 +59,40 @@ class PesertaPelatihan
     {
         return Database::query('SELECT nama_peserta, nilai FROM peserta_pelatihan')->fetchAll();
     }
+
+    /**
+     * Riwayat pelatihan yang diikuti satu karyawan (role karyawan).
+     * $tahun = null berarti semua tahun; selain itu filter YEAR(tanggal_mulai).
+     */
+    public static function riwayatKaryawan(string $idKaryawan, ?int $tahun): array
+    {
+        $sql = 'SELECT pelatihan.*, peserta_pelatihan.id_peserta, peserta_pelatihan.nilai,
+                       peserta_pelatihan.honor_pelatihan, peserta_pelatihan.biaya AS biaya_peserta
+                FROM peserta_pelatihan
+                INNER JOIN pelatihan ON peserta_pelatihan.id_pelatihan = pelatihan.id_pelatihan
+                WHERE peserta_pelatihan.id_karyawan = ?';
+        $params = [$idKaryawan];
+        if ($tahun !== null) {
+            $sql .= ' AND YEAR(pelatihan.tanggal_mulai) = ?';
+            $params[] = $tahun;
+        }
+        $sql .= ' ORDER BY pelatihan.tanggal_mulai DESC, pelatihan.id_pelatihan DESC';
+        return Database::query($sql, $params)->fetchAll();
+    }
+
+    /** Rentang tahun pelatihan karyawan: [tahun awal, tahun berjalan]. */
+    public static function tahunRentangKaryawan(string $idKaryawan): array
+    {
+        $awal = (int) Database::query(
+            'SELECT MIN(YEAR(pelatihan.tanggal_mulai)) FROM peserta_pelatihan
+             INNER JOIN pelatihan ON peserta_pelatihan.id_pelatihan = pelatihan.id_pelatihan
+             WHERE peserta_pelatihan.id_karyawan = ?',
+            [$idKaryawan]
+        )->fetchColumn();
+        $akhir = (int) date('Y');
+        if ($awal <= 0) {
+            $awal = $akhir;
+        }
+        return [$awal, $akhir];
+    }
 }

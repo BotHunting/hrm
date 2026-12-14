@@ -4,7 +4,7 @@ $hadir = json_encode(array_map(fn($r) => (int) $r['hadir'], $rows));
 $izin = json_encode(array_map(fn($r) => (int) $r['izin'], $rows));
 $sakit = json_encode(array_map(fn($r) => (int) $r['sakit'], $rows));
 $alpha = json_encode(array_map(fn($r) => (int) $r['alpha'], $rows));
-$periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun;
+$periodeLabel = periode_label($bulan, $tahun);
 $kopJudul = 'Laporan Absensi Karyawan';
 ?>
 <!DOCTYPE html>

@@ -75,4 +75,15 @@ class JabatanController extends Controller
         $_SESSION['pesan'] = 'Data jabatan berhasil diperbarui.';
         $this->redirect('/besaran-gaji');
     }
+
+    /** POST /jabatan/hapus/{id} — hapus besaran gaji (khusus CEO). */
+    public function destroy(string $id): void
+    {
+        if (!csrf_verify()) {
+            $this->redirect('/besaran-gaji');
+        }
+        Salary::delete((int) $id);
+        $_SESSION['pesan'] = 'Besaran gaji berhasil dihapus.';
+        $this->redirect('/besaran-gaji');
+    }
 }

@@ -1,6 +1,6 @@
 <?php
 $totalGaji = array_sum(array_map(fn($r) => (float) $r['total_gaji'], $rows));
-$periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun;
+$periodeLabel = periode_label($bulan, $tahun);
 $kopJudul = 'Laporan Gaji Karyawan';
 ?>
 <!DOCTYPE html>
@@ -53,7 +53,7 @@ $kopJudul = 'Laporan Gaji Karyawan';
                     <tr>
                         <td><?= e($r['id_karyawan']) ?></td>
                         <td><?= e($r['nama']) ?></td>
-                        <td class="ctr"><?= e(date('F', mktime(0, 0, 0, (int) $r['bulan'], 1))) ?></td>
+                        <td class="ctr"><?= e(bulan_label($r['bulan'])) ?></td>
                         <td class="ctr"><?= e($r['tahun']) ?></td>
                         <td class="num">Rp <?= e(number_format((float) $r['gaji_pokok'], 0, ',', '.')) ?></td>
                         <td class="num"><?= e($r['jumlah_absensi']) ?></td>

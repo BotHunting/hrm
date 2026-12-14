@@ -21,9 +21,14 @@ class Salary
 
     public static function byJabatan(string $jabatan): ?array
     {
-        $stmt = Database::query('SELECT upah, gaji_harian FROM salary WHERE jabatan = ?', [$jabatan]);
+        $stmt = Database::query('SELECT * FROM salary WHERE jabatan = ?', [$jabatan]);
         $row = $stmt->fetch();
         return $row === false ? null : $row;
+    }
+
+    public static function delete(int $id): bool
+    {
+        return Database::query('DELETE FROM salary WHERE id_jabatan = ?', [$id])->rowCount() > 0;
     }
 
     public static function create(string $jabatan, int $upah): bool

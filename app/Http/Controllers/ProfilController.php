@@ -31,6 +31,7 @@ class ProfilController extends Controller
             'active' => 'profil',
             'karyawan' => $karyawan,
             'foto' => Karyawan::fotoUrl($karyawan),
+            'role' => (string) ($_SESSION['jabatan'] ?? 'karyawan'),
             'pesan' => $_SESSION['pesan'] ?? '',
             'error' => $_SESSION['profil_error'] ?? '',
         ]);
@@ -43,16 +44,22 @@ class ProfilController extends Controller
         $idKaryawan = Karyawan::idByUsername($username);
         $karyawan = $idKaryawan ? Karyawan::find($idKaryawan) : null;
 
-        $this->view('karyawan/edit', [
+        if (!$karyawan) {
+            $this->redirect('/profil');
+        }
+
+        $this->view('profil/edit', [
             'title' => 'Edit Profil',
             'active' => 'profil',
             'karyawan' => $karyawan,
-            'jabatan_options' => Karyawan::jabatanList(),
-            'formAction' => 'profil',
-            'cancelUrl' => 'profil',
+            'foto' => Karyawan::fotoUrl($karyawan),
+            'role' => (string) ($_SESSION['jabatan'] ?? 'karyawan'),
+            'jabatan_options' => in_array(($_SESSION['jabatan'] ?? ''), ['admin', 'ceo'], true)
+                ? Karyawan::jabatanList() : [],
             'pesan' => $_SESSION['pesan'] ?? '',
+            'error' => $_SESSION['profil_error'] ?? '',
         ]);
-        unset($_SESSION['pesan']);
+        unset($_SESSION['pesan'], $_SESSION['profil_error']);
     }
 
     /** POST /profil/password — ubah password mandiri untuk semua role. */
@@ -101,6 +108,7 @@ class ProfilController extends Controller
         if (!$idKaryawan) {
             $this->redirect('/profil');
         }
-        (new KaryawanController())->update($idKaryawan);
+        // Self-service: hak edit field mengikuti role session (diverifikasi ulang di KaryawanController::update).
+        (new KaryawanController())->update($idKaryawan, (string) ($_SESSION['jabatan'] ?? 'karyawan'));
     }
 }

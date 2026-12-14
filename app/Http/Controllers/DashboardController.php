@@ -16,7 +16,9 @@ class DashboardController extends Controller
         $this->view('dashboard/index', [
             'title' => 'Dashboard',
             'active' => '',
-            'stats' => $this->stats(),
+            // Statistik agregat hanya untuk admin/ceo — karyawan tidak perlu
+            // mengetahui jumlah seluruh karyawan/pengguna.
+            'stats' => (($_SESSION['jabatan'] ?? '') === 'karyawan') ? [] : $this->stats(),
         ]);
     }
 

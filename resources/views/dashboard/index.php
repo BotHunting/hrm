@@ -13,6 +13,7 @@ $modul = [
     'pengguna'  => ['Pengguna', 'Kelola akun & hak akses', 'bi bi-person-gear', 'info'],
     'laporan'   => ['Pelaporan', 'Laporan & halaman cetak', 'bi bi-file-earmark-text', 'warning'],
     'profil'    => ['Profil', 'Data diri & preferensi', 'bi bi-person-circle', 'brand'],
+    'slip-gaji' => ['Slip Gaji Saya', 'Lihat & cetak slip gaji pribadi', 'bi bi-receipt', 'success'],
 ];
 ?>
 

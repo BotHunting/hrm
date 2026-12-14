@@ -1,7 +1,7 @@
 <?php
 $labels = json_encode(array_map(fn($r) => $r['nama'], $grafik ?? []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 $nilai = json_encode(array_map(fn($r) => (float) $r['penilaian'], $grafik ?? []));
-$periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun;
+$periodeLabel = periode_label($bulan, $tahun);
 $kopJudul = 'Laporan Kinerja Karyawan';
 ?>
 <!DOCTYPE html>

@@ -238,13 +238,16 @@ $icons = [
         // Pencarian instan — input.js-live-search memfilter baris tabel
         // (tbody tr) atau kartu (.js-live-card) dalam .js-live-scope terdekat.
         // Baris anak/sub-item memakai class .js-sub-row dan ikut status baris induknya.
+        // Filter tambahan: select[data-live-filter="nama"] mencocokkan atribut
+        // data-f-nama pada tiap baris/kartu. Mengirim event 'hrm:livefilter'.
         (function () {
             document.querySelectorAll('input.js-live-search').forEach(function (input) {
                 var scope = input.closest('.js-live-scope') || document;
                 var rows = scope.querySelectorAll('tbody tr, .js-live-card');
                 var empty = scope.querySelector('.js-live-empty');
                 if (!rows.length) return;
-                input.addEventListener('input', function () {
+                var filters = scope.querySelectorAll('select[data-live-filter]');
+                function applyFilter() {
                     var q = input.value.trim().toLowerCase();
                     var visible = 0;
                     var lastVisible = true;
@@ -254,12 +257,24 @@ $icons = [
                             return;
                         }
                         var show = q === '' || row.textContent.toLowerCase().indexOf(q) !== -1;
+                        filters.forEach(function (sel) {
+                            var val = sel.value;
+                            if (val !== '' && row.getAttribute('data-f-' + sel.dataset.liveFilter) !== val) {
+                                show = false;
+                            }
+                        });
                         lastVisible = show;
                         row.style.display = show ? '' : 'none';
                         if (show) visible++;
                     });
-                    if (empty) empty.classList.toggle('d-none', !(q !== '' && visible === 0));
-                });
+                    if (empty) empty.classList.toggle('d-none', !(visible === 0));
+                    scope.dispatchEvent(new CustomEvent('hrm:livefilter', {
+                        detail: { visible: visible, total: rows.length }
+                    }));
+                }
+                input.addEventListener('input', applyFilter);
+                filters.forEach(function (sel) { sel.addEventListener('change', applyFilter); });
+                applyFilter();
             });
         })();
     </script>

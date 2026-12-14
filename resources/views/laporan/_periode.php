@@ -8,7 +8,7 @@ $reset  = $action;
         <label for="bulan" class="form-label mb-1">Bulan</label>
         <select id="bulan" name="bulan" class="form-select">
             <?php for ($i = 1; $i <= 12; $i++): ?>
-                <option value="<?= $i ?>" <?= $i === (int) $bulan ? 'selected' : '' ?>><?= e(date('F', mktime(0, 0, 0, $i, 1))) ?></option>
+                <option value="<?= $i ?>" <?= $i === (int) $bulan ? 'selected' : '' ?>><?= e(bulan_label($i)) ?></option>
             <?php endfor; ?>
         </select>
     </div>

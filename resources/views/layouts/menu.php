@@ -8,6 +8,7 @@ function nav_menu(string $jabatan): array
             ['route' => 'absensi', 'label' => 'Absensi'],
             ['route' => 'kinerja', 'label' => 'Kinerja'],
             ['route' => 'pelatihan', 'label' => 'Pelatihan'],
+            ['route' => 'slip-gaji', 'label' => 'Slip Gaji Saya'],
             ['route' => 'profil', 'label' => 'Profil'],
         ],
         'admin' => [

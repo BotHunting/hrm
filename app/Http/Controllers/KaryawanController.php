@@ -30,6 +30,7 @@ class KaryawanController extends Controller
             'title' => 'Tambah Karyawan',
             'active' => 'karyawan',
             'jabatan_options' => Karyawan::jabatanList(),
+            'role' => (string) ($_SESSION['jabatan'] ?? ''),
             'pesan' => '',
         ]);
     }
@@ -42,14 +43,21 @@ class KaryawanController extends Controller
 
         $id = Karyawan::nextId();
         $data = $this->readForm();
-        $data['upah'] = 0;
-        $data['gaji_harian'] = 0;
         $data['foto'] = '';
 
-        $gaji = Salary::byJabatan((string) ($_POST['jabatan'] ?? ''));
-        if ($gaji) {
-            $data['upah'] = (int) $gaji['upah'];
-            $data['gaji_harian'] = (int) $gaji['gaji_harian'];
+        if (($_SESSION['jabatan'] ?? '') === 'ceo') {
+            // CEO boleh menyesuaikan nominal gaji manual.
+            $data['upah'] = max(0, (int) ($_POST['upah'] ?? 0));
+            $data['gaji_harian'] = max(0, (int) ($_POST['gaji_harian'] ?? 0));
+        } else {
+            // Admin & lainnya: gaji selalu mengikuti master salary jabatan.
+            $data['upah'] = 0;
+            $data['gaji_harian'] = 0;
+            $gaji = Salary::byJabatan((string) ($_POST['jabatan'] ?? ''));
+            if ($gaji) {
+                $data['upah'] = (int) $gaji['upah'];
+                $data['gaji_harian'] = (int) $gaji['gaji_harian'];
+            }
         }
 
         $error = $this->handleFoto($id);
@@ -72,28 +80,61 @@ class KaryawanController extends Controller
             'active' => 'karyawan',
             'karyawan' => $karyawan,
             'jabatan_options' => Karyawan::jabatanList(),
+            'role' => (string) ($_SESSION['jabatan'] ?? ''),
             'pesan' => $_SESSION['pesan'] ?? '',
         ]);
         unset($_SESSION['pesan']);
     }
 
-    public function update(string $id): void
+    /**
+     * $selfRole = null  → update manajemen oleh admin/ceo (POST upah/gaji_harian dipakai).
+     * $selfRole diisi   → self-service profil; pembatasan field per role:
+     *   karyawan: jabatan, upah & gaji_harian dikunci (pakai nilai existing).
+     *   admin   : jabatan boleh diganti, upah & gaji_harian dikunci.
+     *   ceo     : semua field boleh diubah (upah/gaji_harian divalidasi >= 0).
+     */
+    public function update(string $id, ?string $selfRole = null): void
     {
+        $mandiri = $selfRole !== null;
         if (!csrf_verify()) {
-            $this->redirect('/karyawan/edit/' . $id);
+            $this->redirect($mandiri ? '/profil' : '/karyawan/edit/' . $id);
         }
         $karyawan = Karyawan::find($id);
         if (!$karyawan) {
-            $this->redirect('/karyawan');
+            $this->redirect($mandiri ? '/profil' : '/karyawan');
         }
 
         $data = $this->readForm();
-        $data['upah'] = (int) ($_POST['upah'] ?? 0);
-        $data['gaji_harian'] = (int) ($_POST['gaji_harian'] ?? 0);
+        // Role efektif: self-service memakai $selfRole; manajemen memakai session.
+        $roleAkses = $selfRole ?? (string) ($_SESSION['jabatan'] ?? '');
+        if ($selfRole === 'karyawan') {
+            $data['jabatan'] = (string) ($karyawan['jabatan'] ?? '');
+            $data['upah'] = (int) ($karyawan['upah'] ?? 0);
+            $data['gaji_harian'] = (int) ($karyawan['gaji_harian'] ?? 0);
+        } else {
+            // Self-service non-karyawan: jabatan wajib dari master salary yang valid.
+            if ($mandiri && !in_array($data['jabatan'], Karyawan::jabatanList(), true)) {
+                $data['jabatan'] = (string) ($karyawan['jabatan'] ?? '');
+            }
+            if ($roleAkses === 'admin') {
+                // Admin (manajemen & self-service): gaji selalu mengikuti master salary jabatan.
+                $gaji = Salary::byJabatan($data['jabatan']);
+                $data['upah'] = $gaji ? (int) $gaji['upah'] : (int) ($karyawan['upah'] ?? 0);
+                $data['gaji_harian'] = $gaji ? (int) $gaji['gaji_harian'] : (int) ($karyawan['gaji_harian'] ?? 0);
+            } else {
+                // CEO (manajemen & self-service): nominal gaji boleh diatur manual.
+                $data['upah'] = max(0, (int) ($_POST['upah'] ?? $karyawan['upah'] ?? 0));
+                $data['gaji_harian'] = max(0, (int) ($_POST['gaji_harian'] ?? $karyawan['gaji_harian'] ?? 0));
+            }
+        }
         $data['foto'] = $karyawan['foto'] ?? '';
 
         $fotoBaru = $this->handleFoto($id, false);
         if ($fotoBaru !== null) {
+            if ($mandiri) {
+                $_SESSION['profil_error'] = $fotoBaru;
+                $this->redirect('/profil/edit');
+            }
             $this->renderEditError($id, $karyawan, $fotoBaru);
             return;
         }
@@ -103,7 +144,7 @@ class KaryawanController extends Controller
 
         Karyawan::update($id, $data);
         $_SESSION['pesan'] = 'Data karyawan berhasil diperbarui.';
-        $this->redirect('/profil');
+        $this->redirect($mandiri ? '/profil' : '/karyawan');
     }
 
     public function confirmDelete(string $id): void
@@ -161,8 +202,8 @@ class KaryawanController extends Controller
             return 'Gagal mengunggah file foto.';
         }
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, ['jpg', 'jpeg', 'png'], true)) {
-            return 'Hanya file JPG, JPEG, atau PNG yang diperbolehkan.';
+        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
+            return 'Hanya file JPG, JPEG, PNG, atau WebP yang diperbolehkan.';
         }
         if ($file['size'] > self::MAX_UPLOAD) {
             return 'Ukuran file melebihi batas maksimal (1 MB).';
@@ -186,6 +227,7 @@ class KaryawanController extends Controller
             'title' => 'Tambah Karyawan',
             'active' => 'karyawan',
             'jabatan_options' => Karyawan::jabatanList(),
+            'role' => (string) ($_SESSION['jabatan'] ?? ''),
             'pesan' => $pesan,
         ]);
     }
@@ -197,6 +239,7 @@ class KaryawanController extends Controller
             'active' => 'karyawan',
             'karyawan' => $karyawan,
             'jabatan_options' => Karyawan::jabatanList(),
+            'role' => (string) ($_SESSION['jabatan'] ?? ''),
             'pesan' => $pesan,
         ]);
     }

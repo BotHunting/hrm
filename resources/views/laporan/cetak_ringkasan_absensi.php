@@ -1,6 +1,6 @@
 <?php
 $periodeQ = 'bulan=' . (int) $bulan . '&tahun=' . (int) $tahun;
-$periodeLabel = date('F', mktime(0, 0, 0, (int) $bulan, 1)) . ' ' . (int) $tahun;
+$periodeLabel = periode_label($bulan, $tahun);
 $kopJudul = 'Laporan Absensi Karyawan';
 ?>
 <!DOCTYPE html>
@@ -40,7 +40,7 @@ $kopJudul = 'Laporan Absensi Karyawan';
                     <label for="bulan">Pilih Bulan:</label>
                     <select id="bulan" name="bulan">
                         <?php for ($i = 1; $i <= 12; $i++): ?>
-                            <option value="<?= $i ?>" <?= $i === (int) $bulan ? 'selected' : '' ?>><?= e(date('F', mktime(0, 0, 0, $i, 1))) ?></option>
+                            <option value="<?= $i ?>" <?= $i === (int) $bulan ? 'selected' : '' ?>><?= e(bulan_label($i)) ?></option>
                         <?php endfor; ?>
                     </select>
                     <label for="tahun">Pilih Tahun:</label>

@@ -28,7 +28,7 @@
                 <tr>
                     <td><?= e($r['id_karyawan']) ?></td>
                     <td><?= e($r['nama']) ?></td>
-                    <td><?= e(date('F', mktime(0, 0, 0, (int) $r['bulan'], 1))) ?></td>
+                    <td><?= e(bulan_label($r['bulan'])) ?></td>
                     <td><?= e($r['tahun']) ?></td>
                     <td><?= e($r['penilaian']) ?></td>
                     <td><?= e($r['kategori_penilaian']) ?></td>

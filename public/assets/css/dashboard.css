@@ -672,3 +672,109 @@ body {
 
 /* Sel status kosong di tengah kolom */
 .hrm-content td.text-center.text-muted { padding: 1.1rem .75rem; }
+
+/* ==========================================================================
+   Modul Karyawan — kartu grid, mode tabel & modal detail
+   ========================================================================== */
+.km-card {
+    background: var(--hrm-card);
+    border: 1px solid var(--hrm-line);
+    border-radius: var(--hrm-radius);
+    box-shadow: var(--hrm-shadow);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.km-card-img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: top;
+    background: #f2f4f7;
+}
+.km-card-body {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+.km-card-name {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    cursor: pointer;
+}
+.km-card-name:hover { color: var(--hrm-brand-dark); }
+.km-badge-jabatan {
+    align-self: flex-start;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--hrm-brand-dark);
+    background: var(--hrm-brand-soft);
+    border: 1px solid var(--hrm-line);
+    border-radius: 999px;
+    padding: .2rem .65rem;
+}
+.km-meta { font-size: .82rem; color: var(--hrm-muted); }
+.km-meta i { width: 1rem; text-align: center; }
+.km-gaji {
+    font-size: .85rem;
+    margin-top: auto;
+    padding-top: .55rem;
+    border-top: 1px dashed var(--hrm-line);
+}
+.km-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .5rem;
+}
+.km-actions .btn { margin-right: 0; }
+.km-avatar {
+    width: 44px;
+    height: 44px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: top;
+    border-radius: var(--hrm-radius-sm);
+    background: #f2f4f7;
+}
+.km-avatar-lg {
+    width: 72px;
+    height: 72px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: top;
+    border-radius: var(--hrm-radius-sm);
+    background: #f2f4f7;
+    flex: none;
+}
+.km-link { color: inherit; text-decoration: none; }
+.km-link:hover { color: var(--hrm-brand-dark); text-decoration: underline; }
+.km-detail-list dt { font-weight: 600; color: var(--hrm-muted); font-size: .82rem; }
+.km-detail-list dd { font-size: .88rem; margin-bottom: .4rem; }
+.km-filter-jabatan { flex: 0 1 auto; }
+.km-view-toggle .btn { font-weight: 600; }
+
+/* ===== Modul Penggajian (/gaji) ===== */
+.gj-summary-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--hrm-radius-sm, 10px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    flex: none;
+}
+.gj-summary-label { font-size: .75rem; color: var(--hrm-muted, #64748b); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.gj-summary-value { font-size: 1.15rem; font-weight: 700; line-height: 1.2; }
+.gj-summary-sub { font-size: .72rem; color: var(--hrm-muted, #94a3b8); }
+.gj-chips { display: flex; flex-wrap: wrap; gap: .25rem; max-width: 340px; }
+.gj-chips .badge { font-weight: 500; white-space: nowrap; }
+.gj-table td, .gj-table th { vertical-align: middle; }
+.gj-table .col-action { white-space: nowrap; }
+.gj-struk { border: 1px solid #e2e8f0; }
+.gj-struk-total span:last-child { font-variant-numeric: tabular-nums; }

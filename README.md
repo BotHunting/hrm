@@ -73,6 +73,34 @@ docs/                    # ARSITEKTUR.md, AUDIT.md, sim_hrm.sql, migrations/
 
 - **Chrome DevTools MCP** — audit UI live di browser. Konfigurasi di `.devin/mcp_config.json` (`npx -y chrome-devtools-mcp@latest --no-usage-statistics`). Prasyarat: Node.js LTS + Google Chrome. Skill audit frontend/backend: `.devin/skills/fullstack-audit/SKILL.md` (lihat juga `AGENTS.md`).
 
+### Automated Test Suite (`tests/`)
+
+Satu perintah untuk verifikasi sebelum commit (PHP CLI 8.6, tanpa dependency eksternal — cURL/stream HTTP + cookie jar):
+
+```
+php tests/run.php [base_url]        # default: http://localhost/hrm
+php tests/run.php http://localhost/hrm
+```
+
+Runner menjalankan 3 suite dan keluar dengan **exit code 1 bila ada FAIL** (siap jadi pre-commit hook):
+
+| File | Isi |
+|---|---|
+| `tests/syntax_and_lint_test.php` | `php -l` (atau `token_get_all` fallback) seluruh `.php` di `app/`, `config/`, `public/`, `resources/views/`, `routes/`, `tests/` + scan pola deprecated PHP 8.6 (`SORT_LOCALE_STRING`, `strftime`, implicit nullable, dsb.) + `declare(strict_types=1)` |
+| `tests/security_audit_test.php` | Rute `routes/web.php` wajib middleware `auth`/`role:` yang tepat; setiap `<form method="post">` di view wajib `csrf_field()`; aset penting di `public/assets/img/` tidak hilang |
+| `tests/http_routes_test.php` | Smoke test HTTP semua rute GET lintas role — **guest** (publik 200, internal ditolak), **karyawan/admin** (halaman yang diizinkan 200, rute terlarang 403); tiap respons HTML dipindai `Deprecated:`/`Warning:`/`Notice:`/`Fatal error:` |
+
+Kredensial role via environment variable (password tidak ditulis di repo):
+
+```
+TEST_ADMIN_USER=admin TEST_ADMIN_PASS=... \
+TEST_KARYAWAN_USER=2024001 TEST_KARYAWAN_PASS=... \
+TEST_CEO_USER=ceo TEST_CEO_PASS=... \
+php tests/run.php http://localhost/hrm
+```
+
+Role tanpa env kredensial di-**SKIP** secara anggun (tidak gagal). Smoke test murni (tanpa DB/HTTP) tetap tersedia: `php tests/smoke.php`.
+
 ## Keamanan
 
 - Semua query memakai PDO prepared statements
