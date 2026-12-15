@@ -51,7 +51,7 @@ $roleAllowed = [
     ],
     'admin' => [
         '/dashboard', '/karyawan', '/karyawan/tambah', '/karyawan/edit/2024001',
-        '/absensi', '/absensi/tambah', '/kinerja', '/kinerja/tambah',
+        '/absensi', '/absensi/tambah', '/kinerja', '/kinerja/tambah', '/kinerja/edit/46',
         '/pelatihan', '/pelatihan/tambah', '/pelatihan/penilaian', '/pelatihan/grafik',
         '/gaji', '/gaji/tambah', '/gaji/edit/14', '/gaji/besaran', '/besaran-gaji',
         '/gaji/cetak-terpilih?ids=14',
@@ -64,7 +64,7 @@ $roleAllowed = [
     ],
     'ceo' => [
         '/dashboard', '/karyawan', '/karyawan/tambah', '/karyawan/edit/2024001',
-        '/absensi', '/absensi/tambah', '/kinerja', '/kinerja/tambah',
+        '/absensi', '/absensi/tambah', '/kinerja', '/kinerja/tambah', '/kinerja/edit/46',
         '/pelatihan', '/pelatihan/tambah', '/pelatihan/penilaian', '/pelatihan/grafik',
         '/gaji', '/gaji/tambah', '/gaji/edit/14', '/gaji/besaran', '/besaran-gaji',
         '/gaji/cetak-terpilih?ids=14',
@@ -82,7 +82,7 @@ $roleAllowed = [
 $roleForbidden = [
     'karyawan' => [
         '/karyawan', '/karyawan/tambah', '/absensi/tambah', '/absensi/bolos',
-        '/kinerja/tambah', '/pelatihan/tambah', '/pelatihan/grafik',
+        '/kinerja/tambah', '/kinerja/edit/46', '/pelatihan/tambah', '/pelatihan/grafik',
         '/gaji', '/gaji/besaran', '/gaji/slip/14', '/gaji/cetak-terpilih?ids=14', '/slip-gaji/cetak/18',
         '/pengguna', '/laporan', '/laporan/absensi', '/kuantitas-sdm',
         '/kelola-blog', '/kelola-galery', '/kelola-testimoni', '/kelola-tim',

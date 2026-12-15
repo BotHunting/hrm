@@ -22,6 +22,7 @@ function nav_menu(string $jabatan): array
     ];
     $akun = [
         ['group' => 'Akun & Pengaturan', 'route' => 'pengguna', 'label' => 'Pengguna'],
+        ['group' => 'Akun & Pengaturan', 'route' => 'pengaturan', 'label' => 'Pengaturan'],
         ['group' => 'Akun & Pengaturan', 'route' => 'profil', 'label' => 'Profil'],
     ];
 

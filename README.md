@@ -123,7 +123,7 @@ Role tanpa env kredensial di-**SKIP** secara anggun (tidak gagal). Smoke test mu
 
 ## Lisensi
 
-Proprietary — © CV. Saksana Antakara / Bot Hunting. Semua hak dilindungi; lihat [LICENSE](LICENSE).
+**Proprietary** — © CV. Saksana Antakara / Bot Hunting. Bukan open-source: kode hanya untuk evaluasi **30 hari**; penggunaan produksi/komersial memerlukan lisensi tertulis terpisah. Lihat [LICENSE](LICENSE).
 
 ---
 

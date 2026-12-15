@@ -351,7 +351,10 @@ CREATE TABLE `kinerja_laporan` (
   `tahun` int DEFAULT NULL,
   `penilaian` decimal(5,0) DEFAULT NULL,
   `kategori_penilaian` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `saran_rekomendasi` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci
+  `saran_rekomendasi` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci,
+  `nominal_kinerja` int DEFAULT NULL,
+  `persentase_absensi` decimal(5,1) DEFAULT NULL,
+  `besaran_tunjangan` int DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -773,3 +776,34 @@ INSERT INTO `tim_kami` (`nama_divisi`, `peran_singkat`, `deskripsi`, `foto`, `ur
 ('Operasional', 'Pelaksanaan Layanan', 'Menjalankan seluruh aktivitas layanan sehari-hari dengan disiplin, tanggap, dan mengutamakan ketepatan hasil kerja.', 'team-2.jpg', 2, 'published'),
 ('Kualitas', 'Standar & Kontrol Mutu', 'Menetapkan dan mengawasi standar mutu agar setiap hasil kerja konsisten, terukur, dan sesuai harapan klien.', 'team-3.jpg', 3, 'published'),
 ('HR & Umum', 'Dukungan Internal', 'Mengelola administrasi internal, pengembangan SDM, dan kebutuhan operasional perusahaan secara efisien.', 'team-4.jpg', 4, 'published');
+
+
+-- Migrasi: nominal kinerja (docs/migrations/kinerja_nominal.sql)
+ALTER TABLE `kinerja_laporan`
+    ADD COLUMN `nominal_kinerja` INT NULL DEFAULT NULL AFTER `saran_rekomendasi`;
+
+-- Migrasi: komponen tunjangan kinerja (docs/migrations/kinerja_tunjangan.sql)
+ALTER TABLE `kinerja_laporan`
+    ADD COLUMN `persentase_absensi` DECIMAL(5,1) NULL DEFAULT NULL AFTER `nominal_kinerja`,
+    ADD COLUMN `besaran_tunjangan` INT NULL DEFAULT NULL AFTER `persentase_absensi`;
+
+-- Migrasi: pengaturan identitas situs & besaran tunjangan global (docs/migrations/pengaturan_situs.sql)
+CREATE TABLE IF NOT EXISTS `pengaturan_situs` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `nama_perusahaan` VARCHAR(255) DEFAULT NULL,
+  `alamat` TEXT DEFAULT NULL,
+  `telepon` VARCHAR(50) DEFAULT NULL,
+  `email` VARCHAR(255) DEFAULT NULL,
+  `website` VARCHAR(255) DEFAULT NULL,
+  `logo` VARCHAR(255) DEFAULT NULL,
+  `besaran_tunjangan_kinerja` INT NOT NULL DEFAULT 0,
+  `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+INSERT INTO `pengaturan_situs`
+  (`nama_perusahaan`, `alamat`, `telepon`, `email`, `website`, `logo`, `besaran_tunjangan_kinerja`)
+SELECT 'CV. Saksana Antakara',
+       'Jl. Pare No.24, Tejoagung, Kec. Metro Timur, Kota Metro, Lampung 34123',
+       NULL, 'saksana.antakara@mailnesia.com', NULL, 'assets/img/Logo.jpeg', 1000000
+WHERE NOT EXISTS (SELECT 1 FROM `pengaturan_situs`);

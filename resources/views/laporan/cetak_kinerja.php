@@ -42,7 +42,7 @@ $kopJudul = 'Laporan Kinerja Karyawan';
                     <thead>
                         <tr>
                             <th>ID Karyawan</th><th>Nama Karyawan</th><th class="ctr">Bulan</th><th class="ctr">Tahun</th>
-                            <th class="num">Penilaian</th><th>Kategori Penilaian</th><th>Saran dan Rekomendasi</th>
+                            <th class="num">Penilaian</th><th>Kategori Penilaian</th><th class="ctr">Presensi</th><th class="num">Besaran Tunjangan</th><th class="num">Nominal Kinerja</th><th>Saran dan Rekomendasi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -54,11 +54,14 @@ $kopJudul = 'Laporan Kinerja Karyawan';
                             <td class="ctr"><?= e($r['tahun']) ?></td>
                             <td class="num"><?= e($r['penilaian']) ?></td>
                             <td><?= e($r['kategori_penilaian']) ?></td>
+                            <td class="ctr"><?= isset($r['persentase_absensi']) && $r['persentase_absensi'] !== null ? e(rtrim(rtrim(number_format((float) $r['persentase_absensi'], 1, ',', '.'), '0'), ',')) . '%' : '-' ?></td>
+                            <td class="num"><?= ((int) ($r['besaran_tunjangan'] ?? 0)) > 0 ? 'Rp ' . number_format((int) $r['besaran_tunjangan'], 0, ',', '.') : 'Rp 0' ?></td>
+                            <td class="num"><?= ((int) ($r['nominal_kinerja'] ?? 0)) > 0 ? 'Rp ' . number_format((int) $r['nominal_kinerja'], 0, ',', '.') : 'Rp 0' ?></td>
                             <td><?= e($r['saran_rekomendasi']) ?></td>
                         </tr>
                         <?php endforeach; ?>
                         <?php if (empty($rows)): ?>
-                            <tr><td colspan="7" class="ctr">Belum ada data kinerja</td></tr>
+                            <tr><td colspan="10" class="ctr">Belum ada data kinerja</td></tr>
                         <?php endif; ?>
                     </tbody>
                 </table>

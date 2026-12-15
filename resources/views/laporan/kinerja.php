@@ -20,6 +20,9 @@
                     <th>Tahun</th>
                     <th>Penilaian</th>
                     <th>Kategori Penilaian</th>
+                    <th>Presensi Absensi</th>
+                    <th>Besaran Tunjangan</th>
+                    <th>Nominal Kinerja</th>
                     <th>Saran dan Rekomendasi</th>
                 </tr>
             </thead>
@@ -32,11 +35,14 @@
                     <td><?= e($r['tahun']) ?></td>
                     <td><?= e($r['penilaian']) ?></td>
                     <td><?= e($r['kategori_penilaian']) ?></td>
+                    <td class="text-nowrap"><?= isset($r['persentase_absensi']) && $r['persentase_absensi'] !== null ? e(rtrim(rtrim(number_format((float) $r['persentase_absensi'], 1, ',', '.'), '0'), ',')) . '%' : '-' ?></td>
+                    <td class="text-nowrap"><?= ((int) ($r['besaran_tunjangan'] ?? 0)) > 0 ? 'Rp ' . number_format((int) $r['besaran_tunjangan'], 0, ',', '.') : 'Rp 0' ?></td>
+                    <td class="text-nowrap"><?= ((int) ($r['nominal_kinerja'] ?? 0)) > 0 ? 'Rp ' . number_format((int) $r['nominal_kinerja'], 0, ',', '.') : 'Rp 0' ?></td>
                     <td><?= e($r['saran_rekomendasi']) ?></td>
                 </tr>
                 <?php endforeach; ?>
                 <?php if (empty($rows)): ?>
-                    <tr><td colspan="7" class="text-center">Tidak ada data kinerja</td></tr>
+                    <tr><td colspan="10" class="text-center">Tidak ada data kinerja</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>

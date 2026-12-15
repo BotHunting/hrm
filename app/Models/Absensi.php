@@ -148,6 +148,48 @@ class Absensi
         return $hasil;
     }
 
+    /**
+     * Persentase kehadiran per karyawan untuk satu bulan/tahun tertentu.
+     * Rumus sama dengan rekapTahun(): hadir / hari kerja efektif bulan tsb (Minggu libur,
+     * bulan berjalan hanya sampai hari ini), maks 100%. Return map id_karyawan => persen.
+     *
+     * @param array<int,string> $idsKaryawan
+     * @return array<string,float>
+     */
+    public static function persenPeriodeBanyak(array $idsKaryawan, int $bulan, int $tahun): array
+    {
+        $out = [];
+        if ($idsKaryawan === [] || $bulan < 1 || $bulan > 12) {
+            return $out;
+        }
+        $today = new \DateTimeImmutable('today');
+        $hariKerja = self::hariKerjaBulan($tahun, $bulan, $today);
+
+        $placeholders = implode(',', array_fill(0, count($idsKaryawan), '?'));
+        $stmt = Database::query(
+            "SELECT id_karyawan, keterangan, COUNT(*) AS jml
+             FROM absensi
+             WHERE MONTH(tanggal) = ? AND YEAR(tanggal) = ?
+               AND id_karyawan IN ($placeholders)
+             GROUP BY id_karyawan, keterangan",
+            array_merge([$bulan, $tahun], array_map('strval', $idsKaryawan))
+        );
+        $hadir = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $ket = strtolower(trim((string) ($row['keterangan'] ?? '')));
+            if ($ket !== 'hadir') {
+                continue;
+            }
+            $id = (string) $row['id_karyawan'];
+            $hadir[$id] = ($hadir[$id] ?? 0) + (int) $row['jml'];
+        }
+        foreach ($idsKaryawan as $id) {
+            $id = (string) $id;
+            $out[$id] = $hariKerja > 0 ? min(100.0, round((($hadir[$id] ?? 0) / $hariKerja) * 100, 1)) : 0.0;
+        }
+        return $out;
+    }
+
     /** Detail harian absensi satu karyawan pada bulan/tahun tertentu (dengan alasan bila ada). */
     public static function detailBulanan(string $idKaryawan, int $bulan, int $tahun): array
     {

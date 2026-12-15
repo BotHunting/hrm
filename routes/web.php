@@ -7,7 +7,8 @@ use App\Core\Router;
 use App\Http\Controllers\{
     AbsensiController, AuthController, ContactController, DashboardController,
     GajiController, JabatanController, KaryawanController, KinerjaController,
-    LaporanController, PelatihanController, PenggunaController, ProfilController,
+    LaporanController, PelatihanController, PenggunaController, PengaturanController,
+    ProfilController,
 };
 
 /** @var Router $router */
@@ -90,10 +91,17 @@ $router->post('/absensi/sakit', [AbsensiController::class, 'sakit'], ['auth']);
 $router->get('/absensi/bolos', [AbsensiController::class, 'bolosForm'], ['auth', 'role:admin,ceo']);
 $router->post('/absensi/bolos', [AbsensiController::class, 'bolos'], ['auth', 'role:admin,ceo']);
 
+// --- Pengaturan situs & identitas (lihat: admin+ceo; simpan: khusus ceo) ---
+$router->get('/pengaturan', [PengaturanController::class, 'index'], ['auth', 'role:admin,ceo']);
+$router->post('/pengaturan', [PengaturanController::class, 'update'], ['auth', 'role:ceo']);
+
 // --- Kinerja ---
 $router->get('/kinerja', [KinerjaController::class, 'index'], ['auth']);
 $router->get('/kinerja/tambah', [KinerjaController::class, 'create'], ['auth', 'role:admin,ceo']);
 $router->post('/kinerja', [KinerjaController::class, 'store'], ['auth', 'role:admin,ceo']);
+$router->get('/kinerja/edit/{id}', [KinerjaController::class, 'edit'], ['auth', 'role:admin,ceo']);
+$router->post('/kinerja/update/{id}', [KinerjaController::class, 'update'], ['auth', 'role:admin,ceo']);
+$router->post('/kinerja/hapus/{id}', [KinerjaController::class, 'destroy'], ['auth', 'role:admin,ceo']);
 
 // --- Pelatihan ---
 $router->get('/pelatihan', [PelatihanController::class, 'index'], ['auth']);

@@ -49,10 +49,19 @@ class LaporanController extends Controller
     {
         [$bulan, $tahun] = $this->periode();
         $rows = Database::query(
-            'SELECT id_karyawan, nama, bulan, tahun, penilaian, kategori_penilaian, saran_rekomendasi
+            'SELECT id_karyawan, nama, bulan, tahun, penilaian, kategori_penilaian, saran_rekomendasi,
+                    nominal_kinerja, persentase_absensi, besaran_tunjangan
              FROM kinerja_laporan WHERE bulan = ? AND tahun = ? ORDER BY id_karyawan',
             [$bulan, $tahun]
         )->fetchAll();
+        // besaran NULL = ikuti pengaturan global.
+        $global = \App\Models\Pengaturan::besaranTunjangan();
+        foreach ($rows as &$r) {
+            if ($r['besaran_tunjangan'] === null) {
+                $r['besaran_tunjangan'] = $global;
+            }
+        }
+        unset($r);
 
         $this->view('laporan/kinerja', [
             'title' => 'Laporan Kinerja', 'active' => 'laporan',
@@ -178,10 +187,18 @@ class LaporanController extends Controller
     private function dataKinerjaCetak(int $bulan, int $tahun): array
     {
         $rows = Database::query(
-            'SELECT id_karyawan, nama, bulan, tahun, penilaian, kategori_penilaian, saran_rekomendasi
+            'SELECT id_karyawan, nama, bulan, tahun, penilaian, kategori_penilaian, saran_rekomendasi,
+                    nominal_kinerja, persentase_absensi, besaran_tunjangan
              FROM kinerja_laporan WHERE bulan = ? AND tahun = ? ORDER BY id_karyawan',
             [$bulan, $tahun]
         )->fetchAll();
+        $global = \App\Models\Pengaturan::besaranTunjangan();
+        foreach ($rows as &$r) {
+            if ($r['besaran_tunjangan'] === null) {
+                $r['besaran_tunjangan'] = $global;
+            }
+        }
+        unset($r);
         return [
             'rows'   => $rows,
             'grafik' => array_map(fn($r) => ['nama' => $r['nama'], 'penilaian' => $r['penilaian']], $rows),

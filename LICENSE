@@ -2,19 +2,67 @@ SIM HRM — Sistem Informasi Manajemen Human Resource
 CV. Saksana Antakara
 Copyright (c) 2026 Bot Hunting / CV. Saksana Antakara. All rights reserved.
 
-LICENSE
+PROPRIETARY SOFTWARE LICENSE AGREEMENT
 
-This software and associated documentation files (the "Software") are the
-proprietary property of CV. Saksana Antakara / Bot Hunting.
+This is a proprietary software license, NOT an open-source license.
+By accessing, copying, or using this software (the "Software"), you agree
+to the terms below. If you do not agree, do not use the Software.
 
-Permission is NOT granted to use, copy, modify, merge, publish, distribute,
-sublicense, or sell copies of the Software, in whole or in part, without
-prior written permission from the copyright holder.
+1. OWNERSHIP
+   The Software is the exclusive property of CV. Saksana Antakara /
+   Bot Hunting ("Licensor"). All intellectual property rights — including
+   copyright, trademarks, and trade secrets — remain with the Licensor.
+   No rights are granted except as expressly stated in this Agreement.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. GRANT OF LICENSE
+   Subject to the terms of this Agreement, the Licensor grants you a
+   limited, non-exclusive, non-transferable, revocable license to use the
+   Software solely for evaluation purposes for a period of
+   THIRTY (30) DAYS from the date of first access (the "Evaluation
+   Period").
+
+   Continued use of the Software beyond the Evaluation Period, or any
+   use in a production, commercial, or revenue-generating environment,
+   REQUIRES a separate written commercial license agreement with the
+   Licensor.
+
+3. RESTRICTIONS
+   You may NOT, without prior written permission from the Licensor:
+   a) use the Software after the Evaluation Period expires;
+   b) use the Software for any commercial purpose;
+   c) copy, reproduce, modify, adapt, translate, or create derivative
+      works of the Software;
+   d) distribute, publish, sublicense, sell, rent, lease, or lend the
+      Software or any portion of it to any third party;
+   e) reverse engineer, decompile, disassemble, or attempt to derive
+      the source code or underlying algorithms of the Software;
+   f) remove or alter any proprietary notices, labels, or copyright
+      markings;
+   g) use the Software to provide services to third parties (e.g.,
+      SaaS, hosted HRM for other companies) without a written agreement.
+
+4. CONFIDENTIALITY
+   The Software and its source code are confidential information of the
+   Licensor. You agree not to disclose the Software or its contents to
+   any third party.
+
+5. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
+   NONINFRINGEMENT. IN NO EVENT SHALL THE LICENSOR BE LIABLE FOR ANY
+   CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+   SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+6. TERMINATION
+   This license terminates automatically upon breach of any term.
+   Upon termination you must immediately cease all use of the Software
+   and destroy all copies in your possession.
+
+7. GOVERNING TERMS
+   Any commercial use requires a written license agreement executed by
+   the Licensor. Questions regarding licensing: contact via the profile
+   of https://github.com/BotHunting
+
+Effective date: 2026
