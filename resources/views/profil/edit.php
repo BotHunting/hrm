@@ -4,6 +4,8 @@ $role = (string) ($role ?? 'karyawan');
 $bolehJabatan = in_array($role, ['admin', 'ceo'], true);
 $bolehGaji = $role === 'ceo';
 $rp = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
+$idGaji = $bolehGaji ? 'gaji_harian' : 'prev-gaji-harian';
+$idUpah = $bolehGaji ? 'upah' : 'prev-upah';
 ?>
 <section id="breadcrumbs" class="breadcrumbs">
     <div class="container">
@@ -27,7 +29,7 @@ $rp = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
 
                 <div class="row g-4">
                     <div class="col-md-4">
-                        <label class="form-label">Foto Profil</label>
+                        <label for="fileInput" class="form-label">Foto Profil</label>
                         <img id="previewFoto" src="<?= url($foto) ?>" class="img-fluid rounded mb-3 border"
                              style="width:100%;max-width:220px;aspect-ratio:1/1;object-fit:cover;object-position:top;"
                              alt="Pratinjau foto profil">
@@ -80,8 +82,8 @@ $rp = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
                 <h2 class="h6 text-uppercase text-muted mb-3">Informasi Kepegawaian &amp; Kompensasi</h2>
                 <div class="row g-3">
                     <div class="col-md-4">
-                        <label class="form-label">ID Karyawan</label>
-                        <input type="text" class="form-control" value="<?= e($karyawan['id_karyawan']) ?>" readonly disabled>
+                        <label for="id_karyawan" class="form-label">ID Karyawan</label>
+                        <input type="text" class="form-control" id="id_karyawan" value="<?= e($karyawan['id_karyawan']) ?>" readonly disabled>
                     </div>
                     <div class="col-md-4">
                         <label for="jabatan" class="form-label">Jabatan</label>
@@ -100,7 +102,7 @@ $rp = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
                         <?php endif; ?>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Gaji Harian</label>
+                        <label for="<?= $idGaji ?>" class="form-label">Gaji Harian</label>
                         <?php if ($bolehGaji): ?>
                             <input type="number" id="gaji_harian" name="gaji_harian" value="<?= (int) $karyawan['gaji_harian'] ?>" class="form-control" min="0" step="1">
                         <?php else: ?>
@@ -109,7 +111,7 @@ $rp = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
                         <?php endif; ?>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label">Upah / Bulan</label>
+                        <label for="<?= $idUpah ?>" class="form-label">Upah / Bulan</label>
                         <?php if ($bolehGaji): ?>
                             <input type="number" id="upah" name="upah" value="<?= (int) $karyawan['upah'] ?>" class="form-control" min="0" step="1">
                         <?php else: ?>

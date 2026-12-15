@@ -4,10 +4,13 @@ $k = $karyawan;
 $periodeLabel = $bulanNama . ' ' . (int) $g['tahun'];
 $upahHarian = (float) $g['gaji_pokok'];
 $hariHadir = (int) $g['jumlah_absensi'];
-$pendapatanPokok = $upahHarian * $hariHadir;
 $tunjPct = (float) $g['tunjangan_kinerja'];
-$tunjNilai = ($tunjPct / 100) * \App\Models\Gaji::TUNJANGAN_DASAR;
 $honor = (float) $g['jumlah_honor'];
+// Komponen dihitung ulang dengan rumus server (Gaji::hitung) agar konsisten.
+$hitung = \App\Models\Gaji::hitung($upahHarian, $hariHadir, $tunjPct, $honor);
+$pendapatanPokok = $hitung['gaji_kehadiran'];
+$tunjNilai = $hitung['tunjangan_nilai'];
+$gajiBruto = $hitung['gaji_bruto'];
 $pajak = (float) $g['pajak_penghasilan'];
 $total = (float) $g['total_gaji'];
 $terbilang = '';
@@ -128,7 +131,7 @@ $terbilang = terbilangRp($total);
                     <td class="num"><?= e(number_format($pendapatanPokok, 0, ',', '.')) ?></td>
                 </tr>
                 <tr>
-                    <td>Tunjangan Kinerja (<?= e(rtrim(rtrim(number_format($tunjPct, 1, ',', '.'), '0'), ',')) ?>%)</td>
+                    <td>Tunjangan Kinerja (<?= e(rtrim(rtrim(number_format($tunjPct, 1, ',', '.'), '0'), ',')) ?>%)<?= $hariHadir > 0 ? '' : ' — tidak diberikan (hadir 0)' ?></td>
                     <td class="ctr">-</td>
                     <td class="num"><?= e(number_format($tunjNilai, 0, ',', '.')) ?></td>
                 </tr>
@@ -138,11 +141,11 @@ $terbilang = terbilangRp($total);
                     <td class="num"><?= e(number_format($honor, 0, ',', '.')) ?></td>
                 </tr>
                 <tr>
-                    <td colspan="2" class="num"><strong>Total Pendapatan</strong></td>
-                    <td class="num"><strong><?= e(number_format($pendapatanPokok + $tunjNilai + $honor, 0, ',', '.')) ?></strong></td>
+                    <td colspan="2" class="num"><strong>Total Pendapatan (Bruto)</strong></td>
+                    <td class="num"><strong><?= e(number_format($gajiBruto, 0, ',', '.')) ?></strong></td>
                 </tr>
                 <tr>
-                    <td>Pajak Penghasilan (PPh 2,5% × gaji pokok)</td>
+                    <td>Pajak Penghasilan (PPh 2,5% × gaji bruto)</td>
                     <td class="ctr">-</td>
                     <td class="num">-<?= e(number_format($pajak, 0, ',', '.')) ?></td>
                 </tr>

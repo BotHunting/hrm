@@ -118,6 +118,9 @@ $router->post('/gaji/generate', [GajiController::class, 'generate'], ['auth', 'r
 $router->get('/gaji/edit/{id}', [GajiController::class, 'edit'], ['auth', 'role:admin,ceo']);
 $router->post('/gaji/update/{id}', [GajiController::class, 'update'], ['auth', 'role:admin,ceo']);
 $router->post('/gaji/hapus/{id}', [GajiController::class, 'destroy'], ['auth', 'role:admin,ceo']);
+$router->post('/gaji/rekalkulasi', [GajiController::class, 'rekalkulasi'], ['auth', 'role:admin,ceo']);
+$router->post('/gaji/hapus-massal', [GajiController::class, 'hapusMassal'], ['auth', 'role:admin,ceo']);
+$router->get('/gaji/cetak-terpilih', [GajiController::class, 'cetakTerpilih'], ['auth', 'role:admin,ceo']);
 $router->get('/gaji/besaran', [GajiController::class, 'besaran'], ['auth', 'role:admin,ceo']);
 $router->get('/gaji/kalkulasi', [GajiController::class, 'kalkulasi'], ['auth', 'role:admin,ceo']);
 $router->get('/gaji/slip/{id}', [GajiController::class, 'slip'], ['auth', 'role:admin,ceo']);

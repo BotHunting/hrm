@@ -141,15 +141,32 @@ class Gaji
     }
 
     /**
-     * Hitung komponen gaji (dipakai store/update/generate — satu sumber rumus).
-     * Return: ['pajak'=>float, 'tunjangan_nilai'=>float, 'total'=>float]
+     * Hitung komponen gaji (dipakai store/update/generate/kalkulasi — satu sumber rumus).
+     *
+     * Rumus:
+     *   gaji_kehadiran    = gaji_pokok (upah harian) × jumlah hari hadir
+     *   tunjangan_kinerja = (pct / 100) × TUNJANGAN_DASAR — hanya bila hadir > 0
+     *   gaji_bruto        = max(0, kehadiran + tunjangan + honor)
+     *   pajak_penghasilan = bruto > 0 ? round(bruto × PPH_RATE) : 0
+     *   total_gaji        = max(0, bruto − pajak)   (take-home pay, tak pernah minus)
+     *
+     * Return: ['gaji_kehadiran','tunjangan_nilai','gaji_bruto','pajak','total']
      */
     public static function hitung(float $gajiPokok, int $jumlahAbsensi, float $tunjanganKinerjaPct, float $jumlahHonor): array
     {
-        $pajak = $gajiPokok * self::PPH_RATE;
-        $tunjanganNilai = ($tunjanganKinerjaPct / 100) * self::TUNJANGAN_DASAR;
-        $total = ($gajiPokok * $jumlahAbsensi) + $tunjanganNilai + $jumlahHonor - $pajak;
-        return ['pajak' => $pajak, 'tunjangan_nilai' => $tunjanganNilai, 'total' => $total];
+        $hadir = max(0, $jumlahAbsensi);
+        $gajiKehadiran = $gajiPokok * $hadir;
+        $tunjanganNilai = $hadir > 0 ? ($tunjanganKinerjaPct / 100) * self::TUNJANGAN_DASAR : 0.0;
+        $gajiBruto = max(0.0, $gajiKehadiran + $tunjanganNilai + $jumlahHonor);
+        $pajak = $gajiBruto > 0 ? (int) round($gajiBruto * self::PPH_RATE) : 0;
+        $total = max(0.0, $gajiBruto - $pajak);
+        return [
+            'gaji_kehadiran' => $gajiKehadiran,
+            'tunjangan_nilai' => $tunjanganNilai,
+            'gaji_bruto'     => $gajiBruto,
+            'pajak'          => $pajak,
+            'total'          => $total,
+        ];
     }
 
     /**

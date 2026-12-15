@@ -1,17 +1,22 @@
 ---
-name: Permintaan Fitur
-about: Sarankan ide untuk proyek ini
-title: "[FITUR] "
+name: Feature Request
+about: Usulkan fitur atau peningkatan
+title: "[Feature] "
 labels: enhancement
-assignees: ''
-
 ---
 
-**Apakah permintaan fitur Anda terkait dengan masalah? Jelaskan.**
-Deskripsi yang jelas dan ringkas tentang apa masalahnya. Contoh: Saya frustrasi ketika [...]
+## Masalah yang Ingin Diselesaikan
 
-**Jelaskan solusi yang Anda inginkan**
-Deskripsi yang jelas dan ringkas tentang apa yang Anda ingin terjadi.
+<!-- Kebutuhan pengguna / pain point — bukan solusi teknis dulu -->
 
-**Konteks Tambahan**
-Tambahkan konteks atau screenshot lain tentang permintaan fitur di sini.
+## Usulan Solusi
+
+<!-- Gambaran fitur, alur pengguna, referensi bila ada -->
+
+## Role Terkait
+
+<!-- admin / ceo / karyawan / publik — siapa yang terdampak -->
+
+## Catatan
+
+<!-- Dampak ke modul lain, kebutuhan migrasi DB, prioritas -->

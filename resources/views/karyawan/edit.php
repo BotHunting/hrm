@@ -1,6 +1,6 @@
 <?php
 $foto = $karyawan ? \App\Models\Karyawan::fotoUrl($karyawan) : 'assets/img/pp/pp.jpg';
-$action = url(($formAction ?? 'karyawan/update/' . $karyawan['id_karyawan']));
+$action = url(($formAction ?? 'karyawan/update/' . ($karyawan['id_karyawan'] ?? '')));
 $cancel = url($cancelUrl ?? 'karyawan');
 $role = (string) ($role ?? '');
 $bolehGajiManual = $role === 'ceo';
@@ -26,7 +26,7 @@ $rp = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
                 <?php if (!empty($pesan)): ?><div class="alert alert-danger"><?= e($pesan) ?></div><?php endif; ?>
                 <div class="row g-4">
                     <div class="col-md-4">
-                        <label class="form-label">Foto Profil</label>
+                        <label for="fileInput" class="form-label">Foto Profil</label>
                         <img id="previewFoto" src="<?= url($foto) ?>" class="img-fluid rounded mb-3 border"
                              style="width:100%;max-width:220px;aspect-ratio:1/1;object-fit:cover;object-position:top;"
                              alt="Pratinjau foto profil">
@@ -93,12 +93,12 @@ $rp = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
                             </div>
                             <?php else: ?>
                             <div class="col-md-3">
-                                <label class="form-label">Upah / Bulan</label>
+                                <label for="prev-upah" class="form-label">Upah / Bulan</label>
                                 <input type="text" class="form-control" id="prev-upah" value="<?= $rp($karyawan['upah']) ?>" readonly disabled>
                                 <div class="form-text"><i class="bi bi-lock me-1"></i>Mengikuti master jabatan / hanya CEO yang dapat ubah nominal.</div>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">Gaji Harian</label>
+                                <label for="prev-gaji-harian" class="form-label">Gaji Harian</label>
                                 <input type="text" class="form-control" id="prev-gaji-harian" value="<?= $rp($karyawan['gaji_harian']) ?>" readonly disabled>
                             </div>
                             <?php endif; ?>

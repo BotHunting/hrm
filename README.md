@@ -15,13 +15,13 @@ Sistem Informasi Manajemen Human Resource (HRM) berbasis web untuk internal peru
 **Ruang Kerja Internal** (`layouts/dashboard.php`, auth + role `admin`/`ceo`/`karyawan`):
 
 - Manajemen karyawan, pengguna, master jabatan & besaran gaji
-- Absensi: self-service masuk/keluar/izin/sakit + input admin
+- Absensi: self-service masuk/keluar/izin/sakit + input admin & absen alpha (bolos); kartu statistik kehadiran hari ini, filter status cepat, badge keterangan berwarna, rekap bulanan + total tahun untuk karyawan, validasi tanggal/jam & `old()` input
 - Kinerja: penilaian bulanan (`kinerja` + `kinerja_laporan`)
 - Pelatihan: CRUD, peserta, penilaian/nilai, grafik Chart.js
-- Penggajian: perhitungan otomatis (pajak 2.5%, tunjangan, honor, absensi)
-- Pelaporan: absensi, gaji, kinerja, pelatihan, kuantitas SDM — filter periode seragam + halaman cetak **A4** (kop surat, tabel `thead` berulang, blok tanda tangan, `@page` portrait/landscape)
+- Penggajian: perhitungan otomatis terpusat di `Gaji::hitung()` — PPh 2,5% **dari gaji bruto** (bukan tarif harian), tunjangan kinerja hanya bila hadir > 0, total tidak pernah minus; bulk action checkbox (cetak terpilih A4, rekalkulasi ulang, hapus massal)
+- Pelaporan: absensi, gaji, kinerja, pelatihan, kuantitas SDM — filter periode seragam + halaman cetak **A4** (kop surat, tabel `thead` berulang, blok tanda tangan, `@page` portrait/landscape); laporan gaji 7 kolom ringkas + cetak karyawan terpilih via `?ids=`
 - CMS Konten Publik: Kelola Blog, Kelola Galery, Kelola Testimoni, Kelola Tim Kami (`/kelola-tim`)
-- UX internal: page header + breadcrumb semantik (`nav[aria-label]`, `aria-current`), action-bar seragam, live-search toolbar, modal konfirmasi hapus ber-CSRF, format Rupiah konsisten
+- UX internal: sidebar menu dikelompokkan per role (Operasional SDM / Laporan & Keuangan / CMS Konten Publik / Akun), page header + breadcrumb semantik (`nav[aria-label]`, `aria-current`), action-bar seragam, live-search toolbar + counter "Menampilkan X data" otomatis, modal konfirmasi hapus ber-CSRF, format Rupiah & tanggal Indonesia (`tanggal_label()`) konsisten
 - API JSON `/api/*` untuk kebutuhan AJAX
 - Redirect 301 untuk seluruh URL lama berekstensi `.php`
 
@@ -88,7 +88,8 @@ Runner menjalankan 3 suite dan keluar dengan **exit code 1 bila ada FAIL** (siap
 |---|---|
 | `tests/syntax_and_lint_test.php` | `php -l` (atau `token_get_all` fallback) seluruh `.php` di `app/`, `config/`, `public/`, `resources/views/`, `routes/`, `tests/` + scan pola deprecated PHP 8.6 (`SORT_LOCALE_STRING`, `strftime`, implicit nullable, dsb.) + `declare(strict_types=1)` |
 | `tests/security_audit_test.php` | Rute `routes/web.php` wajib middleware `auth`/`role:` yang tepat; setiap `<form method="post">` di view wajib `csrf_field()`; aset penting di `public/assets/img/` tidak hilang |
-| `tests/http_routes_test.php` | Smoke test HTTP semua rute GET lintas role — **guest** (publik 200, internal ditolak), **karyawan/admin** (halaman yang diizinkan 200, rute terlarang 403); tiap respons HTML dipindai `Deprecated:`/`Warning:`/`Notice:`/`Fatal error:` |
+| `tests/http_routes_test.php` | Smoke test HTTP semua rute GET lintas role — **guest** (publik 200, internal ditolak), **karyawan/admin/ceo** (halaman yang diizinkan 200, rute terlarang 403); tiap respons HTML dipindai `Deprecated:`/`Warning:`/`Notice:`/`Fatal error:` |
+| `tests/gaji_calculation_test.php` | Unit test `Gaji::hitung()` — 4 skenario: hadir 0 (anti-minus), hadir 1 + tunjangan/honor (PPh dari bruto), hadir penuh 26 hari, batas bawah input ekstrem |
 
 Kredensial role via environment variable (password tidak ditulis di repo):
 
@@ -109,10 +110,31 @@ Role tanpa env kredensial di-**SKIP** secara anggun (tidak gagal). Smoke test mu
 - Otorisasi role ditegakkan di middleware server-side
 - Password disimpan `password_hash()`
 - Endpoint AJAX lama tanpa login telah dihapus/digabung ke `/api/*` yang wajib autentikasi
+- Login punya rate limiting (5 gagal → lockout 5 menit per username+IP)
+- Upload gambar divalidasi ekstensi + ukuran + magic bytes (`is_valid_image()`)
+- Lihat [SECURITY.md](SECURITY.md) untuk kebijakan pelaporan kerentanan
+
+## Kontribusi & Kolaborasi
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — alur kerja, standar kode & cara menjalankan test suite
+- [SECURITY.md](SECURITY.md) — cara melaporkan celah keamanan secara bertanggung jawab
+- [CHANGELOG.md](CHANGELOG.md) — ringkasan perubahan per versi (detail lengkap di Riwayat Versi di atas)
+- Template PR: [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md)
+
+## Lisensi
+
+Proprietary — © CV. Saksana Antakara / Bot Hunting. Semua hak dilindungi; lihat [LICENSE](LICENSE).
 
 ---
 
 ## Riwayat Versi
+
+### Versi 1.5.0
+- **Perbaikan PPh gaji** — `Gaji::hitung()` ditulis ulang sebagai satu-satunya sumber rumus: `pajak = round(gaji_bruto × 2,5%)` (bukan lagi `pokok_harian × 2,5%`), tunjangan kinerja hanya bila `hadir > 0`, `total_gaji = max(0, bruto − pajak)` (tidak pernah minus). Semua titik — `store()`, `update()`, `generateBulanan()`, endpoint `kalkulasi()`, slip, laporan & cetak — memakai method yang sama; data lama di-rekalkulasi (25 slip Des 2026 yang minus → 0)
+- **Bulk action checkbox** — `/gaji`: pilih multi-slip → Cetak Laporan Terpilih (A4 gabungan), Rekalkulasi Ulang, Hapus Terpilih (modal CSRF); `/laporan/gaji`: Cetak Karyawan Terpilih via `?ids=` — select-all pintar mengikuti live-search & filter periode; endpoint baru `POST /gaji/rekalkulasi`, `POST /gaji/hapus-massal`, `GET /gaji/cetak-terpilih` (validasi `ids[]` int, placeholder `IN (?)`)
+- **Unit test perhitungan gaji** — `tests/gaji_calculation_test.php` (18 assertion, 4 skenario) terdaftar di `tests/run.php`; baseline suite kini **487 PASS / 0 FAIL**
+- **Upgrade modul Absensi** — kartu statistik admin (Total Karyawan, Hadir/Izin+Sakit Hari Ini, Belum Pernah Absen via `Absensi::hariIni()`), filter status cepat + badge keterangan berwarna, tombol absen alpha (`/absensi/bolos`), strip total tahun + persentase presensi untuk karyawan; `store()` memvalidasi tanggal (`checkdate`), format jam & whitelist keterangan + `flash_old_input()`; form create menampilkan toggle jam per status & `old()`; form self-service menampilkan nama karyawan
+- **Upgrade UI/UX site-wide** — sidebar menu dikelompokkan per role dengan label grup ("Operasional SDM", "Laporan & Keuangan", "CMS Konten Publik", "Menu Saya"); counter "Menampilkan X data" otomatis di semua toolbar live-search (menghormati counter kustom halaman); label `for`↔`id` diperbaiki di form karyawan/profil; fix Warning PHP di `/karyawan/edit/{id invalid}`; format tanggal Indonesia `tanggal_label()` di absensi; CLS fix gambar mitra homepage; tabel laporan gaji dirampingkan 12 → 7 kolom (tanpa scroll horizontal)
 
 ### Versi 1.4.0
 - **Aksesibilitas breadcrumb** — 57 view dibungkus `<nav aria-label="breadcrumb"><ol class="breadcrumb">` + `aria-current="page"`; `#breadcrumbs` kini hierarki vertikal (judul 1.3rem/700 + aksen brand, breadcrumb 0.8125rem `#64748b`, gap proporsional)

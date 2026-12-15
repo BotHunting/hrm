@@ -42,7 +42,7 @@ $rp = static fn($n) => 'Rp ' . number_format((float) $n, 0, ',', '.');
                     <button type="button" class="btn btn-outline-primary btn-sm" data-view="grid"><i class="bi bi-grid-3x3-gap me-1"></i>Grid</button>
                     <button type="button" class="btn btn-outline-primary btn-sm" data-view="table"><i class="bi bi-table me-1"></i>Tabel</button>
                 </div>
-                <span class="text-muted small ms-auto" id="kmCounter">Menampilkan <?= $totalKaryawan ?> dari <?= $totalKaryawan ?> karyawan</span>
+                <span class="text-muted small ms-auto" id="kmCounter" data-live-count>Menampilkan <?= $totalKaryawan ?> dari <?= $totalKaryawan ?> karyawan</span>
             </div>
             <div class="js-live-empty empty-state d-none">
                 <i class="bi bi-search"></i>

@@ -26,6 +26,7 @@ require_once __DIR__ . '/lib.php';
 $suites = [
     'Syntax & PHP 8.6 Lint' => __DIR__ . '/syntax_and_lint_test.php',
     'Security Audit Statis'  => __DIR__ . '/security_audit_test.php',
+    'Perhitungan Gaji'       => __DIR__ . '/gaji_calculation_test.php',
     'HTTP Routes Multi-Role' => __DIR__ . '/http_routes_test.php',
 ];
 

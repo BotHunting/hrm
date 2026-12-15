@@ -1,26 +1,31 @@
 ---
-name: Laporan Bug
-about: Buat laporan untuk membantu kami memperbaiki masalah
-title: "[BUG] "
+name: Bug Report
+about: Laporkan bug atau perilaku tidak sesuai
+title: "[Bug] "
 labels: bug
-assignees: ''
-
 ---
 
-**Jelaskan bug-nya**
-Deskripsi yang jelas dan ringkas tentang apa bug itu.
+## Deskripsi Bug
 
-**Langkah-langkah untuk mereproduksi**
-Langkah-langkah untuk mereproduksi perilaku:
-1. Pergi ke '...'
-2. Klik pada '....'
-3. Gulir ke bawah ke '....'
-4. Lihat error
+<!-- Apa yang terjadi vs apa yang seharusnya terjadi -->
 
-**Perilaku yang diharapkan**
-Deskripsi yang jelas dan ringkas tentang apa yang Anda harapkan terjadi.
+## Langkah Reproduksi
 
-**Konteks Tambahan (opsional)**
-- Perangkat: [mis. PC, iPhone 12, Samsung S21]
-- OS: [mis. Windows 11, iOS 16, Android 13]
-- Browser (jika berlaku): [mis. Chrome, Safari]
+1.
+2.
+3.
+
+## Environment
+
+- Role pengguna: <!-- admin / ceo / karyawan / guest -->
+- Browser & versi:
+- URL halaman:
+- Commit/branch:
+
+## Bukti
+
+<!-- Screenshot, log error, atau output `php tests/run.php` -->
+
+## Catatan Tambahan
+
+<!-- Kemungkinan penyebab, dampak bisnis, dll -->

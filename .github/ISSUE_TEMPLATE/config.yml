@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Laporan Keamanan
+    url: https://github.com/BotHunting/hrm/security/advisories/new
+    about: Laporkan celah keamanan secara privat — jangan buat issue publik
+  - name: Dokumentasi Kontribusi
+    url: https://github.com/BotHunting/hrm/blob/main/CONTRIBUTING.md
+    about: Standar kode, alur PR, dan cara menjalankan test suite

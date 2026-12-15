@@ -14,6 +14,10 @@ $modul = [
     'laporan'   => ['Pelaporan', 'Laporan & halaman cetak', 'bi bi-file-earmark-text', 'warning'],
     'profil'    => ['Profil', 'Data diri & preferensi', 'bi bi-person-circle', 'brand'],
     'slip-gaji' => ['Slip Gaji Saya', 'Lihat & cetak slip gaji pribadi', 'bi bi-receipt', 'success'],
+    'kelola-blog' => ['Kelola Blog', 'Artikel & konten blog publik', 'bi bi-newspaper', 'info'],
+    'kelola-galery' => ['Kelola Galery', 'Portofolio & galeri foto', 'bi bi-images', 'warning'],
+    'kelola-testimoni' => ['Kelola Testimoni', 'Kutipan & testimoni klien', 'bi bi-chat-quote', 'success'],
+    'kelola-tim' => ['Kelola Tim', 'Anggota tim & struktur organisasi', 'bi bi-diagram-3', 'brand'],
 ];
 ?>
 
@@ -46,9 +50,14 @@ $modul = [
 <?php endif; ?>
 
 <div class="row g-3">
-    <?php foreach (nav_tabs() as $tab):
+    <?php $lastGroup = null; foreach (nav_tabs() as $tab):
         $seg = explode('/', $tab['route'])[0];
         $m = $modul[$seg] ?? [$tab['label'], 'Akses modul ' . $tab['label'], 'bi bi-grid', 'info'];
+        $grp = (string) ($tab['group'] ?? '');
+        if ($grp !== '' && $grp !== $lastGroup): ?>
+            <div class="col-12"><div class="hrm-group-label"><?= e($grp) ?></div></div>
+        <?php endif;
+        $lastGroup = $grp;
     ?>
     <div class="col-md-6 col-lg-4">
         <a href="<?= url($tab['route']) ?>" class="text-decoration-none">

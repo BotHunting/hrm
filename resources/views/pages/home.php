@@ -105,9 +105,15 @@
                 <p>Dipercaya oleh berbagai mitra di Lampung</p>
             </div>
             <div class="row align-items-center">
-                <?php for ($i = 1; $i <= 6; $i++): ?>
+                <?php
+                // Dimensi natural logo mitra — memberi aspect-ratio ke browser
+                // agar tidak ada layout shift saat lazy-load.
+                $clientDims = [1 => [437, 349], 2 => [3890, 2168], 3 => [1600, 1200], 4 => [1182, 596], 5 => [512, 512], 6 => [348, 332]];
+                for ($i = 1; $i <= 6; $i++):
+                    [$cw, $ch] = $clientDims[$i];
+                ?>
                 <div class="col-lg-2 col-md-4 col-6">
-                    <img src="<?= asset('img/clients/client-' . $i . '.png') ?>" alt="Mitra <?= $i ?>" loading="lazy">
+                    <img src="<?= asset('img/clients/client-' . $i . '.png') ?>" alt="Mitra <?= $i ?>" width="<?= $cw ?>" height="<?= $ch ?>" loading="lazy" decoding="async">
                 </div>
                 <?php endfor; ?>
             </div>

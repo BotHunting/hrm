@@ -191,6 +191,19 @@ if (!function_exists('periode_label')) {
     }
 }
 
+if (!function_exists('tanggal_label')) {
+    /** Format tanggal "14 Des 2026" dari 'YYYY-MM-DD'/'YYYY-MM-DD HH:MM:SS'. */
+    function tanggal_label($date): string
+    {
+        $ts = is_string($date) || is_int($date) ? strtotime((string) $date) : false;
+        if ($ts === false) {
+            return (string) $date;
+        }
+        static $bln = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        return date('j', $ts) . ' ' . $bln[((int) date('n', $ts)) - 1] . ' ' . date('Y', $ts);
+    }
+}
+
 if (!function_exists('nav_tabs')) {
     /** Daftar menu yang boleh diakses jabatan session saat ini. */
     function nav_tabs(): array

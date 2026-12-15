@@ -21,6 +21,7 @@ $icons = [
     'pengguna'  => 'bi bi-person-gear',
     'laporan'   => 'bi bi-file-earmark-text',
     'profil'    => 'bi bi-person-circle',
+    'slip-gaji' => 'bi bi-receipt',
     'kelola-blog' => 'bi bi-newspaper',
     'kelola-galery' => 'bi bi-images',
     'kelola-testimoni' => 'bi bi-chat-quote',
@@ -55,10 +56,15 @@ $icons = [
             </div>
             <nav class="sidebar-nav">
                 <ul>
-                    <?php foreach ($allowed_tabs as $tab):
+                    <?php $lastGroup = null; foreach ($allowed_tabs as $tab):
                         $tabSeg = explode('/', $tab['route'])[0];
                         $isActive = $seg === $tabSeg;
                         $icon = $icons[$tabSeg] ?? 'bi bi-grid';
+                        $grp = (string) ($tab['group'] ?? '');
+                        if ($grp !== '' && $grp !== $lastGroup): ?>
+                            <li class="sidebar-group"><?= e($grp) ?></li>
+                        <?php endif;
+                        $lastGroup = $grp;
                     ?>
                         <li><a href="<?= url($tab['route']) ?>"<?= $isActive ? ' class="active"' : '' ?>><i class="<?= e($icon) ?>"></i><span><?= e($tab['label']) ?></span></a></li>
                     <?php endforeach; ?>
@@ -271,6 +277,31 @@ $icons = [
                     scope.dispatchEvent(new CustomEvent('hrm:livefilter', {
                         detail: { visible: visible, total: rows.length }
                     }));
+                    // Penghitung "Menampilkan X dari Y data" — dibuat otomatis
+                    // di .toolbar scope bila belum ada counter khusus halaman
+                    // ([data-live-count], mis. #gjCounter/#kmCounter yang punya
+                    // format teks sendiri dan tidak boleh ditimpa).
+                    // Hitungan memakai himpunan utama: .js-live-card bila ada
+                    // (mode ganda grid+tabel), jika tidak baris non-sub-row.
+                    var cards = scope.querySelectorAll('.js-live-card');
+                    var primary = cards.length
+                        ? Array.prototype.slice.call(cards)
+                        : Array.prototype.filter.call(rows, function (r) { return !r.classList.contains('js-sub-row'); });
+                    var visPrimary = primary.filter(function (r) { return r.style.display !== 'none'; }).length;
+                    var countEl = scope.querySelector('.js-live-count');
+                    if (!countEl && !scope.querySelector('[data-live-count]')) {
+                        var tb = scope.querySelector('.toolbar');
+                        if (tb) {
+                            countEl = document.createElement('span');
+                            countEl.className = 'js-live-count';
+                            tb.appendChild(countEl);
+                        }
+                    }
+                    if (countEl) {
+                        countEl.textContent = visPrimary === primary.length
+                            ? primary.length + ' data'
+                            : 'Menampilkan ' + visPrimary + ' dari ' + primary.length + ' data';
+                    }
                 }
                 input.addEventListener('input', applyFilter);
                 filters.forEach(function (sel) { sel.addEventListener('change', applyFilter); });

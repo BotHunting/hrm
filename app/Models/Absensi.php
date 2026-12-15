@@ -163,6 +163,20 @@ class Absensi
         )->fetchAll();
     }
 
+    /** Rekap absensi hari ini: ['Hadir'=>n, 'Izin'=>n, 'Sakit'=>n, 'Alpha'=>n, ...]. */
+    public static function hariIni(): array
+    {
+        $stmt = Database::query(
+            'SELECT keterangan, COUNT(*) AS jml FROM absensi WHERE tanggal = CURDATE() GROUP BY keterangan'
+        );
+        $out = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $ket = trim((string) ($row['keterangan'] ?? ''));
+            $out[$ket === '' ? 'Lainnya' : $ket] = (int) $row['jml'];
+        }
+        return $out;
+    }
+
     public static function today(string $idKaryawan): ?array
     {
         $stmt = Database::query(

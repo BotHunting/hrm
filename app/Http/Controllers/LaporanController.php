@@ -127,11 +127,7 @@ class LaporanController extends Controller
 
         $data = match ($jenis) {
             'absensi' => ['rows' => $this->absensiSummary($bulan, $tahun)],
-            'gaji' => ['rows' => Database::query(
-                'SELECT id_karyawan, nama, bulan, tahun, gaji_pokok, jumlah_absensi, tunjangan_kinerja, jumlah_honor, pajak_penghasilan, total_gaji
-                 FROM gaji_laporan WHERE bulan = ? AND tahun = ? ORDER BY id_karyawan',
-                [(string) $bulan, $tahun]
-            )->fetchAll()],
+            'gaji' => ['rows' => $this->dataGajiCetak($bulan, $tahun)],
             'kinerja' => $this->dataKinerjaCetak($bulan, $tahun),
             'pelatihan' => $this->dataPelatihanCetak($bulan, $tahun),
         };
@@ -140,6 +136,42 @@ class LaporanController extends Controller
             'title' => $judul, 'active' => 'laporan',
             'bulan' => $bulan, 'tahun' => $tahun,
         ], null);
+    }
+
+    /**
+     * Data gaji untuk laporan/cetak — dari gaji_laporan (varchar bulan).
+     * Parameter GET opsional `ids` = daftar id_karyawan dipisah koma untuk cetak terpilih.
+     */
+    private function dataGajiCetak(int $bulan, int $tahun): array
+    {
+        $sql = 'SELECT id_karyawan, nama, bulan, tahun, gaji_pokok, jumlah_absensi, tunjangan_kinerja, jumlah_honor, pajak_penghasilan, total_gaji
+                FROM gaji_laporan WHERE bulan = ? AND tahun = ?';
+        $params = [(string) $bulan, $tahun];
+        $ids = $this->parseIdKaryawan($_GET['ids'] ?? '');
+        if (!empty($ids)) {
+            $sql .= ' AND id_karyawan IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            foreach ($ids as $id) {
+                $params[] = $id;
+            }
+        }
+        $sql .= ' ORDER BY id_karyawan';
+        return Database::query($sql, $params)->fetchAll();
+    }
+
+    /** Parse ids=id_karyawan comma-string → string[] (id_karyawan bisa non-numerik). */
+    private function parseIdKaryawan($raw): array
+    {
+        if (!is_string($raw) || trim($raw) === '') {
+            return [];
+        }
+        $ids = [];
+        foreach (explode(',', $raw) as $v) {
+            $v = trim($v);
+            if ($v !== '' && strlen($v) <= 20) {
+                $ids[$v] = true;
+            }
+        }
+        return array_slice(array_keys($ids), 0, 500);
     }
 
     /** Data tabel + grafik untuk cetak kinerja. */

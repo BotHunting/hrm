@@ -80,7 +80,7 @@
             <button type="button" class="btn btn-sm btn-outline-secondary" id="gjResetFilter">
                 <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Filter
             </button>
-            <span class="ms-auto text-muted small align-self-center" id="gjCounter"></span>
+            <span class="ms-auto text-muted small align-self-center" id="gjCounter" data-live-count></span>
         </div>
         <div class="js-live-empty empty-state d-none">
             <i class="bi bi-search"></i>
@@ -90,6 +90,7 @@
             <table class="table table-bordered table-hover align-middle gj-table">
                 <thead class="thead-light">
                     <tr>
+                        <th style="width:38px;"><input type="checkbox" id="check-all-rows" aria-label="Pilih semua baris yang tampil"></th>
                         <th>Karyawan</th>
                         <th>Periode</th>
                         <th class="text-end">Gaji Pokok / Hari</th>
@@ -122,6 +123,7 @@
                             'total_gaji' => (float) $g['total_gaji'],
                         ], JSON_UNESCAPED_UNICODE)) ?>'
                     >
+                        <td class="text-center"><input type="checkbox" class="js-row-check" value="<?= (int) $g['id_gaji'] ?>" aria-label="Pilih <?= e($g['nama']) ?>"></td>
                         <td>
                             <div class="fw-semibold"><?= e($g['nama']) ?></div>
                             <div class="text-muted small">ID: <?= e($g['id_karyawan']) ?></div>
@@ -152,7 +154,7 @@
                     </tr>
                     <?php endforeach; ?>
                     <?php if (empty($gaji)): ?>
-                        <tr><td colspan="6" class="text-center text-muted py-4">Belum ada data gaji. Gunakan <strong>Generate Gaji Bulanan</strong> atau <strong>Tambah Data Gaji</strong> untuk memulai.</td></tr>
+                        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data gaji. Gunakan <strong>Generate Gaji Bulanan</strong> atau <strong>Tambah Data Gaji</strong> untuk memulai.</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
@@ -213,6 +215,55 @@
                     <button type="submit" class="btn btn-primary"><i class="bi bi-magic me-1"></i>Generate Sekarang</button>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+
+<!-- Floating Bulk Action Bar -->
+<div id="gjBulkBar" class="gj-bulkbar d-none">
+    <div class="gj-bulkbar-inner">
+        <i class="bi bi-check2-square text-white"></i>
+        <strong id="gjBulkCount" class="text-white">0</strong>
+        <span class="text-white-50">slip dipilih</span>
+        <span class="vr opacity-25"></span>
+        <button type="button" class="btn btn-sm btn-light" id="gjBulkCetak">
+            <i class="bi bi-printer me-1"></i>Cetak Laporan Terpilih
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-light" id="gjBulkRecalc">
+            <i class="bi bi-arrow-repeat me-1"></i>Rekalkulasi Ulang
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-light border-danger text-danger" id="gjBulkHapus"
+                data-bs-toggle="modal" data-bs-target="#modalHapusMassal">
+            <i class="bi bi-trash me-1"></i>Hapus Terpilih
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-light" id="gjBulkBatal">
+            <i class="bi bi-x-lg"></i> Batal
+        </button>
+    </div>
+</div>
+
+<!-- Form POST massal (ids diisi dinamis oleh JS) -->
+<form method="post" id="gjBulkForm" class="d-none">
+    <?= csrf_field() ?>
+    <div id="gjBulkIds"></div>
+</form>
+
+<!-- Modal Hapus Massal -->
+<div class="modal fade" id="modalHapusMassal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Hapus Data Gaji Terpilih</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">Anda akan menghapus <strong id="gjHapusCount">0</strong> slip gaji sekaligus. Tindakan ini <strong>tidak dapat dibatalkan</strong>.</p>
+                <p class="text-muted small mb-0">Data akan dihapus dari tabel <code>gaji</code> dan <code>gaji_laporan</code>.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-danger" id="gjHapusKonfirmasi"><i class="bi bi-trash me-1"></i>Ya, Hapus Semua</button>
+            </div>
         </div>
     </div>
 </div>
@@ -281,7 +332,8 @@
             var d;
             try { d = JSON.parse(row.getAttribute('data-detail') || '{}'); } catch (err) { d = {}; }
             var tunjPct = Number(d.tunjangan_kinerja || 0);
-            var tunjNilai = (tunjPct / 100) * 520000;
+            var hadir = Number(d.jumlah_absensi || 0);
+            var tunjNilai = hadir > 0 ? (tunjPct / 100) * 520000 : 0;
             var rowsHtml = [
                 ['Nama Karyawan', d.nama || '-'],
                 ['ID Karyawan', d.id_karyawan || '-'],
@@ -304,5 +356,98 @@
             }
         });
     }
+
+    // ===== Checkbox multi-pilih + bulk actions =====
+    var checkAll = document.getElementById('check-all-rows');
+    var checks = scope.querySelectorAll('.js-row-check');
+    var bulkBar = document.getElementById('gjBulkBar');
+    var bulkCount = document.getElementById('gjBulkCount');
+    var bulkForm = document.getElementById('gjBulkForm');
+    var bulkIdsBox = document.getElementById('gjBulkIds');
+    var btnBulkCetak = document.getElementById('gjBulkCetak');
+    var btnBulkRecalc = document.getElementById('gjBulkRecalc');
+    var btnBulkBatal = document.getElementById('gjBulkBatal');
+    var btnHapusKonfirmasi = document.getElementById('gjHapusKonfirmasi');
+    var hapusCount = document.getElementById('gjHapusCount');
+
+    function visibleChecks() {
+        return Array.prototype.filter.call(checks, function (cb) {
+            var tr = cb.closest('tr');
+            return tr && tr.style.display !== 'none';
+        });
+    }
+    function selectedIds() {
+        return Array.prototype.filter.call(checks, function (cb) { return cb.checked; })
+            .map(function (cb) { return cb.value; });
+    }
+    function isiIds(ids) {
+        bulkIdsBox.innerHTML = ids.map(function (id) {
+            return '<input type="hidden" name="ids[]" value="' + id + '">';
+        }).join('');
+    }
+    function refreshBulk() {
+        var ids = selectedIds();
+        var n = ids.length;
+        bulkCount.textContent = n;
+        bulkBar.classList.toggle('d-none', n === 0);
+        // Smart select-all: hanya baris yang sedang tampil
+        var vis = visibleChecks();
+        var visChecked = vis.filter(function (cb) { return cb.checked; }).length;
+        if (checkAll) {
+            checkAll.checked = vis.length > 0 && visChecked === vis.length;
+            checkAll.indeterminate = visChecked > 0 && visChecked < vis.length;
+        }
+    }
+    if (checkAll) {
+        checkAll.addEventListener('change', function () {
+            var on = checkAll.checked;
+            visibleChecks().forEach(function (cb) { cb.checked = on; });
+            refreshBulk();
+        });
+    }
+    checks.forEach(function (cb) { cb.addEventListener('change', refreshBulk); });
+    scope.addEventListener('hrm:livefilter', refreshBulk);
+    scope.querySelectorAll('input.js-live-search, select[data-live-filter]').forEach(function (el) {
+        el.addEventListener('input', refreshBulk);
+        el.addEventListener('change', refreshBulk);
+    });
+    if (btnBulkBatal) btnBulkBatal.addEventListener('click', function () {
+        checks.forEach(function (cb) { cb.checked = false; });
+        refreshBulk();
+    });
+
+    // Cetak slip gabungan A4 untuk baris terpilih
+    if (btnBulkCetak) btnBulkCetak.addEventListener('click', function () {
+        var ids = selectedIds();
+        if (!ids.length) return;
+        window.open('<?= url('gaji/cetak-terpilih') ?>?ids=' + encodeURIComponent(ids.join(',')), '_blank', 'noopener');
+    });
+
+    // Rekalkulasi massal — POST langsung (non-destruktif)
+    if (btnBulkRecalc) btnBulkRecalc.addEventListener('click', function () {
+        var ids = selectedIds();
+        if (!ids.length) return;
+        isiIds(ids);
+        bulkForm.action = '<?= url('gaji/rekalkulasi') ?>';
+        bulkForm.submit();
+    });
+
+    // Hapus massal — isi jumlah di modal, submit saat konfirmasi
+    if (btnHapusKonfirmasi) {
+        var modalHapus = document.getElementById('modalHapusMassal');
+        if (modalHapus) {
+            modalHapus.addEventListener('show.bs.modal', function () {
+                hapusCount.textContent = selectedIds().length;
+            });
+        }
+        btnHapusKonfirmasi.addEventListener('click', function () {
+            var ids = selectedIds();
+            if (!ids.length) return;
+            isiIds(ids);
+            bulkForm.action = '<?= url('gaji/hapus-massal') ?>';
+            bulkForm.submit();
+        });
+    }
+    refreshBulk();
 })();
 </script>

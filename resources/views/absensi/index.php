@@ -10,12 +10,15 @@
 <main id="main">
     <div id="tambah-absensi" class="container mt-4 mb-2">
         <div class="d-flex flex-wrap gap-2">
-            <a href="<?= url('absensi/masuk') ?>" class="btn btn-primary">Absen Masuk</a>
-            <a href="<?= url('absensi/keluar') ?>" class="btn btn-outline-primary">Absen Keluar</a>
-            <a href="<?= url('absensi/izin') ?>" class="btn btn-outline-primary">Izin</a>
-            <a href="<?= url('absensi/sakit') ?>" class="btn btn-outline-primary">Sakit</a>
+            <?php if (($jabatan ?? '') === 'karyawan' || !empty($selfService)): ?>
+                <a href="<?= url('absensi/masuk') ?>" class="btn btn-primary">Absen Masuk</a>
+                <a href="<?= url('absensi/keluar') ?>" class="btn btn-outline-primary">Absen Keluar</a>
+                <a href="<?= url('absensi/izin') ?>" class="btn btn-outline-primary">Izin</a>
+                <a href="<?= url('absensi/sakit') ?>" class="btn btn-outline-primary">Sakit</a>
+            <?php endif; ?>
             <?php if ($jabatan !== 'karyawan'): ?>
-                <a href="<?= url('absensi/tambah') ?>" class="btn btn-outline-secondary ms-auto">Tambah Absensi</a>
+                <a href="<?= url('absensi/tambah') ?>" class="btn btn-outline-secondary<?= empty($selfService) ? ' ms-auto' : '' ?>">Tambah Absensi</a>
+                <a href="<?= url('absensi/bolos') ?>" class="btn btn-outline-danger">Bolos (Alpha)</a>
             <?php endif; ?>
         </div>
     </div>
@@ -38,6 +41,27 @@
                 </select>
             </form>
         </div>
+        <?php
+        // Total setahun untuk strip ringkasan (dari rekap bulanan yang sudah dihitung).
+        $totH = $totI = $totS = $totA = $totL = $totHK = 0;
+        foreach (($bulanan ?? []) as $b) {
+            $totH += (int) $b['hadir']; $totI += (int) $b['izin'];
+            $totS += (int) $b['sakit']; $totA += (int) $b['alpha'];
+            $totL += (int) $b['lainnya']; $totHK += (int) ($b['hari_kerja'] ?? 0);
+        }
+        $totPersen = $totHK > 0 ? min(100, round(($totH / $totHK) * 100, 1)) : 0.0;
+        ?>
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <span class="badge bg-success-subtle text-success border fs-6">Hadir <?= $totH ?></span>
+            <span class="badge bg-warning-subtle text-warning border fs-6">Izin <?= $totI ?></span>
+            <span class="badge bg-info-subtle text-info border fs-6">Sakit <?= $totS ?></span>
+            <span class="badge bg-danger-subtle text-danger border fs-6">Alpha <?= $totA ?></span>
+            <?php if ($totL > 0): ?><span class="badge bg-secondary-subtle text-secondary border fs-6">Lainnya <?= $totL ?></span><?php endif; ?>
+            <span class="ms-auto text-muted small">
+                Presensi <?= rtrim(rtrim(number_format($totPersen, 1, ',', '.'), '0'), ',') ?>%
+                <span class="text-muted">(<?= $totH ?>/<?= $totHK ?> hari kerja)</span>
+            </span>
+        </div>
         <div class="js-live-empty empty-state d-none">
             <i class="bi bi-search"></i>
             <p>Tidak ada data yang cocok dengan pencarian.</p>
@@ -46,7 +70,7 @@
             <table class="table table-striped">
                 <thead>
                     <tr>
-                        <th>Periode</th>
+                        <th class="text-nowrap">Periode</th>
                         <th class="text-center">Hadir</th>
                         <th class="text-center">Izin</th>
                         <th class="text-center">Sakit</th>
@@ -161,7 +185,43 @@
     })();
     </script>
     <?php else: ?>
-    <section id="daftar-absensi" class="container js-live-scope">
+    <?php
+    $stat = $stat ?? [];
+    $hi = $stat['hari_ini'] ?? [];
+    $badgeKet = static function (?string $ket): array {
+        $k = strtolower(trim((string) $ket));
+        return match (true) {
+            $k === 'hadir'  => ['Hadir', 'success'],
+            $k === 'izin'   => ['Izin', 'warning'],
+            $k === 'sakit'  => ['Sakit', 'info'],
+            $k === 'alpha'  => ['Alpha', 'danger'],
+            $k === ''       => ['Belum Absen', 'secondary'],
+            default         => [ucfirst($k !== '' ? $k : 'Lainnya'), 'secondary'],
+        };
+    };
+    ?>
+    <section id="stat-absensi" class="container mt-3">
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="stat-icon brand"><i class="bi bi-people"></i></div>
+                <div><div class="stat-num"><?= (int) ($stat['total'] ?? 0) ?></div><div class="stat-label">Total Karyawan</div></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success"><i class="bi bi-check-circle"></i></div>
+                <div><div class="stat-num"><?= (int) ($hi['Hadir'] ?? 0) ?></div><div class="stat-label">Hadir Hari Ini</div></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning"><i class="bi bi-calendar-x"></i></div>
+                <div><div class="stat-num"><?= (int) (($hi['Izin'] ?? 0) + ($hi['Sakit'] ?? 0)) ?></div><div class="stat-label">Izin + Sakit Hari Ini</div></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon info"><i class="bi bi-person-dash"></i></div>
+                <div><div class="stat-num"><?= (int) ($stat['belum'] ?? 0) ?></div><div class="stat-label">Belum Pernah Absen</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="daftar-absensi" class="container js-live-scope mt-3">
         <h2>Daftar Data Absensi</h2>
         <?php if (!empty($pesan)): ?><div class="alert alert-info"><?= e($pesan) ?></div><?php endif; ?>
         <div class="toolbar">
@@ -169,37 +229,48 @@
                 <i class="bi bi-search"></i>
                 <input type="search" class="form-control js-live-search" placeholder="Cari nama, ID karyawan, tanggal, keterangan..." aria-label="Cari absensi">
             </div>
+            <select class="form-select form-select-sm" style="width:auto;" data-live-filter="ket" aria-label="Filter status absensi">
+                <option value="">Semua Status</option>
+                <option value="hadir">Hadir</option>
+                <option value="izin">Izin</option>
+                <option value="sakit">Sakit</option>
+                <option value="alpha">Alpha</option>
+                <option value="belum">Belum Absen</option>
+            </select>
         </div>
         <div class="js-live-empty empty-state d-none">
             <i class="bi bi-search"></i>
-            <p>Tidak ada data yang cocok dengan pencarian.</p>
+            <p>Tidak ada data yang cocok dengan pencarian atau filter.</p>
         </div>
         <div class="table-responsive">
             <table class="table table-striped">
                 <thead>
                     <tr>
-                        <th>ID Karyawan</th>
+                        <th class="text-nowrap">ID Karyawan</th>
                         <th>Nama</th>
-                        <th>Tanggal</th>
-                        <th>Jam Masuk</th>
-                        <th>Jam Keluar</th>
-                        <th>Keterangan</th>
+                        <th class="text-nowrap">Tanggal</th>
+                        <th class="text-nowrap">Jam Masuk</th>
+                        <th class="text-nowrap">Jam Keluar</th>
+                        <th class="text-nowrap">Keterangan</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($karyawan as $k):
                         $a = $terakhir[(string) $k['id_karyawan']] ?? null;
+                        [$ketLabel, $ketWarna] = $badgeKet($a['keterangan'] ?? null);
+                        $ketKey = $a ? strtolower(trim((string) $a['keterangan'])) : 'belum';
+                        if ($ketKey === '') { $ketKey = 'lainnya'; }
                     ?>
-                    <tr>
-                        <td><?= e($k['id_karyawan']) ?></td>
+                    <tr data-f-ket="<?= e($ketKey) ?>">
+                        <td class="text-nowrap"><?= e($k['id_karyawan']) ?></td>
                         <td><?= e($k['nama']) ?></td>
                         <?php if ($a): ?>
-                            <td><?= e($a['tanggal']) ?></td>
-                            <td><?= e(!empty($a['jam_masuk']) && $a['jam_masuk'] !== '00:00:00' ? substr((string) $a['jam_masuk'], 0, 5) : '-') ?></td>
-                            <td><?= e(!empty($a['jam_keluar']) && $a['jam_keluar'] !== '00:00:00' ? substr((string) $a['jam_keluar'], 0, 5) : '-') ?></td>
-                            <td><?= e($a['keterangan']) ?></td>
+                            <td class="text-nowrap"><?= e(tanggal_label($a['tanggal'])) ?></td>
+                            <td class="text-nowrap"><?= e(!empty($a['jam_masuk']) && $a['jam_masuk'] !== '00:00:00' ? substr((string) $a['jam_masuk'], 0, 5) : '-') ?></td>
+                            <td class="text-nowrap"><?= e(!empty($a['jam_keluar']) && $a['jam_keluar'] !== '00:00:00' ? substr((string) $a['jam_keluar'], 0, 5) : '-') ?></td>
+                            <td class="text-nowrap"><span class="badge bg-<?= e($ketWarna) ?>"><?= e($ketLabel) ?></span></td>
                         <?php else: ?>
-                            <td colspan="5" class="text-center text-muted"><span class="badge bg-light text-muted border">Belum melakukan absensi</span></td>
+                            <td colspan="4" class="text-center text-muted"><span class="badge bg-light text-muted border">Belum melakukan absensi</span></td>
                         <?php endif; ?>
                     </tr>
                     <?php endforeach; ?>

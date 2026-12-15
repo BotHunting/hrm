@@ -778,3 +778,67 @@ body {
 .gj-table .col-action { white-space: nowrap; }
 .gj-struk { border: 1px solid #e2e8f0; }
 .gj-struk-total span:last-child { font-variant-numeric: tabular-nums; }
+
+/* Bulk action bar melayang (/gaji) */
+.gj-bulkbar {
+    position: fixed;
+    left: 50%;
+    bottom: 1.25rem;
+    transform: translateX(-50%);
+    z-index: 1050;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .25);
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    padding: .4rem .6rem;
+}
+.gj-bulkbar-inner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+    font-size: .85rem;
+}
+
+/* ==========================================================================
+   Pengelompokan menu & counter live-search
+   ========================================================================== */
+.hrm-sidebar .sidebar-nav li.sidebar-group {
+    padding: 16px 20px 5px;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #7286a0;
+    user-select: none;
+}
+.hrm-sidebar .sidebar-nav li.sidebar-group:first-child { padding-top: 6px; }
+
+.hrm-group-label {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--hrm-muted, #64748b);
+    margin: .25rem 0 -.25rem;
+}
+
+.toolbar .js-live-count {
+    margin-left: auto;
+    font-size: .78rem;
+    color: var(--hrm-muted, #64748b);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+@media (max-width: 575.98px) {
+    .toolbar .js-live-count { margin-left: 0; flex-basis: 100%; }
+}
+
+/* Fokus keyboard tegas di seluruh chrome (sidebar, topbar, footer) */
+.hrm-sidebar a:focus-visible,
+.hrm-sidebar button:focus-visible,
+.hrm-topbar :focus-visible,
+.hrm-footer a:focus-visible,
+.hrm-sidebar-overlay:focus-visible {
+    outline: 3px solid var(--hrm-brand, #f5b301);
+    outline-offset: 2px;
+}

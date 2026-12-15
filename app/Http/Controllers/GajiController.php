@@ -206,6 +206,110 @@ class GajiController extends Controller
         $this->redirect('/gaji');
     }
 
+    /** Parse daftar id dari request (comma-string GET atau ids[] POST) → int[] unik >0. */
+    private function parseIds($raw, int $max = 500): array
+    {
+        if (is_string($raw)) {
+            $raw = explode(',', $raw);
+        }
+        if (!is_array($raw)) {
+            return [];
+        }
+        $ids = [];
+        foreach ($raw as $v) {
+            $n = (int) $v;
+            if ($n > 0) {
+                $ids[$n] = true;
+            }
+        }
+        return array_slice(array_keys($ids), 0, $max);
+    }
+
+    /**
+     * POST /gaji/rekalkulasi — hitung ulang komponen & PPh baris terpilih (ids[]).
+     * Me-recompute via Gaji::simpan (idempotent, sinkron gaji + gaji_laporan).
+     */
+    public function rekalkulasi(): void
+    {
+        if (!csrf_verify()) {
+            $this->redirect('/gaji');
+        }
+        $ids = $this->parseIds($_POST['ids'] ?? []);
+        $ok = 0;
+        foreach ($ids as $id) {
+            $g = Gaji::findById($id);
+            if (!$g) {
+                continue;
+            }
+            Gaji::simpan(
+                (string) $g['id_karyawan'],
+                (string) $g['nama'],
+                bulan_ke_int($g['bulan']),
+                (int) $g['tahun'],
+                (float) $g['gaji_pokok'],
+                (int) $g['jumlah_absensi'],
+                (float) $g['tunjangan_kinerja'],
+                (float) $g['jumlah_honor']
+            );
+            $ok++;
+        }
+        $_SESSION['pesan'] = "Rekalkulasi selesai: $ok data gaji diperbarui.";
+        $this->redirect('/gaji');
+    }
+
+    /** POST /gaji/hapus-massal — hapus banyak slip terpilih (ids[]). */
+    public function hapusMassal(): void
+    {
+        if (!csrf_verify()) {
+            $this->redirect('/gaji');
+        }
+        $ids = $this->parseIds($_POST['ids'] ?? []);
+        $ok = 0;
+        foreach ($ids as $id) {
+            if (Gaji::delete($id)) {
+                $ok++;
+            }
+        }
+        $_SESSION['pesan'] = "Penghapusan massal selesai: $ok data gaji dihapus.";
+        $this->redirect('/gaji');
+    }
+
+    /**
+     * GET /gaji/cetak-terpilih?ids=1,2,3 — cetak gabungan slip A4 untuk baris terpilih.
+     */
+    public function cetakTerpilih(): void
+    {
+        $ids = $this->parseIds($_GET['ids'] ?? '');
+        if (empty($ids)) {
+            render_error(422, 'Tidak ada slip yang dipilih.');
+        }
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $rows = Database::query(
+            "SELECT * FROM gaji WHERE id_gaji IN ($placeholders) ORDER BY tahun DESC, bulan DESC, nama ASC",
+            $ids
+        )->fetchAll();
+        if (empty($rows)) {
+            render_error(404, 'Data gaji tidak ditemukan.');
+        }
+        $slips = [];
+        foreach ($rows as $g) {
+            $bulan = bulan_ke_int($g['bulan']);
+            $tahun = (int) $g['tahun'];
+            $karyawan = Karyawan::find((string) $g['id_karyawan']);
+            $slips[] = [
+                'gaji'     => $g,
+                'karyawan' => $karyawan ?: [],
+                'reks'     => Gaji::rekapAbsensi((string) $g['id_karyawan'], $bulan, $tahun),
+                'bulanNama'=> self::BULAN[$bulan] ?? bulan_label($g['bulan']),
+                'nomorRef' => 'GS/' . $tahun . '/' . str_pad((string) $bulan, 2, '0', STR_PAD_LEFT) . '/' . str_pad((string) $g['id_karyawan'], 7, '0', STR_PAD_LEFT),
+            ];
+        }
+        $this->view('gaji/cetak_terpilih', [
+            'title' => 'Slip Gaji Terpilih',
+            'slips' => $slips,
+        ], null);
+    }
+
     /**
      * GET /gaji/kalkulasi?id_karyawan=&bulan=&tahun= — rekap otomatis
      * kehadiran + honor pelatihan + estimasi gaji (JSON).
@@ -245,7 +349,8 @@ class GajiController extends Controller
             'honor_detail'      => $honor['detail'],
             'sudah_ada'         => Gaji::exists($idKaryawan, $bulan, $tahun),
             'estimasi'          => [
-                'gaji_pokok'        => $gajiPokok,
+                'gaji_kehadiran'    => $hitung['gaji_kehadiran'],
+                'gaji_bruto'        => $hitung['gaji_bruto'],
                 'pajak_penghasilan' => $hitung['pajak'],
                 'tunjangan_nilai'   => $hitung['tunjangan_nilai'],
                 'total_gaji'        => $hitung['total'],

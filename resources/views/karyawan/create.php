@@ -20,7 +20,7 @@ $bolehGajiManual = $role === 'ceo';
                 <?php if (!empty($pesan)): ?><div class="alert alert-danger"><?= e($pesan) ?></div><?php endif; ?>
                 <div class="row g-4">
                     <div class="col-md-4">
-                        <label class="form-label">Foto Profil</label>
+                        <label for="fileInput" class="form-label">Foto Profil</label>
                         <img id="previewFoto" src="<?= url('assets/img/pp/pp.jpg') ?>" class="img-fluid rounded mb-3 border"
                              style="width:100%;max-width:220px;aspect-ratio:1/1;object-fit:cover;object-position:top;"
                              alt="Pratinjau foto profil">
@@ -84,12 +84,12 @@ $bolehGajiManual = $role === 'ceo';
                             </div>
                             <?php else: ?>
                             <div class="col-md-3">
-                                <label class="form-label">Upah / Bulan</label>
+                                <label for="prev-upah" class="form-label">Upah / Bulan</label>
                                 <input type="text" class="form-control" id="prev-upah" value="-" readonly disabled>
                                 <div class="form-text"><i class="bi bi-lock me-1"></i>Mengikuti master jabatan.</div>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">Gaji Harian</label>
+                                <label for="prev-gaji-harian" class="form-label">Gaji Harian</label>
                                 <input type="text" class="form-control" id="prev-gaji-harian" value="-" readonly disabled>
                             </div>
                             <?php endif; ?>

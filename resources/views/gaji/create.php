@@ -107,7 +107,7 @@ $val = static fn(string $k, $default = '') => $isEdit ? (string) ($g[$k] ?? $def
                                         <td class="text-end text-nowrap" id="st-pokok">Rp 0</td>
                                     </tr>
                                     <tr>
-                                        <td>Tunjangan Kinerja<br><small class="text-muted" id="st-tunj-sub">0% × Rp 520.000</small></td>
+                                        <td>Tunjangan Kinerja<br><small class="text-muted" id="st-tunj-sub">0% × Rp 520.000 (hadir &gt; 0)</small></td>
                                         <td class="text-end text-nowrap" id="st-tunj">Rp 0</td>
                                     </tr>
                                     <tr>
@@ -115,11 +115,11 @@ $val = static fn(string $k, $default = '') => $isEdit ? (string) ($g[$k] ?? $def
                                         <td class="text-end text-nowrap" id="st-honor">Rp 0</td>
                                     </tr>
                                     <tr>
-                                        <td class="text-muted">Total Pendapatan</td>
+                                        <td class="text-muted">Gaji Bruto</td>
                                         <td class="text-end text-nowrap" id="st-pendapatan">Rp 0</td>
                                     </tr>
                                     <tr>
-                                        <td>Potongan PPh 2,5%</td>
+                                        <td>Potongan PPh 2,5% (dari bruto)</td>
                                         <td class="text-end text-nowrap text-danger" id="st-pajak">−Rp 0</td>
                                     </tr>
                                 </tbody>
@@ -129,7 +129,7 @@ $val = static fn(string $k, $default = '') => $isEdit ? (string) ($g[$k] ?? $def
                                 <span class="fw-bold fs-4 text-success" id="st-total">Rp 0</span>
                             </div>
                             <p class="text-muted small mt-3 mb-0">
-                                * Perhitungan mengikuti rumus server: <code>(gaji_pokok × hari_hadir) + (tunjangan% × 520.000) + honor − (gaji_pokok × 2,5%)</code>.
+                                * Perhitungan mengikuti rumus server: bruto = (gaji_pokok × hari_hadir) + tunjangan (bila hadir &gt; 0) + honor; PPh = 2,5% × bruto (0 bila bruto 0); total = bruto − PPh (min. Rp 0).
                                 <?= $isEdit ? 'Periode & karyawan saat ini tidak dapat diduplikasi.' : 'Periode yang sama untuk karyawan yang sama tidak dapat diduplikasi.' ?>
                             </p>
                         </div>
@@ -190,17 +190,18 @@ $val = static fn(string $k, $default = '') => $isEdit ? (string) ($g[$k] ?? $def
         var tunjPct = num('tunjangan_kinerja');
         var honor = num('jumlah_honor');
 
-        var pendapatanPokok = pokok * hadir;
-        var tunjNilai = (tunjPct / 100) * TUNJANGAN_DASAR;
-        var pendapatan = pendapatanPokok + tunjNilai + honor;
-        var pajak = pokok * PPH_RATE;
-        var total = pendapatan - pajak;
+        var hadirNorm = Math.max(0, hadir);
+        var pendapatanPokok = pokok * hadirNorm;
+        var tunjNilai = hadirNorm > 0 ? (tunjPct / 100) * TUNJANGAN_DASAR : 0;
+        var bruto = Math.max(0, pendapatanPokok + tunjNilai + honor);
+        var pajak = bruto > 0 ? Math.round(bruto * PPH_RATE) : 0;
+        var total = Math.max(0, bruto - pajak);
 
         el.stPokok.textContent = rp(pendapatanPokok);
-        el.stTunjSub.textContent = tunjPct + '% × Rp ' + TUNJANGAN_DASAR.toLocaleString('id-ID');
+        el.stTunjSub.textContent = tunjPct + '% × Rp ' + TUNJANGAN_DASAR.toLocaleString('id-ID') + (hadirNorm > 0 ? '' : ' — tidak diberikan (hadir 0)');
         el.stTunj.textContent = rp(tunjNilai);
         el.stHonor.textContent = rp(honor);
-        el.stPendapatan.textContent = rp(pendapatan);
+        el.stPendapatan.textContent = rp(bruto);
         el.stPajak.textContent = '−' + rp(pajak);
         el.stTotal.textContent = rp(total);
         el.status.textContent = total < 0 ? 'Negatif!' : 'Live';
